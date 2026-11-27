@@ -1,0 +1,233 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#087f6b">
+<title>سوق القلمون</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Tahoma;background:#f3f6f5;color:#193b34}
+header{background:#087f6b;color:white;padding:22px 16px 25px;border-radius:0 0 24px 24px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:bold}
+.sub{font-size:13px;opacity:.9;margin-top:6px}
+button{border:0;border-radius:12px;padding:12px 16px;font-weight:bold;cursor:pointer;font-size:14px}
+.add{background:#ffca55;color:#493400}
+.search{margin-top:20px;display:flex;gap:8px}
+input,select,textarea{width:100%;padding:13px;border:1px solid #dce5e1;border-radius:11px;font-size:15px;background:white;outline:none}
+.search input{border:0}
+main{padding:16px;max-width:850px;margin:auto}
+h3{margin:20px 0 12px}
+select{margin-bottom:10px}
+.categories{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cat{background:white;border:1px solid #e5ece8;border-radius:15px;padding:15px 5px;text-align:center;cursor:pointer}
+.cat .emoji{font-size:29px;display:block;margin-bottom:8px}
+.cat strong{font-size:13px}
+.cat.active{border:2px solid #087f6b;background:#e7f5f0}
+.filters{display:flex;gap:8px;overflow:auto;margin:12px 0}
+.filters button{background:white;color:#34564d;white-space:nowrap;border:1px solid #e1e9e5}
+.filters button.active{background:#087f6b;color:white}
+.listings{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.item{background:white;border-radius:15px;overflow:hidden;border:1px solid #e5ece8}
+.item .photo{height:120px;background:#e5eeea;display:flex;align-items:center;justify-content:center;font-size:45px}
+.item .info{padding:11px}
+.price{color:#087f6b;font-size:17px;font-weight:bold;margin:8px 0}
+.muted{font-size:12px;color:#81918a}
+.empty{text-align:center;background:white;border-radius:15px;padding:25px;color:#81918a;grid-column:1/-1}
+footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
+.fab{position:fixed;bottom:20px;left:18px;background:#087f6b;color:white;border-radius:30px;padding:16px 22px;box-shadow:0 4px 15px #0002}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:5;overflow:auto;padding:15px}
+.modalbox{background:white;border-radius:18px;padding:18px;max-width:500px;margin:25px auto}
+.modalbox h3{margin-top:0}
+.modalbox input,.modalbox select,.modalbox textarea{margin:6px 0 12px}
+.primary{background:#087f6b;color:white;width:100%;margin-top:8px}
+.close{float:left;background:#eee}
+@media(min-width:650px){.categories{grid-template-columns:repeat(5,1fr)}.listings{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="top">
+  <div>
+   <div class="logo">🛍️ سوق القلمون</div>
+   <div class="sub">بيع وشراء كل شيء بالقرب منك</div>
+  </div>
+  <button class="add" onclick="openModal()">＋ أضف إعلان</button>
+ </div>
+ <div class="search">
+  <input id="search" placeholder="ابحث عن عقار أو سيارة أو أي منتج..." oninput="render()">
+ </div>
+</header>
+
+<main>
+ <h3>📍 اختر منطقتك</h3>
+ <select id="area" onchange="render()">
+  <option value="الكل">كل المناطق</option>
+  <option>الرحيبة</option>
+  <option>معضمية القلمون</option>
+  <option>جيرود</option>
+  <option>القطيفة</option>
+ </select>
+
+ <h3>📂 تصفح الأقسام</h3>
+ <div class="categories" id="categories"></div>
+
+ <h3>الإعلانات</h3>
+ <div class="filters">
+  <button class="active" onclick="setFilter('الكل',this)">الكل</button>
+  <button onclick="setFilter('بيع',this)">للبيع</button>
+  <button onclick="setFilter('إيجار',this)">للإيجار</button>
+ </div>
+ <div class="listings" id="listings">
+  <div class="empty">📢 لا توجد إعلانات حالياً<br>كن أول من يضيف إعلاناً!</div>
+ </div>
+</main>
+
+<button class="fab" onclick="openModal()">＋ أضف إعلانك</button>
+
+<footer>سوق القلمون © 2026<br>الرحيبة • معضمية القلمون • جيرود • القطيفة</footer>
+
+<div class="modal" id="modal">
+ <div class="modalbox">
+  <button class="close" onclick="closeModal()">✕ إغلاق</button>
+  <h3>📝 أضف إعلانك</h3>
+  <form id="adForm">
+   <label>عنوان الإعلان</label>
+   <input id="title" required placeholder="مثلاً: غرفة نوم للبيع">
+   
+   <label>القسم</label>
+   <select id="category" onchange="updateTypes()" required>
+    <option value="">اختر القسم</option>
+   </select>
+
+   <label>نوع الإعلان</label>
+   <select id="type" required></select>
+
+   <label>المنطقة</label>
+   <select id="adArea" required>
+    <option value="">اختر المنطقة</option>
+    <option>الرحيبة</option>
+    <option>معضمية القلمون</option>
+    <option>جيرود</option>
+    <option>القطيفة</option>
+   </select>
+
+   <label>السعر</label>
+   <input id="price" type="number" min="0" placeholder="السعر" required>
+
+   <label>الوصف</label>
+   <textarea id="description" rows="3" placeholder="اكتب تفاصيل الإعلان"></textarea>
+
+   <label>رقم الهاتف أو واتساب</label>
+   <input id="phone" type="tel" placeholder="رقم التواصل" required>
+
+   <label>صور الإعلان</label>
+   <input id="photos" type="file" accept="image/*" multiple>
+
+   <button class="primary" type="submit">إرسال الإعلان للمراجعة</button>
+   <p class="muted">سيتم نشر الإعلان بعد موافقة الإدارة.</p>
+  </form>
+ </div>
+</div>
+
+<script>
+const cats=[
+ ['🏠','عقارات'],
+ ['🚗','سيارات'],
+ ['🛋️','أثاث وأدوات منزلية'],
+ ['📱','إلكترونيات'],
+ ['👕','ملابس وأحذية'],
+ ['🔧','معدات وأدوات'],
+ ['🧸','أطفال وألعاب'],
+ ['🐾','حيوانات ومستلزماتها'],
+ ['🚲','دراجات ومركبات'],
+ ['🛠️','خدمات ومهن'],
+ ['📦','أخرى']
+];
+
+let selected='الكل';
+let filter='الكل';
+let ads=[];
+
+const categories=document.getElementById('categories');
+const categorySelect=document.getElementById('category');
+
+cats.forEach(c=>{
+ let d=document.createElement('div');
+ d.className='cat';
+ d.innerHTML=`<span class="emoji">${c[0]}</span><strong>${c[1]}</strong>`;
+ d.onclick=()=>{
+  selected=c[1];
+  document.querySelectorAll('.cat').forEach(x=>x.classList.remove('active'));
+  d.classList.add('active');
+  render();
+ };
+ categories.appendChild(d);
+ let op=document.createElement('option');
+ op.value=c[1];op.textContent=c[1];
+ categorySelect.appendChild(op);
+});
+
+function updateTypes(){
+ const c=categorySelect.value;
+ const type=document.getElementById('type');
+ type.innerHTML='';
+ let options=c==='عقارات'?['بيع','إيجار']:['بيع'];
+ options.forEach(x=>{
+  let o=document.createElement('option');
+  o.value=x;o.textContent=x;
+  type.appendChild(o);
+ });
+}
+
+function setFilter(value,btn){
+ filter=value;
+ document.querySelectorAll('.filters button').forEach(x=>x.classList.remove('active'));
+ btn.classList.add('active');
+ render();
+}
+
+function openModal(){
+ document.getElementById('modal').style.display='block';
+}
+function closeModal(){
+ document.getElementById('modal').style.display='none';
+}
+
+function render(){
+ const area=document.getElementById('area').value;
+ const search=document.getElementById('search').value.trim().toLowerCase();
+ const results=ads.filter(a=>
+  (selected==='الكل'||a.category===selected)&&
+  (area==='الكل'||a.area===area)&&
+  (filter==='الكل'||a.type===filter)&&
+  a.title.toLowerCase().includes(search)
+ );
+ const box=document.getElementById('listings');
+ if(!results.length){
+  box.innerHTML='<div class="empty">📢 لا توجد إعلانات مطابقة حالياً</div>';
+  return;
+ }
+ box.innerHTML=results.map(a=>`
+  <div class="item">
+   <div class="photo">${a.category==='سيارات'?'🚗':a.category==='عقارات'?'🏠':'📦'}</div>
+   <div class="info">
+    <strong>${a.title}</strong>
+    <div class="price">${Number(a.price).toLocaleString('ar')} </div>
+    <div class="muted">${a.area} • ${a.type}</div>
+    <div class="muted">${a.category}</div>
+   </div>
+  </div>`).join('');
+}
+
+document.getElementById('adForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ alert('تم تجهيز إعلانك للعرض التجريبي. في الخطوة القادمة سنربطه بقاعدة البيانات وموافقة الإدارة.');
+ closeModal();
+});
+</script>
+</body>
+</html>
