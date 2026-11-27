@@ -1,6 +1,6 @@
+
 name = "souq-al-qalamoun"
 compatibility_date = "2026-11-28"
 
 [assets]
 directory = "./"
-binding = "ASSETS"
