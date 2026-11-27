@@ -6,57 +6,54 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#087f6b">
 <title>سوق القلمون</title>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,Tahoma;background:#f3f6f5;color:#193b34}
-header{background:#087f6b;color:white;padding:22px 16px 25px;border-radius:0 0 24px 24px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+header{background:#087f6b;color:white;padding:22px 16px;border-radius:0 0 22px 22px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .logo{font-size:25px;font-weight:bold}
-.sub{font-size:13px;opacity:.9;margin-top:6px}
-button{border:0;border-radius:12px;padding:12px 16px;font-weight:bold;cursor:pointer;font-size:14px}
-button:disabled{opacity:.6}
-.add{background:#ffca55;color:#493400}
+.sub{font-size:13px;margin-top:6px}
+button{border:0;border-radius:11px;padding:12px 15px;font-weight:bold;font-size:14px;cursor:pointer}
 .account{background:white;color:#087f6b}
-.search{margin-top:20px;display:flex;gap:8px}
-input,select,textarea{width:100%;padding:13px;border:1px solid #dce5e1;border-radius:11px;font-size:15px;background:white;outline:none}
+.add{background:#ffca55;color:#493400}
+input,select,textarea{width:100%;padding:13px;border:1px solid #dce5e1;border-radius:10px;font-size:15px;margin:6px 0 12px;background:white}
+.search{margin-top:18px}
 .search input{border:0}
 main{padding:16px;max-width:850px;margin:auto}
 h3{margin:20px 0 12px}
-select{margin-bottom:10px}
 .categories{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.cat{background:white;border:1px solid #e5ece8;border-radius:15px;padding:15px 5px;text-align:center;cursor:pointer}
-.cat .emoji{font-size:29px;display:block;margin-bottom:8px}
+.cat{background:white;border:1px solid #e5ece8;border-radius:14px;padding:15px 5px;text-align:center;cursor:pointer}
+.cat .emoji{font-size:27px;display:block;margin-bottom:8px}
 .cat strong{font-size:13px}
 .cat.active{border:2px solid #087f6b;background:#e7f5f0}
 .filters{display:flex;gap:8px;overflow:auto;margin:12px 0}
-.filters button{background:white;color:#34564d;white-space:nowrap;border:1px solid #e1e9e5}
+.filters button{background:white;color:#34564d;white-space:nowrap}
 .filters button.active{background:#087f6b;color:white}
 .listings{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.item{background:white;border-radius:15px;overflow:hidden;border:1px solid #e5ece8}
-.item .photo{height:150px;background:#e5eeea;display:flex;align-items:center;justify-content:center;font-size:45px;overflow:hidden}
-.item .photo img{width:100%;height:100%;object-fit:cover}
-.item .info{padding:11px}
+.item{background:white;border-radius:14px;overflow:hidden;border:1px solid #e5ece8}
+.photo{height:150px;background:#e5eeea;display:flex;align-items:center;justify-content:center;font-size:40px;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover}
+.info{padding:11px}
 .price{color:#087f6b;font-size:17px;font-weight:bold;margin:8px 0}
 .muted{font-size:12px;color:#81918a}
-.empty{text-align:center;background:white;border-radius:15px;padding:25px;color:#81918a;grid-column:1/-1}
+.empty{background:white;border-radius:14px;padding:25px;text-align:center;color:#81918a;grid-column:1/-1}
+.contact{display:block;margin-top:10px;background:#e7f5f0;color:#087f6b;text-align:center;padding:10px;border-radius:10px;text-decoration:none;font-weight:bold}
 footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
 .fab{position:fixed;bottom:20px;left:18px;background:#087f6b;color:white;border-radius:30px;padding:16px 22px;box-shadow:0 4px 15px #0002}
-.modal{display:none;position:fixed;inset:0;background:#0008;z-index:5;overflow:auto;padding:15px}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:100;overflow:auto;padding:15px}
 .modalbox{background:white;border-radius:18px;padding:18px;max-width:500px;margin:25px auto}
-.modalbox h3{margin-top:0}
-.modalbox input,.modalbox select,.modalbox textarea{margin:6px 0 12px}
-.primary{background:#087f6b;color:white;width:100%;margin-top:8px}
 .close{float:left;background:#eee}
+.primary{background:#087f6b;color:white;width:100%;margin-top:8px}
+.secondary{background:#e7f5f0;color:#087f6b;width:100%;margin-top:8px}
 .notice{background:#fff8df;color:#745500;padding:12px;border-radius:12px;font-size:13px;margin:12px 0}
-.contact{display:block;margin-top:10px;background:#e7f5f0;color:#087f6b;text-align:center;padding:10px;border-radius:10px;text-decoration:none;font-weight:bold}
+.panel{display:none}
+.panel.active{display:block}
 @media(min-width:650px){
 .categories{grid-template-columns:repeat(5,1fr)}
 .listings{grid-template-columns:repeat(3,1fr)}
 }
 </style>
 </head>
-
 <body>
 
 <header>
@@ -66,18 +63,18 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
    <div class="sub">بيع وشراء كل شيء بالقرب منك</div>
   </div>
   <div>
-   <button class="account" id="accountBtn" onclick="openAuth()">دخول / تسجيل</button>
-   <button class="add" onclick="openModal()">＋ أضف إعلان</button>
+   <button class="account" id="openAuth">دخول / تسجيل</button>
+   <button class="add" id="openAd">＋ أضف إعلان</button>
   </div>
  </div>
  <div class="search">
-  <input id="search" placeholder="ابحث عن عقار أو سيارة أو أي منتج..." oninput="render()">
+  <input id="search" placeholder="ابحث عن عقار أو سيارة أو أي منتج...">
  </div>
 </header>
 
 <main>
  <h3>📍 اختر منطقتك</h3>
- <select id="area" onchange="render()">
+ <select id="area">
   <option value="الكل">كل المناطق</option>
   <option>الرحيبة</option>
   <option>معضمية القلمون</option>
@@ -90,17 +87,16 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
 
  <h3>الإعلانات</h3>
  <div class="filters">
-  <button class="active" onclick="setFilter('الكل',this)">الكل</button>
-  <button onclick="setFilter('بيع',this)">للبيع</button>
-  <button onclick="setFilter('إيجار',this)">للإيجار</button>
+  <button class="active" data-filter="الكل">الكل</button>
+  <button data-filter="بيع">للبيع</button>
+  <button data-filter="إيجار">للإيجار</button>
  </div>
-
  <div class="listings" id="listings">
   <div class="empty">⏳ جارٍ تحميل الإعلانات...</div>
  </div>
 </main>
 
-<button class="fab" onclick="openModal()">＋ أضف إعلانك</button>
+<button class="fab" id="floatingAd">＋ أضف إعلانك</button>
 
 <footer>
 سوق القلمون © 2026<br>
@@ -110,29 +106,28 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
 <!-- نافذة الحساب -->
 <div class="modal" id="authModal">
  <div class="modalbox">
-  <button class="close" onclick="closeAuth()">✕ إغلاق</button>
+  <button class="close" id="closeAuth">✕ إغلاق</button>
 
-  <div id="loginPanel">
+  <section id="loginPanel" class="panel active">
    <h3>🔐 تسجيل الدخول</h3>
-   <div class="notice">سجّل الدخول إلى حسابك في سوق القلمون.</div>
+   <div class="notice">أدخل بيانات حسابك للدخول.</div>
 
    <label>البريد الإلكتروني</label>
-   <input id="authEmail" type="email" placeholder="example@email.com">
+   <input id="loginEmail" type="email" placeholder="البريد الإلكتروني">
 
    <label>كلمة المرور</label>
-   <input id="authPassword" type="password" placeholder="كلمة المرور">
+   <input id="loginPassword" type="password" placeholder="كلمة المرور">
 
-   <button class="primary" onclick="login()">تسجيل الدخول</button>
-   <button class="primary" style="background:#e7f5f0;color:#087f6b"
-    onclick="showRegister()">إنشاء حساب جديد</button>
-  </div>
+   <button class="primary" id="loginBtn">تسجيل الدخول</button>
+   <button class="secondary" id="showRegister">تسجيل مستخدم جديد</button>
+  </section>
 
-  <div id="registerPanel" style="display:none">
-   <h3>📝 إنشاء حساب جديد</h3>
-   <div class="notice">أدخل بياناتك لإنشاء حساب جديد.</div>
+  <section id="registerPanel" class="panel">
+   <h3>📝 تسجيل مستخدم جديد</h3>
+   <div class="notice">املأ الخانات التالية لإنشاء حسابك.</div>
 
    <label>البريد الإلكتروني</label>
-   <input id="registerEmail" type="email" placeholder="example@email.com">
+   <input id="registerEmail" type="email" placeholder="أدخل بريدك الإلكتروني">
 
    <label>كلمة المرور</label>
    <input id="registerPassword" type="password" placeholder="6 أحرف على الأقل">
@@ -140,31 +135,27 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
    <label>تأكيد كلمة المرور</label>
    <input id="registerConfirm" type="password" placeholder="أعد كتابة كلمة المرور">
 
-   <button class="primary" id="registerBtn" onclick="register()">إنشاء الحساب</button>
-   <button class="primary" style="background:#eee;color:#333"
-    onclick="showLogin()">العودة لتسجيل الدخول</button>
-  </div>
+   <button class="primary" id="registerBtn">إنشاء الحساب</button>
+   <button class="secondary" id="showLogin">العودة لتسجيل الدخول</button>
+  </section>
 
   <p id="authMessage" class="muted"></p>
  </div>
 </div>
 
 <!-- نافذة الإعلان -->
-<div class="modal" id="modal">
+<div class="modal" id="adModal">
  <div class="modalbox">
-  <button class="close" onclick="closeModal()">✕ إغلاق</button>
+  <button class="close" id="closeAd">✕ إغلاق</button>
   <h3>📝 أضف إعلانك</h3>
-
-  <div class="notice">
-   📷 يمكنك رفع حتى 5 صور للإعلان. سيظهر إعلانك مباشرة بعد نشره.
-  </div>
+  <div class="notice">يمكنك رفع حتى 5 صور، بحد أقصى 5 ميغابايت للصورة.</div>
 
   <form id="adForm">
    <label>عنوان الإعلان</label>
-   <input id="title" required maxlength="100" placeholder="مثلاً: غرفة نوم للبيع">
+   <input id="title" required maxlength="100">
 
    <label>القسم</label>
-   <select id="category" onchange="updateTypes()" required>
+   <select id="category" required>
     <option value="">اختر القسم</option>
    </select>
 
@@ -183,240 +174,170 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
    </select>
 
    <label>السعر</label>
-   <input id="price" type="number" min="0" max="999999999" placeholder="السعر" required>
+   <input id="price" type="number" min="0" required>
 
    <label>الوصف</label>
-   <textarea id="description" rows="3" maxlength="2000" placeholder="اكتب تفاصيل الإعلان"></textarea>
+   <textarea id="description" rows="3"></textarea>
 
    <label>رقم الهاتف أو واتساب</label>
-   <input id="phone" type="tel" maxlength="25" placeholder="رقم التواصل" required>
+   <input id="phone" type="tel" required>
 
-   <label>صور الإعلان (حتى 5 صور)</label>
+   <label>صور الإعلان</label>
    <input id="images" type="file" accept="image/jpeg,image/png,image/webp" multiple>
-   <p class="muted">الصور المسموحة: JPG وPNG وWEBP، بحد أقصى 5 ميغابايت للصورة.</p>
 
-   <button class="primary" id="submitBtn" type="submit">نشر الإعلان مباشرة</button>
-   <p class="muted">سيظهر إعلانك للزوار مباشرة بعد نجاح النشر.</p>
+   <button class="primary" id="submitAd" type="submit">نشر الإعلان</button>
   </form>
  </div>
 </div>
 
-<script type="module">
+<!-- التحكم بواجهة التسجيل مستقل عن Firebase -->
+<script>
+(function(){
+ const authModal=document.getElementById('authModal');
+ const adModal=document.getElementById('adModal');
+ const loginPanel=document.getElementById('loginPanel');
+ const registerPanel=document.getElementById('registerPanel');
+ const message=document.getElementById('authMessage');
 
-import { initializeApp }
+ document.getElementById('openAuth').onclick=function(){
+  authModal.style.display='block';
+  loginPanel.classList.add('active');
+  registerPanel.classList.remove('active');
+  message.textContent='';
+ };
+
+ document.getElementById('closeAuth').onclick=function(){
+  authModal.style.display='none';
+ };
+
+ document.getElementById('showRegister').onclick=function(){
+  loginPanel.classList.remove('active');
+  registerPanel.classList.add('active');
+  message.textContent='';
+ };
+
+ document.getElementById('showLogin').onclick=function(){
+  registerPanel.classList.remove('active');
+  loginPanel.classList.add('active');
+  message.textContent='';
+ };
+
+ document.getElementById('openAd').onclick=function(){
+  window.openSouqAd();
+ };
+
+ document.getElementById('floatingAd').onclick=function(){
+  window.openSouqAd();
+ };
+
+ document.getElementById('closeAd').onclick=function(){
+  adModal.style.display='none';
+ };
+
+ window.showSouqMessage=function(text){
+  message.textContent=text;
+ };
+
+ window.showSouqAuth=function(){
+  authModal.style.display='block';
+  loginPanel.classList.add('active');
+  registerPanel.classList.remove('active');
+ };
+
+ window.openSouqAd=function(){
+  if(!window.souqCurrentUser){
+   alert('يرجى تسجيل الدخول أولاً.');
+   window.showSouqAuth();
+   return;
+  }
+  adModal.style.display='block';
+ };
+
+ window.closeSouqAd=function(){
+  adModal.style.display='none';
+ };
+
+ window.addEventListener('click',function(e){
+  if(e.target===authModal) authModal.style.display='none';
+  if(e.target===adModal) adModal.style.display='none';
+ });
+})();
+</script>
+
+<script type="module">
+import {initializeApp}
 from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 
 import {
- getAuth,
- createUserWithEmailAndPassword,
- signInWithEmailAndPassword,
- signOut,
- onAuthStateChanged
+ getAuth,createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,onAuthStateChanged
 }
 from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
 import {
- getFirestore,
- collection,
- addDoc,
- getDocs,
- query,
- where,
- serverTimestamp
+ getFirestore,collection,addDoc,getDocs,
+ query,where,serverTimestamp
 }
 from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-import { createClient }
+import {createClient}
 from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-const firebaseConfig = {
- apiKey: "AIzaSyCul38-0jXq15lKFnRahBzZ6y43QvfRibI",
- authDomain: "souq-al-qalamoun.firebaseapp.com",
- projectId: "souq-al-qalamoun",
- storageBucket: "souq-al-qalamoun.firebasestorage.app",
- messagingSenderId: "374590507700",
- appId: "1:374590507700:web:e4531a6c1e7515cfd465e1",
- measurementId: "G-PR1ER5W8ED"
+const firebaseConfig={
+ apiKey:"AIzaSyCul38-0jXq15lKFnRahBzZ6y43QvfRibI",
+ authDomain:"souq-al-qalamoun.firebaseapp.com",
+ projectId:"souq-al-qalamoun",
+ storageBucket:"souq-al-qalamoun.firebasestorage.app",
+ messagingSenderId:"374590507700",
+ appId:"1:374590507700:web:e4531a6c1e7515cfd465e1",
+ measurementId:"G-PR1ER5W8ED"
 };
 
-const SUPABASE_URL = "https://yxzbuqyiilkthuwwcevl.supabase.co";
-const SUPABASE_KEY = "sb_publishable_jOTrPzF9uJClqlf02fa5cQ_KPJBpVKM";
+const SUPABASE_URL="https://yxzbuqyiilkthuwwcevl.supabase.co";
+const SUPABASE_KEY="sb_publishable_jOTrPzF9uJClqlf02fa5cQ_KPJBpVKM";
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const cats = [
- ['🏠','عقارات'],
- ['🚗','سيارات'],
- ['🛋️','أثاث وأدوات منزلية'],
- ['📱','إلكترونيات'],
- ['👕','ملابس وأحذية'],
- ['🔧','معدات وأدوات'],
- ['🧸','أطفال وألعاب'],
- ['🐾','حيوانات ومستلزماتها'],
- ['🚲','دراجات ومركبات'],
- ['🛠️','خدمات ومهن'],
- ['📦','أخرى']
+let currentUser=null;
+let ads=[];
+let selected='الكل';
+let filter='الكل';
+
+window.souqCurrentUser=null;
+
+const categories=[
+ ['🏠','عقارات'],['🚗','سيارات'],['🛋️','أثاث وأدوات منزلية'],
+ ['📱','إلكترونيات'],['👕','ملابس وأحذية'],['🔧','معدات وأدوات'],
+ ['🧸','أطفال وألعاب'],['🐾','حيوانات ومستلزماتها'],
+ ['🚲','دراجات ومركبات'],['🛠️','خدمات ومهن'],['📦','أخرى']
 ];
 
-let selected = 'الكل';
-let filter = 'الكل';
-let ads = [];
-let currentUser = null;
+const categoryBox=document.getElementById('categories');
+const categorySelect=document.getElementById('category');
 
-const categories = document.getElementById('categories');
-const categorySelect = document.getElementById('category');
-
-cats.forEach(c => {
- const d = document.createElement('div');
- d.className = 'cat';
- d.innerHTML = `<span class="emoji">${c[0]}</span><strong>${c[1]}</strong>`;
-
- d.onclick = () => {
-  selected = c[1];
-  document.querySelectorAll('.cat').forEach(x => x.classList.remove('active'));
-  d.classList.add('active');
+categories.forEach(c=>{
+ const div=document.createElement('div');
+ div.className='cat';
+ div.innerHTML=`<span class="emoji">${c[0]}</span><strong>${c[1]}</strong>`;
+ div.onclick=()=>{
+  selected=c[1];
+  document.querySelectorAll('.cat').forEach(x=>x.classList.remove('active'));
+  div.classList.add('active');
   render();
  };
+ categoryBox.appendChild(div);
 
- categories.appendChild(d);
-
- const op = document.createElement('option');
- op.value = c[1];
- op.textContent = c[1];
- categorySelect.appendChild(op);
+ const option=document.createElement('option');
+ option.value=c[1];
+ option.textContent=c[1];
+ categorySelect.appendChild(option);
 });
 
-function escapeHTML(value) {
- return String(value ?? '').replace(/[&<>"']/g, char => ({
-  '&':'&amp;',
-  '<':'&lt;',
-  '>':'&gt;',
-  '"':'&quot;',
-  "'":'&#039;'
- })[char]);
-}
-
-window.openAuth = function() {
- document.getElementById('authModal').style.display = 'block';
- showLogin();
-};
-
-window.closeAuth = function() {
- document.getElementById('authModal').style.display = 'none';
-};
-
-window.showRegister = function() {
- document.getElementById('loginPanel').style.display = 'none';
- document.getElementById('registerPanel').style.display = 'block';
- document.getElementById('authMessage').textContent = '';
-};
-
-window.showLogin = function() {
- document.getElementById('registerPanel').style.display = 'none';
- document.getElementById('loginPanel').style.display = 'block';
- document.getElementById('authMessage').textContent = '';
-};
-
-window.openModal = function() {
- if (!currentUser) {
-  alert('يرجى تسجيل الدخول أو إنشاء حساب أولاً.');
-  openAuth();
-  return;
- }
- document.getElementById('modal').style.display = 'block';
-};
-
-window.closeModal = function() {
- document.getElementById('modal').style.display = 'none';
-};
-
-window.updateTypes = function() {
- const c = categorySelect.value;
- const type = document.getElementById('type');
- type.innerHTML = '';
-
- const options = c === 'عقارات' ? ['بيع','إيجار'] : ['بيع'];
-
- options.forEach(x => {
-  const o = document.createElement('option');
-  o.value = x;
-  o.textContent = x;
-  type.appendChild(o);
- });
-};
-
-window.setFilter = function(value, btn) {
- filter = value;
- document.querySelectorAll('.filters button').forEach(x => x.classList.remove('active'));
- btn.classList.add('active');
- render();
-};
-
-window.register = async function() {
- const email = document.getElementById('registerEmail').value.trim();
- const password = document.getElementById('registerPassword').value;
- const confirm = document.getElementById('registerConfirm').value;
- const msg = document.getElementById('authMessage');
- const btn = document.getElementById('registerBtn');
-
- if (!email || password.length < 6) {
-  msg.textContent = 'أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل.';
-  return;
- }
-
- if (password !== confirm) {
-  msg.textContent = 'كلمتا المرور غير متطابقتين.';
-  return;
- }
-
- btn.disabled = true;
- btn.textContent = 'جارٍ إنشاء الحساب...';
-
- try {
-  await createUserWithEmailAndPassword(auth, email, password);
-  msg.textContent = 'تم إنشاء الحساب بنجاح!';
-  closeAuth();
- } catch(error) {
-  msg.textContent = authError(error.code);
- } finally {
-  btn.disabled = false;
-  btn.textContent = 'إنشاء الحساب';
- }
-};
-
-window.login = async function() {
- const email = document.getElementById('authEmail').value.trim();
- const password = document.getElementById('authPassword').value;
- const msg = document.getElementById('authMessage');
-
- if (!email || !password) {
-  msg.textContent = 'أدخل البريد الإلكتروني وكلمة المرور.';
-  return;
- }
-
- try {
-  await signInWithEmailAndPassword(auth, email, password);
-  msg.textContent = 'تم تسجيل الدخول بنجاح.';
-  closeAuth();
- } catch(error) {
-  msg.textContent = authError(error.code);
- }
-};
-
-window.logout = async function() {
- try {
-  await signOut(auth);
-  document.getElementById('authMessage').textContent = 'تم تسجيل الخروج.';
- } catch(error) {
-  document.getElementById('authMessage').textContent = authError(error.code);
- }
-};
-
-function authError(code) {
- const errors = {
+function errorText(code){
+ const errors={
   'auth/email-already-in-use':'هذا البريد مسجل مسبقاً. جرّب تسجيل الدخول.',
   'auth/invalid-email':'البريد الإلكتروني غير صحيح.',
   'auth/weak-password':'كلمة المرور ضعيفة. استخدم 6 أحرف على الأقل.',
@@ -425,198 +346,219 @@ function authError(code) {
   'auth/too-many-requests':'محاولات كثيرة. حاول لاحقاً.',
   'auth/operation-not-allowed':'تسجيل البريد وكلمة المرور غير مفعّل في Firebase.'
  };
- return errors[code] || 'حدث خطأ: ' + code;
+ return errors[code]||('حدث خطأ: '+code);
 }
 
-onAuthStateChanged(auth, user => {
- currentUser = user;
- const btn = document.getElementById('accountBtn');
- btn.textContent = user ? 'حسابي ✓' : 'دخول / تسجيل';
-});
+document.getElementById('registerBtn').onclick=async function(){
+ const email=document.getElementById('registerEmail').value.trim();
+ const password=document.getElementById('registerPassword').value;
+ const confirm=document.getElementById('registerConfirm').value;
+ const btn=this;
 
-async function loadAds() {
- const box = document.getElementById('listings');
- box.innerHTML = '<div class="empty">⏳ جارٍ تحميل الإعلانات...</div>';
-
- try {
-  const adsQuery = query(
-   collection(db, 'ads'),
-   where('status', '==', 'approved')
-  );
-
-  const snapshot = await getDocs(adsQuery);
-
-  ads = snapshot.docs.map(doc => ({
-   id: doc.id,
-   ...doc.data()
-  }));
-
-  render();
- } catch(error) {
-  console.error(error);
-  box.innerHTML = '<div class="empty">تعذر تحميل الإعلانات. تحقق من اتصال الإنترنت وقواعد قاعدة البيانات.</div>';
+ if(!email||password.length<6){
+  window.showSouqMessage('أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل.');
+  return;
  }
-}
-
-function render() {
- const area = document.getElementById('area').value;
- const search = document.getElementById('search').value.trim().toLowerCase();
-
- const results = ads.filter(a =>
-  (selected === 'الكل' || a.category === selected) &&
-  (area === 'الكل' || a.area === area) &&
-  (filter === 'الكل' || a.type === filter) &&
-  String(a.title || '').toLowerCase().includes(search)
- );
-
- const box = document.getElementById('listings');
-
- if (!results.length) {
-  box.innerHTML = '<div class="empty">📢 لا توجد إعلانات مطابقة حالياً</div>';
+ if(password!==confirm){
+  window.showSouqMessage('كلمتا المرور غير متطابقتين.');
   return;
  }
 
- box.innerHTML = results.map(a => {
-  const emoji = a.category === 'سيارات' ? '🚗' :
-                a.category === 'عقارات' ? '🏠' : '📦';
+ btn.disabled=true;
+ btn.textContent='جارٍ إنشاء الحساب...';
 
-  const photos = Array.isArray(a.images) ? a.images : [];
-  const photoHTML = photos.length
-   ? `<img src="${escapeHTML(photos[0])}" alt="صورة الإعلان" loading="lazy">`
-   : emoji;
+ try{
+  await createUserWithEmailAndPassword(auth,email,password);
+  window.showSouqMessage('تم إنشاء الحساب بنجاح.');
+  document.getElementById('authModal').style.display='none';
+  alert('تم إنشاء الحساب بنجاح!');
+ }catch(error){
+  window.showSouqMessage(errorText(error.code));
+ }finally{
+  btn.disabled=false;
+  btn.textContent='إنشاء الحساب';
+ }
+};
 
-  const phone = String(a.phone || '').replace(/[^\d+]/g, '');
-  const whatsapp = phone.replace(/\+/g, '');
+document.getElementById('loginBtn').onclick=async function(){
+ const email=document.getElementById('loginEmail').value.trim();
+ const password=document.getElementById('loginPassword').value;
 
-  return `
-   <div class="item">
-    <div class="photo">${photoHTML}</div>
-    <div class="info">
-     <strong>${escapeHTML(a.title)}</strong>
-     <div class="price">${Number(a.price || 0).toLocaleString('ar')}</div>
-     <div class="muted">${escapeHTML(a.area)} • ${escapeHTML(a.type)}</div>
-     <div class="muted">${escapeHTML(a.category)}</div>
-     <div class="muted">${escapeHTML(a.description || '')}</div>
-     <a class="contact" href="https://wa.me/${encodeURIComponent(whatsapp)}" target="_blank" rel="noopener">تواصل عبر واتساب</a>
-    </div>
+ if(!email||!password){
+  window.showSouqMessage('أدخل البريد الإلكتروني وكلمة المرور.');
+  return;
+ }
+
+ try{
+  await signInWithEmailAndPassword(auth,email,password);
+  document.getElementById('authModal').style.display='none';
+  alert('تم تسجيل الدخول بنجاح.');
+ }catch(error){
+  window.showSouqMessage(errorText(error.code));
+ }
+};
+
+onAuthStateChanged(auth,user=>{
+ currentUser=user;
+ window.souqCurrentUser=user;
+ document.getElementById('openAuth').textContent=user?'حسابي ✓':'دخول / تسجيل';
+});
+
+document.querySelectorAll('[data-filter]').forEach(btn=>{
+ btn.onclick=()=>{
+  filter=btn.dataset.filter;
+  document.querySelectorAll('[data-filter]').forEach(x=>x.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+ };
+});
+
+document.getElementById('area').onchange=render;
+document.getElementById('search').oninput=render;
+
+categorySelect.onchange=()=>{
+ const type=document.getElementById('type');
+ type.innerHTML='';
+ const options=categorySelect.value==='عقارات'?['بيع','إيجار']:['بيع'];
+ options.forEach(x=>{
+  const op=document.createElement('option');
+  op.value=x;
+  op.textContent=x;
+  type.appendChild(op);
+ });
+};
+
+function safe(v){
+ return String(v??'').replace(/[&<>"']/g,c=>({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'
+ })[c]);
+}
+
+function render(){
+ const area=document.getElementById('area').value;
+ const search=document.getElementById('search').value.trim().toLowerCase();
+
+ const results=ads.filter(a=>
+  (selected==='الكل'||a.category===selected)&&
+  (area==='الكل'||a.area===area)&&
+  (filter==='الكل'||a.type===filter)&&
+  String(a.title||'').toLowerCase().includes(search)
+ );
+
+ const box=document.getElementById('listings');
+
+ if(!results.length){
+  box.innerHTML='<div class="empty">📢 لا توجد إعلانات مطابقة حالياً</div>';
+  return;
+ }
+
+ box.innerHTML=results.map(a=>{
+  const emoji=a.category==='سيارات'?'🚗':a.category==='عقارات'?'🏠':'📦';
+  const photos=Array.isArray(a.images)?a.images:[];
+  const photo=photos.length?`<img src="${safe(photos[0])}" alt="صورة الإعلان">`:emoji;
+  const phone=String(a.phone||'').replace(/[^\d]/g,'');
+
+  return `<div class="item">
+   <div class="photo">${photo}</div>
+   <div class="info">
+    <strong>${safe(a.title)}</strong>
+    <div class="price">${Number(a.price||0).toLocaleString('ar')}</div>
+    <div class="muted">${safe(a.area)} • ${safe(a.type)}</div>
+    <div class="muted">${safe(a.category)}</div>
+    <div class="muted">${safe(a.description||'')}</div>
+    <a class="contact" href="https://wa.me/${phone}" target="_blank" rel="noopener">تواصل عبر واتساب</a>
    </div>
-  `;
+  </div>`;
  }).join('');
 }
 
-async function uploadImages(files) {
- const selectedFiles = Array.from(files || []);
-
- if (selectedFiles.length > 5) {
-  throw new Error('يمكنك اختيار 5 صور فقط.');
+async function loadAds(){
+ const box=document.getElementById('listings');
+ try{
+  const q=query(collection(db,'ads'),where('status','==','approved'));
+  const snap=await getDocs(q);
+  ads=snap.docs.map(d=>({id:d.id,...d.data()}));
+  render();
+ }catch(error){
+  console.error(error);
+  box.innerHTML='<div class="empty">تعذر تحميل الإعلانات. تحقق من قواعد Firestore.</div>';
  }
+}
 
- const urls = [];
+async function uploadImages(files){
+ const selected=Array.from(files||[]);
+ if(selected.length>5)throw new Error('يمكنك اختيار 5 صور فقط.');
 
- for (const file of selectedFiles) {
-  const allowedTypes = ['image/jpeg','image/png','image/webp'];
+ const urls=[];
+ for(const file of selected){
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type))
+   throw new Error('استخدم صور JPG أو PNG أو WEBP.');
+  if(file.size>5*1024*1024)
+   throw new Error('حجم الصورة يجب ألا يتجاوز 5 ميغابايت.');
 
-  if (!allowedTypes.includes(file.type)) {
-   throw new Error('نوع الصورة غير مدعوم. استخدم JPG أو PNG أو WEBP.');
-  }
+  const ext=file.type==='image/jpeg'?'jpg':file.type==='image/png'?'png':'webp';
+  const path=`${currentUser.uid}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
 
-  if (file.size > 5 * 1024 * 1024) {
-   throw new Error('حجم كل صورة يجب ألا يتجاوز 5 ميغابايت.');
-  }
+  const {error}=await supabase.storage.from('ads-images').upload(path,file,{
+   contentType:file.type,upsert:false
+  });
+  if(error)throw new Error('فشل رفع الصورة: '+error.message);
 
-  const extension = file.type === 'image/jpeg' ? 'jpg' :
-                    file.type === 'image/png' ? 'png' : 'webp';
-
-  const fileName = `${currentUser.uid}/${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`;
-
-  const { error } = await supabase.storage
-   .from('ads-images')
-   .upload(fileName, file, {
-    contentType: file.type,
-    upsert: false
-   });
-
-  if (error) {
-   console.error('Supabase upload error:', error);
-   throw new Error('فشل رفع الصورة: ' + error.message);
-  }
-
-  const { data } = supabase.storage
-   .from('ads-images')
-   .getPublicUrl(fileName);
-
-  if (!data || !data.publicUrl) {
-   throw new Error('تم رفع الصورة لكن تعذر الحصول على رابطها.');
-  }
-
+  const {data}=supabase.storage.from('ads-images').getPublicUrl(path);
   urls.push(data.publicUrl);
  }
-
  return urls;
 }
 
-document.getElementById('adForm').addEventListener('submit', async e => {
+document.getElementById('adForm').addEventListener('submit',async e=>{
  e.preventDefault();
 
- if (!currentUser) {
-  alert('يجب تسجيل الدخول أولاً.');
-  closeModal();
-  openAuth();
+ if(!currentUser){
+  alert('يرجى تسجيل الدخول أولاً.');
+  window.closeSouqAd();
+  window.showSouqAuth();
   return;
  }
 
- const btn = document.getElementById('submitBtn');
- btn.disabled = true;
+ const btn=document.getElementById('submitAd');
+ btn.disabled=true;
+ btn.textContent='جارٍ النشر...';
 
- try {
-  const category = document.getElementById('category').value;
+ try{
+  const category=document.getElementById('category').value;
+  const type=document.getElementById('type').value;
+  if(!category)throw new Error('اختر القسم أولاً.');
 
-  if (!category) throw new Error('اختر القسم أولاً.');
+  const images=await uploadImages(document.getElementById('images').files);
 
-  const adType = document.getElementById('type').value;
-
-  if (category !== 'عقارات' && adType !== 'بيع') {
-   throw new Error('هذا القسم متاح للبيع فقط.');
-  }
-
-  btn.textContent = 'جارٍ رفع الصور...';
-
-  const imageFiles = document.getElementById('images').files;
-  const imageUrls = await uploadImages(imageFiles);
-
-  btn.textContent = 'جارٍ نشر الإعلان...';
-
-  await addDoc(collection(db, 'ads'), {
-   title: document.getElementById('title').value.trim(),
-   category: category,
-   type: adType,
-   area: document.getElementById('adArea').value,
-   price: Number(document.getElementById('price').value),
-   description: document.getElementById('description').value.trim(),
-   phone: document.getElementById('phone').value.trim(),
-   images: imageUrls,
-   uid: currentUser.uid,
-   status: 'approved',
-   createdAt: serverTimestamp()
+  await addDoc(collection(db,'ads'),{
+   title:document.getElementById('title').value.trim(),
+   category,
+   type,
+   area:document.getElementById('adArea').value,
+   price:Number(document.getElementById('price').value),
+   description:document.getElementById('description').value.trim(),
+   phone:document.getElementById('phone').value.trim(),
+   images,
+   uid:currentUser.uid,
+   status:'approved',
+   createdAt:serverTimestamp()
   });
 
   alert('تم نشر إعلانك بنجاح!');
   document.getElementById('adForm').reset();
-  document.getElementById('type').innerHTML = '<option value="بيع">بيع</option>';
-  closeModal();
+  window.closeSouqAd();
   await loadAds();
-
- } catch(error) {
+ }catch(error){
   console.error(error);
-  alert(error.message || 'تعذر نشر الإعلان. حاول مرة أخرى.');
- } finally {
-  btn.disabled = false;
-  btn.textContent = 'نشر الإعلان مباشرة';
+  alert(error.message||'تعذر نشر الإعلان.');
+ }finally{
+  btn.disabled=false;
+  btn.textContent='نشر الإعلان';
  }
 });
 
 loadAds();
-
 </script>
 </body>
 </html>
