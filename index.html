@@ -49,7 +49,6 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
 .primary{background:#087f6b;color:white;width:100%;margin-top:8px}
 .close{float:left;background:#eee}
 .notice{background:#fff8df;color:#745500;padding:12px;border-radius:12px;font-size:13px;margin:12px 0}
-.status{font-size:12px;color:#087f6b;margin-top:8px}
 .contact{display:block;margin-top:10px;background:#e7f5f0;color:#087f6b;text-align:center;padding:10px;border-radius:10px;text-decoration:none;font-weight:bold}
 @media(min-width:650px){
 .categories{grid-template-columns:repeat(5,1fr)}
@@ -108,29 +107,49 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
 الرحيبة • معضمية القلمون • جيرود • القطيفة
 </footer>
 
+<!-- نافذة الحساب -->
 <div class="modal" id="authModal">
  <div class="modalbox">
   <button class="close" onclick="closeAuth()">✕ إغلاق</button>
-  <h3>🔐 حسابك في سوق القلمون</h3>
 
-  <div class="notice">
-   سجّل الدخول أو أنشئ حساباً جديداً حتى تتمكن من نشر إعلاناتك.
+  <div id="loginPanel">
+   <h3>🔐 تسجيل الدخول</h3>
+   <div class="notice">سجّل الدخول إلى حسابك في سوق القلمون.</div>
+
+   <label>البريد الإلكتروني</label>
+   <input id="authEmail" type="email" placeholder="example@email.com">
+
+   <label>كلمة المرور</label>
+   <input id="authPassword" type="password" placeholder="كلمة المرور">
+
+   <button class="primary" onclick="login()">تسجيل الدخول</button>
+   <button class="primary" style="background:#e7f5f0;color:#087f6b"
+    onclick="showRegister()">إنشاء حساب جديد</button>
   </div>
 
-  <label>البريد الإلكتروني</label>
-  <input id="authEmail" type="email" placeholder="example@email.com">
+  <div id="registerPanel" style="display:none">
+   <h3>📝 إنشاء حساب جديد</h3>
+   <div class="notice">أدخل بياناتك لإنشاء حساب جديد.</div>
 
-  <label>كلمة المرور</label>
-  <input id="authPassword" type="password" placeholder="6 أحرف على الأقل">
+   <label>البريد الإلكتروني</label>
+   <input id="registerEmail" type="email" placeholder="example@email.com">
 
-  <button class="primary" onclick="login()">تسجيل الدخول</button>
-  <button class="primary" style="background:#e7f5f0;color:#087f6b" onclick="register()">إنشاء حساب جديد</button>
-  <button class="primary" style="background:#eee;color:#333" onclick="logout()">تسجيل الخروج</button>
+   <label>كلمة المرور</label>
+   <input id="registerPassword" type="password" placeholder="6 أحرف على الأقل">
+
+   <label>تأكيد كلمة المرور</label>
+   <input id="registerConfirm" type="password" placeholder="أعد كتابة كلمة المرور">
+
+   <button class="primary" id="registerBtn" onclick="register()">إنشاء الحساب</button>
+   <button class="primary" style="background:#eee;color:#333"
+    onclick="showLogin()">العودة لتسجيل الدخول</button>
+  </div>
 
   <p id="authMessage" class="muted"></p>
  </div>
 </div>
 
+<!-- نافذة الإعلان -->
 <div class="modal" id="modal">
  <div class="modalbox">
   <button class="close" onclick="closeModal()">✕ إغلاق</button>
@@ -141,7 +160,6 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
   </div>
 
   <form id="adForm">
-
    <label>عنوان الإعلان</label>
    <input id="title" required maxlength="100" placeholder="مثلاً: غرفة نوم للبيع">
 
@@ -223,8 +241,8 @@ const firebaseConfig = {
 
 const SUPABASE_URL = "https://yxzbuqyiilkthuwwcevl.supabase.co";
 const SUPABASE_KEY = "sb_publishable_jOTrPzF9uJClqlf02fa5cQ_KPJBpVKM";
-const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
@@ -283,10 +301,23 @@ function escapeHTML(value) {
 
 window.openAuth = function() {
  document.getElementById('authModal').style.display = 'block';
+ showLogin();
 };
 
 window.closeAuth = function() {
  document.getElementById('authModal').style.display = 'none';
+};
+
+window.showRegister = function() {
+ document.getElementById('loginPanel').style.display = 'none';
+ document.getElementById('registerPanel').style.display = 'block';
+ document.getElementById('authMessage').textContent = '';
+};
+
+window.showLogin = function() {
+ document.getElementById('registerPanel').style.display = 'none';
+ document.getElementById('loginPanel').style.display = 'block';
+ document.getElementById('authMessage').textContent = '';
 };
 
 window.openModal = function() {
@@ -325,20 +356,34 @@ window.setFilter = function(value, btn) {
 };
 
 window.register = async function() {
- const email = document.getElementById('authEmail').value.trim();
- const password = document.getElementById('authPassword').value;
+ const email = document.getElementById('registerEmail').value.trim();
+ const password = document.getElementById('registerPassword').value;
+ const confirm = document.getElementById('registerConfirm').value;
  const msg = document.getElementById('authMessage');
+ const btn = document.getElementById('registerBtn');
 
  if (!email || password.length < 6) {
-  msg.textContent = 'أدخل بريداً إلكترونياً صحيحاً وكلمة مرور من 6 أحرف على الأقل.';
+  msg.textContent = 'أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل.';
   return;
  }
 
+ if (password !== confirm) {
+  msg.textContent = 'كلمتا المرور غير متطابقتين.';
+  return;
+ }
+
+ btn.disabled = true;
+ btn.textContent = 'جارٍ إنشاء الحساب...';
+
  try {
   await createUserWithEmailAndPassword(auth, email, password);
-  msg.textContent = 'تم إنشاء حسابك بنجاح.';
+  msg.textContent = 'تم إنشاء الحساب بنجاح!';
+  closeAuth();
  } catch(error) {
   msg.textContent = authError(error.code);
+ } finally {
+  btn.disabled = false;
+  btn.textContent = 'إنشاء الحساب';
  }
 };
 
@@ -372,12 +417,13 @@ window.logout = async function() {
 
 function authError(code) {
  const errors = {
-  'auth/email-already-in-use':'هذا البريد مسجل مسبقاً.',
+  'auth/email-already-in-use':'هذا البريد مسجل مسبقاً. جرّب تسجيل الدخول.',
   'auth/invalid-email':'البريد الإلكتروني غير صحيح.',
   'auth/weak-password':'كلمة المرور ضعيفة. استخدم 6 أحرف على الأقل.',
   'auth/invalid-credential':'البريد أو كلمة المرور غير صحيحة.',
   'auth/network-request-failed':'تحقق من اتصال الإنترنت.',
-  'auth/too-many-requests':'محاولات كثيرة. حاول لاحقاً.'
+  'auth/too-many-requests':'محاولات كثيرة. حاول لاحقاً.',
+  'auth/operation-not-allowed':'تسجيل البريد وكلمة المرور غير مفعّل في Firebase.'
  };
  return errors[code] || 'حدث خطأ: ' + code;
 }
@@ -406,7 +452,6 @@ async function loadAds() {
   }));
 
   render();
-
  } catch(error) {
   console.error(error);
   box.innerHTML = '<div class="empty">تعذر تحميل الإعلانات. تحقق من اتصال الإنترنت وقواعد قاعدة البيانات.</div>';
@@ -526,9 +571,7 @@ document.getElementById('adForm').addEventListener('submit', async e => {
  try {
   const category = document.getElementById('category').value;
 
-  if (!category) {
-   throw new Error('اختر القسم أولاً.');
-  }
+  if (!category) throw new Error('اختر القسم أولاً.');
 
   const adType = document.getElementById('type').value;
 
@@ -558,7 +601,6 @@ document.getElementById('adForm').addEventListener('submit', async e => {
   });
 
   alert('تم نشر إعلانك بنجاح!');
-
   document.getElementById('adForm').reset();
   document.getElementById('type').innerHTML = '<option value="بيع">بيع</option>';
   closeModal();
