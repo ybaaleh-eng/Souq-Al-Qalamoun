@@ -6,7 +6,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#087f6b">
 <title>سوق القلمون</title>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,Tahoma;background:#f3f6f5;color:#193b34}
@@ -15,6 +14,7 @@ header{background:#087f6b;color:white;padding:22px 16px 25px;border-radius:0 0 2
 .logo{font-size:25px;font-weight:bold}
 .sub{font-size:13px;opacity:.9;margin-top:6px}
 button{border:0;border-radius:12px;padding:12px 16px;font-weight:bold;cursor:pointer;font-size:14px}
+button:disabled{opacity:.6;cursor:wait}
 .add{background:#ffca55;color:#493400}
 .account{background:white;color:#087f6b}
 .search{margin-top:20px;display:flex;gap:8px}
@@ -32,8 +32,11 @@ select{margin-bottom:10px}
 .filters button{background:white;color:#34564d;white-space:nowrap;border:1px solid #e1e9e5}
 .filters button.active{background:#087f6b;color:white}
 .listings{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.item{background:white;border-radius:15px;overflow:hidden;border:1px solid #e5ece8}
-.item .photo{height:120px;background:#e5eeea;display:flex;align-items:center;justify-content:center;font-size:45px}
+.item{background:white;border-radius:15px;overflow:hidden;border:1px solid #e5ece8;min-width:0}
+.photo{height:155px;background:#e5eeea;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover}
+.photo.multi{display:grid;grid-template-columns:repeat(2,1fr);gap:3px}
+.photo.multi img{min-width:0}
 .item .info{padding:11px}
 .price{color:#087f6b;font-size:17px;font-weight:bold;margin:8px 0}
 .muted{font-size:12px;color:#81918a}
@@ -47,7 +50,6 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
 .primary{background:#087f6b;color:white;width:100%;margin-top:8px}
 .close{float:left;background:#eee}
 .notice{background:#fff8df;color:#745500;padding:12px;border-radius:12px;font-size:13px;margin:12px 0}
-.status{font-size:12px;color:#087f6b;margin-top:8px}
 .contact{display:block;margin-top:10px;background:#e7f5f0;color:#087f6b;text-align:center;padding:10px;border-radius:10px;text-decoration:none;font-weight:bold}
 @media(min-width:650px){
 .categories{grid-template-columns:repeat(5,1fr)}
@@ -55,7 +57,6 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
 }
 </style>
 </head>
-
 <body>
 
 <header>
@@ -106,42 +107,31 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
 الرحيبة • معضمية القلمون • جيرود • القطيفة
 </footer>
 
-<!-- نافذة تسجيل الدخول -->
+<!-- تسجيل الدخول -->
 <div class="modal" id="authModal">
  <div class="modalbox">
   <button class="close" onclick="closeAuth()">✕ إغلاق</button>
   <h3>🔐 حسابك في سوق القلمون</h3>
-
-  <div class="notice">
-   سجّل الدخول أو أنشئ حساباً جديداً حتى تتمكن من نشر إعلاناتك.
-  </div>
-
+  <div class="notice">سجّل الدخول أو أنشئ حساباً جديداً حتى تتمكن من نشر إعلاناتك.</div>
   <label>البريد الإلكتروني</label>
   <input id="authEmail" type="email" placeholder="example@email.com">
-
   <label>كلمة المرور</label>
   <input id="authPassword" type="password" placeholder="6 أحرف على الأقل">
-
   <button class="primary" onclick="login()">تسجيل الدخول</button>
   <button class="primary" style="background:#e7f5f0;color:#087f6b" onclick="register()">إنشاء حساب جديد</button>
   <button class="primary" style="background:#eee;color:#333" onclick="logout()">تسجيل الخروج</button>
-
   <p id="authMessage" class="muted"></p>
  </div>
 </div>
 
-<!-- نافذة إضافة إعلان -->
+<!-- إضافة إعلان -->
 <div class="modal" id="modal">
  <div class="modalbox">
   <button class="close" onclick="closeModal()">✕ إغلاق</button>
   <h3>📝 أضف إعلانك</h3>
-
-  <div class="notice">
-   يجب تسجيل الدخول أولاً. سيظهر إعلانك بعد موافقة الإدارة.
-  </div>
+  <div class="notice">إعلانك سيُنشر مباشرة بعد إرساله، دون انتظار مراجعة الإدارة.</div>
 
   <form id="adForm">
-
    <label>عنوان الإعلان</label>
    <input id="title" required maxlength="100" placeholder="مثلاً: غرفة نوم للبيع">
 
@@ -173,18 +163,16 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
    <label>رقم الهاتف أو واتساب</label>
    <input id="phone" type="tel" maxlength="25" placeholder="رقم التواصل" required>
 
-   <div class="notice">
-    📷 رفع الصور غير متاح حالياً. سنضيفه لاحقاً دون الحاجة لتفعيل الفوترة حالياً.
-   </div>
+   <label>📷 صور الإعلان (حتى 5 صور)</label>
+   <input id="images" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+   <p class="muted">JPG أو PNG أو WEBP — الحد الأقصى 5 ميغابايت للصورة الواحدة.</p>
 
-   <button class="primary" id="submitBtn" type="submit">إرسال الإعلان للمراجعة</button>
-   <p class="muted">لن يظهر إعلانك للزوار إلا بعد موافقة الإدارة.</p>
+   <button class="primary" id="submitBtn" type="submit">نشر الإعلان مباشرة</button>
   </form>
  </div>
 </div>
 
 <script type="module">
-
 import { initializeApp }
 from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 
@@ -204,12 +192,14 @@ import {
  getDocs,
  query,
  where,
- orderBy,
  serverTimestamp
 }
 from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
+import { createClient }
+from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
+// إعداد Firebase الحالي
 const firebaseConfig = {
  apiKey: "AIzaSyCul38-0jXq15lKFnRahBzZ6y43QvfRibI",
  authDomain: "souq-al-qalamoun.firebaseapp.com",
@@ -220,9 +210,14 @@ const firebaseConfig = {
  measurementId: "G-PR1ER5W8ED"
 };
 
+// إعداد Supabase لتخزين الصور
+const SUPABASE_URL = "https://yxzbuqyiilkthuwwcevl.supabase.co";
+const SUPABASE_KEY = "sb_publishable_jOTrPzF9uJClqlf02fa5cQ_KPJBpVKM";
+
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const cats = [
  ['🏠','عقارات'],
@@ -379,17 +374,57 @@ function authError(code) {
 
 onAuthStateChanged(auth, user => {
  currentUser = user;
-
- const btn = document.getElementById('accountBtn');
-
- if (user) {
-  btn.textContent = 'حسابي ✓';
- } else {
-  btn.textContent = 'دخول / تسجيل';
- }
-
+ document.getElementById('accountBtn').textContent =
+  user ? 'حسابي ✓' : 'دخول / تسجيل';
 });
 
+// رفع الصور إلى Supabase
+async function uploadImages(files) {
+ const urls = [];
+ const allowedTypes = ['image/jpeg','image/png','image/webp'];
+
+ if (files.length > 5) {
+  throw new Error('يمكنك رفع 5 صور كحد أقصى.');
+ }
+
+ for (const file of files) {
+  if (!allowedTypes.includes(file.type)) {
+   throw new Error('نوع الصورة غير مسموح. استخدم JPG أو PNG أو WEBP.');
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+   throw new Error('حجم الصورة يجب ألا يتجاوز 5 ميغابايت.');
+  }
+ }
+
+ for (const file of files) {
+  const extension = file.type === 'image/jpeg' ? 'jpg' :
+                    file.type === 'image/png' ? 'png' : 'webp';
+
+  const filePath = `${currentUser.uid}/${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`;
+
+  const { error } = await supabase.storage
+   .from('ads-images')
+   .upload(filePath, file, {
+    contentType: file.type,
+    upsert: false
+   });
+
+  if (error) {
+   throw new Error('فشل رفع الصورة: ' + error.message);
+  }
+
+  const { data } = supabase.storage
+   .from('ads-images')
+   .getPublicUrl(filePath);
+
+  urls.push(data.publicUrl);
+ }
+
+ return urls;
+}
+
+// تحميل الإعلانات المنشورة
 async function loadAds() {
  const box = document.getElementById('listings');
  box.innerHTML = '<div class="empty">⏳ جارٍ تحميل الإعلانات...</div>';
@@ -415,6 +450,7 @@ async function loadAds() {
  }
 }
 
+// عرض الإعلانات والصور
 function render() {
  const area = document.getElementById('area').value;
  const search = document.getElementById('search').value.trim().toLowerCase();
@@ -440,12 +476,22 @@ function render() {
   const phone = String(a.phone || '').replace(/[^\d+]/g, '');
   const whatsapp = phone.replace(/\+/g, '');
 
+  const images = Array.isArray(a.images) ? a.images.filter(Boolean) : [];
+
+  const photoHTML = images.length
+   ? `<div class="photo ${images.length > 1 ? 'multi' : ''}">
+      ${images.slice(0,4).map(url =>
+       `<img src="${escapeHTML(url)}" alt="${escapeHTML(a.title)}" loading="lazy">`
+      ).join('')}
+     </div>`
+   : `<div class="photo" style="font-size:45px">${emoji}</div>`;
+
   return `
    <div class="item">
-    <div class="photo">${emoji}</div>
+    ${photoHTML}
     <div class="info">
      <strong>${escapeHTML(a.title)}</strong>
-     <div class="price">${Number(a.price || 0).toLocaleString('ar')} </div>
+     <div class="price">${Number(a.price || 0).toLocaleString('ar')}</div>
      <div class="muted">${escapeHTML(a.area)} • ${escapeHTML(a.type)}</div>
      <div class="muted">${escapeHTML(a.category)}</div>
      <div class="muted">${escapeHTML(a.description || '')}</div>
@@ -456,6 +502,7 @@ function render() {
  }).join('');
 }
 
+// نشر الإعلان مباشرة
 document.getElementById('adForm').addEventListener('submit', async e => {
  e.preventDefault();
 
@@ -467,8 +514,10 @@ document.getElementById('adForm').addEventListener('submit', async e => {
  }
 
  const btn = document.getElementById('submitBtn');
+ const imageInput = document.getElementById('images');
+
  btn.disabled = true;
- btn.textContent = 'جارٍ إرسال الإعلان...';
+ btn.textContent = 'جارٍ رفع الصور ونشر الإعلان...';
 
  try {
   const category = document.getElementById('category').value;
@@ -483,6 +532,9 @@ document.getElementById('adForm').addEventListener('submit', async e => {
    throw new Error('هذا القسم متاح للبيع فقط.');
   }
 
+  const imageFiles = Array.from(imageInput.files || []);
+  const imageUrls = await uploadImages(imageFiles);
+
   await addDoc(collection(db, 'ads'), {
    title: document.getElementById('title').value.trim(),
    category: category,
@@ -492,27 +544,29 @@ document.getElementById('adForm').addEventListener('submit', async e => {
    description: document.getElementById('description').value.trim(),
    phone: document.getElementById('phone').value.trim(),
    uid: currentUser.uid,
-   status: 'pending',
+   images: imageUrls,
+   status: 'approved',
    createdAt: serverTimestamp()
   });
 
-  alert('تم إرسال إعلانك بنجاح! الإعلان الآن قيد مراجعة الإدارة.');
+  alert('🎉 تم نشر إعلانك بنجاح! أصبح ظاهراً للزوار.');
 
   document.getElementById('adForm').reset();
   document.getElementById('type').innerHTML = '<option value="بيع">بيع</option>';
   closeModal();
 
+  await loadAds();
+
  } catch(error) {
   console.error(error);
-  alert(error.message || 'تعذر إرسال الإعلان. حاول مرة أخرى.');
+  alert(error.message || 'تعذر نشر الإعلان. حاول مرة أخرى.');
  } finally {
   btn.disabled = false;
-  btn.textContent = 'إرسال الإعلان للمراجعة';
+  btn.textContent = 'نشر الإعلان مباشرة';
  }
 });
 
 loadAds();
-
 </script>
 </body>
 </html>
