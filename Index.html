@@ -6,15 +6,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#087f6b">
 <title>سوق القلمون</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,Tahoma;background:#f3f6f5;color:#193b34}
 header{background:#087f6b;color:white;padding:22px 16px 25px;border-radius:0 0 24px 24px}
-.top{display:flex;justify-content:space-between;align-items:center}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .logo{font-size:25px;font-weight:bold}
 .sub{font-size:13px;opacity:.9;margin-top:6px}
 button{border:0;border-radius:12px;padding:12px 16px;font-weight:bold;cursor:pointer;font-size:14px}
 .add{background:#ffca55;color:#493400}
+.account{background:white;color:#087f6b}
 .search{margin-top:20px;display:flex;gap:8px}
 input,select,textarea{width:100%;padding:13px;border:1px solid #dce5e1;border-radius:11px;font-size:15px;background:white;outline:none}
 .search input{border:0}
@@ -44,9 +46,16 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
 .modalbox input,.modalbox select,.modalbox textarea{margin:6px 0 12px}
 .primary{background:#087f6b;color:white;width:100%;margin-top:8px}
 .close{float:left;background:#eee}
-@media(min-width:650px){.categories{grid-template-columns:repeat(5,1fr)}.listings{grid-template-columns:repeat(3,1fr)}}
+.notice{background:#fff8df;color:#745500;padding:12px;border-radius:12px;font-size:13px;margin:12px 0}
+.status{font-size:12px;color:#087f6b;margin-top:8px}
+.contact{display:block;margin-top:10px;background:#e7f5f0;color:#087f6b;text-align:center;padding:10px;border-radius:10px;text-decoration:none;font-weight:bold}
+@media(min-width:650px){
+.categories{grid-template-columns:repeat(5,1fr)}
+.listings{grid-template-columns:repeat(3,1fr)}
+}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -55,7 +64,10 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
    <div class="logo">🛍️ سوق القلمون</div>
    <div class="sub">بيع وشراء كل شيء بالقرب منك</div>
   </div>
-  <button class="add" onclick="openModal()">＋ أضف إعلان</button>
+  <div>
+   <button class="account" id="accountBtn" onclick="openAuth()">دخول / تسجيل</button>
+   <button class="add" onclick="openModal()">＋ أضف إعلان</button>
+  </div>
  </div>
  <div class="search">
   <input id="search" placeholder="ابحث عن عقار أو سيارة أو أي منتج..." oninput="render()">
@@ -81,30 +93,67 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
   <button onclick="setFilter('بيع',this)">للبيع</button>
   <button onclick="setFilter('إيجار',this)">للإيجار</button>
  </div>
+
  <div class="listings" id="listings">
-  <div class="empty">📢 لا توجد إعلانات حالياً<br>كن أول من يضيف إعلاناً!</div>
+  <div class="empty">⏳ جارٍ تحميل الإعلانات...</div>
  </div>
 </main>
 
 <button class="fab" onclick="openModal()">＋ أضف إعلانك</button>
 
-<footer>سوق القلمون © 2026<br>الرحيبة • معضمية القلمون • جيرود • القطيفة</footer>
+<footer>
+سوق القلمون © 2026<br>
+الرحيبة • معضمية القلمون • جيرود • القطيفة
+</footer>
 
+<!-- نافذة تسجيل الدخول -->
+<div class="modal" id="authModal">
+ <div class="modalbox">
+  <button class="close" onclick="closeAuth()">✕ إغلاق</button>
+  <h3>🔐 حسابك في سوق القلمون</h3>
+
+  <div class="notice">
+   سجّل الدخول أو أنشئ حساباً جديداً حتى تتمكن من نشر إعلاناتك.
+  </div>
+
+  <label>البريد الإلكتروني</label>
+  <input id="authEmail" type="email" placeholder="example@email.com">
+
+  <label>كلمة المرور</label>
+  <input id="authPassword" type="password" placeholder="6 أحرف على الأقل">
+
+  <button class="primary" onclick="login()">تسجيل الدخول</button>
+  <button class="primary" style="background:#e7f5f0;color:#087f6b" onclick="register()">إنشاء حساب جديد</button>
+  <button class="primary" style="background:#eee;color:#333" onclick="logout()">تسجيل الخروج</button>
+
+  <p id="authMessage" class="muted"></p>
+ </div>
+</div>
+
+<!-- نافذة إضافة إعلان -->
 <div class="modal" id="modal">
  <div class="modalbox">
   <button class="close" onclick="closeModal()">✕ إغلاق</button>
   <h3>📝 أضف إعلانك</h3>
+
+  <div class="notice">
+   يجب تسجيل الدخول أولاً. سيظهر إعلانك بعد موافقة الإدارة.
+  </div>
+
   <form id="adForm">
+
    <label>عنوان الإعلان</label>
-   <input id="title" required placeholder="مثلاً: غرفة نوم للبيع">
-   
+   <input id="title" required maxlength="100" placeholder="مثلاً: غرفة نوم للبيع">
+
    <label>القسم</label>
    <select id="category" onchange="updateTypes()" required>
     <option value="">اختر القسم</option>
    </select>
 
    <label>نوع الإعلان</label>
-   <select id="type" required></select>
+   <select id="type" required>
+    <option value="بيع">بيع</option>
+   </select>
 
    <label>المنطقة</label>
    <select id="adArea" required>
@@ -116,25 +165,66 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
    </select>
 
    <label>السعر</label>
-   <input id="price" type="number" min="0" placeholder="السعر" required>
+   <input id="price" type="number" min="0" max="999999999" placeholder="السعر" required>
 
    <label>الوصف</label>
-   <textarea id="description" rows="3" placeholder="اكتب تفاصيل الإعلان"></textarea>
+   <textarea id="description" rows="3" maxlength="2000" placeholder="اكتب تفاصيل الإعلان"></textarea>
 
    <label>رقم الهاتف أو واتساب</label>
-   <input id="phone" type="tel" placeholder="رقم التواصل" required>
+   <input id="phone" type="tel" maxlength="25" placeholder="رقم التواصل" required>
 
-   <label>صور الإعلان</label>
-   <input id="photos" type="file" accept="image/*" multiple>
+   <div class="notice">
+    📷 رفع الصور غير متاح حالياً. سنضيفه لاحقاً دون الحاجة لتفعيل الفوترة حالياً.
+   </div>
 
-   <button class="primary" type="submit">إرسال الإعلان للمراجعة</button>
-   <p class="muted">سيتم نشر الإعلان بعد موافقة الإدارة.</p>
+   <button class="primary" id="submitBtn" type="submit">إرسال الإعلان للمراجعة</button>
+   <p class="muted">لن يظهر إعلانك للزوار إلا بعد موافقة الإدارة.</p>
   </form>
  </div>
 </div>
 
-<script>
-const cats=[
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+import {
+ getAuth,
+ createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,
+ signOut,
+ onAuthStateChanged
+}
+from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import {
+ getFirestore,
+ collection,
+ addDoc,
+ getDocs,
+ query,
+ where,
+ orderBy,
+ serverTimestamp
+}
+from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+
+const firebaseConfig = {
+ apiKey: "AIzaSyCul38-0jXq15lKFnRahBzZ6y43QvfRibI",
+ authDomain: "souq-al-qalamoun.firebaseapp.com",
+ projectId: "souq-al-qalamoun",
+ storageBucket: "souq-al-qalamoun.firebasestorage.app",
+ messagingSenderId: "374590507700",
+ appId: "1:374590507700:web:e4531a6c1e7515cfd465e1",
+ measurementId: "G-PR1ER5W8ED"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const cats = [
  ['🏠','عقارات'],
  ['🚗','سيارات'],
  ['🛋️','أثاث وأدوات منزلية'],
@@ -148,86 +238,281 @@ const cats=[
  ['📦','أخرى']
 ];
 
-let selected='الكل';
-let filter='الكل';
-let ads=[];
+let selected = 'الكل';
+let filter = 'الكل';
+let ads = [];
+let currentUser = null;
 
-const categories=document.getElementById('categories');
-const categorySelect=document.getElementById('category');
+const categories = document.getElementById('categories');
+const categorySelect = document.getElementById('category');
 
-cats.forEach(c=>{
- let d=document.createElement('div');
- d.className='cat';
- d.innerHTML=`<span class="emoji">${c[0]}</span><strong>${c[1]}</strong>`;
- d.onclick=()=>{
-  selected=c[1];
-  document.querySelectorAll('.cat').forEach(x=>x.classList.remove('active'));
+cats.forEach(c => {
+ const d = document.createElement('div');
+ d.className = 'cat';
+ d.innerHTML = `<span class="emoji">${c[0]}</span><strong>${c[1]}</strong>`;
+
+ d.onclick = () => {
+  selected = c[1];
+  document.querySelectorAll('.cat').forEach(x => x.classList.remove('active'));
   d.classList.add('active');
   render();
  };
+
  categories.appendChild(d);
- let op=document.createElement('option');
- op.value=c[1];op.textContent=c[1];
+
+ const op = document.createElement('option');
+ op.value = c[1];
+ op.textContent = c[1];
  categorySelect.appendChild(op);
 });
 
-function updateTypes(){
- const c=categorySelect.value;
- const type=document.getElementById('type');
- type.innerHTML='';
- let options=c==='عقارات'?['بيع','إيجار']:['بيع'];
- options.forEach(x=>{
-  let o=document.createElement('option');
-  o.value=x;o.textContent=x;
-  type.appendChild(o);
- });
+function escapeHTML(value) {
+ return String(value ?? '').replace(/[&<>"']/g, char => ({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#039;'
+ })[char]);
 }
 
-function setFilter(value,btn){
- filter=value;
- document.querySelectorAll('.filters button').forEach(x=>x.classList.remove('active'));
- btn.classList.add('active');
- render();
-}
+window.openAuth = function() {
+ document.getElementById('authModal').style.display = 'block';
+};
 
-function openModal(){
- document.getElementById('modal').style.display='block';
-}
-function closeModal(){
- document.getElementById('modal').style.display='none';
-}
+window.closeAuth = function() {
+ document.getElementById('authModal').style.display = 'none';
+};
 
-function render(){
- const area=document.getElementById('area').value;
- const search=document.getElementById('search').value.trim().toLowerCase();
- const results=ads.filter(a=>
-  (selected==='الكل'||a.category===selected)&&
-  (area==='الكل'||a.area===area)&&
-  (filter==='الكل'||a.type===filter)&&
-  a.title.toLowerCase().includes(search)
- );
- const box=document.getElementById('listings');
- if(!results.length){
-  box.innerHTML='<div class="empty">📢 لا توجد إعلانات مطابقة حالياً</div>';
+window.openModal = function() {
+ if (!currentUser) {
+  alert('يرجى تسجيل الدخول أو إنشاء حساب أولاً.');
+  openAuth();
   return;
  }
- box.innerHTML=results.map(a=>`
-  <div class="item">
-   <div class="photo">${a.category==='سيارات'?'🚗':a.category==='عقارات'?'🏠':'📦'}</div>
-   <div class="info">
-    <strong>${a.title}</strong>
-    <div class="price">${Number(a.price).toLocaleString('ar')} </div>
-    <div class="muted">${a.area} • ${a.type}</div>
-    <div class="muted">${a.category}</div>
-   </div>
-  </div>`).join('');
+ document.getElementById('modal').style.display = 'block';
+};
+
+window.closeModal = function() {
+ document.getElementById('modal').style.display = 'none';
+};
+
+window.updateTypes = function() {
+ const c = categorySelect.value;
+ const type = document.getElementById('type');
+ type.innerHTML = '';
+
+ const options = c === 'عقارات' ? ['بيع','إيجار'] : ['بيع'];
+
+ options.forEach(x => {
+  const o = document.createElement('option');
+  o.value = x;
+  o.textContent = x;
+  type.appendChild(o);
+ });
+};
+
+window.setFilter = function(value, btn) {
+ filter = value;
+ document.querySelectorAll('.filters button').forEach(x => x.classList.remove('active'));
+ btn.classList.add('active');
+ render();
+};
+
+window.register = async function() {
+ const email = document.getElementById('authEmail').value.trim();
+ const password = document.getElementById('authPassword').value;
+ const msg = document.getElementById('authMessage');
+
+ if (!email || password.length < 6) {
+  msg.textContent = 'أدخل بريداً إلكترونياً صحيحاً وكلمة مرور من 6 أحرف على الأقل.';
+  return;
+ }
+
+ try {
+  await createUserWithEmailAndPassword(auth, email, password);
+  msg.textContent = 'تم إنشاء حسابك بنجاح.';
+ } catch(error) {
+  msg.textContent = authError(error.code);
+ }
+};
+
+window.login = async function() {
+ const email = document.getElementById('authEmail').value.trim();
+ const password = document.getElementById('authPassword').value;
+ const msg = document.getElementById('authMessage');
+
+ if (!email || !password) {
+  msg.textContent = 'أدخل البريد الإلكتروني وكلمة المرور.';
+  return;
+ }
+
+ try {
+  await signInWithEmailAndPassword(auth, email, password);
+  msg.textContent = 'تم تسجيل الدخول بنجاح.';
+  closeAuth();
+ } catch(error) {
+  msg.textContent = authError(error.code);
+ }
+};
+
+window.logout = async function() {
+ try {
+  await signOut(auth);
+  document.getElementById('authMessage').textContent = 'تم تسجيل الخروج.';
+ } catch(error) {
+  document.getElementById('authMessage').textContent = authError(error.code);
+ }
+};
+
+function authError(code) {
+ const errors = {
+  'auth/email-already-in-use':'هذا البريد مسجل مسبقاً.',
+  'auth/invalid-email':'البريد الإلكتروني غير صحيح.',
+  'auth/weak-password':'كلمة المرور ضعيفة. استخدم 6 أحرف على الأقل.',
+  'auth/invalid-credential':'البريد أو كلمة المرور غير صحيحة.',
+  'auth/network-request-failed':'تحقق من اتصال الإنترنت.',
+  'auth/too-many-requests':'محاولات كثيرة. حاول لاحقاً.'
+ };
+ return errors[code] || 'حدث خطأ: ' + code;
 }
 
-document.getElementById('adForm').addEventListener('submit',e=>{
- e.preventDefault();
- alert('تم تجهيز إعلانك للعرض التجريبي. في الخطوة القادمة سنربطه بقاعدة البيانات وموافقة الإدارة.');
- closeModal();
+onAuthStateChanged(auth, user => {
+ currentUser = user;
+
+ const btn = document.getElementById('accountBtn');
+
+ if (user) {
+  btn.textContent = 'حسابي ✓';
+ } else {
+  btn.textContent = 'دخول / تسجيل';
+ }
+
 });
+
+async function loadAds() {
+ const box = document.getElementById('listings');
+ box.innerHTML = '<div class="empty">⏳ جارٍ تحميل الإعلانات...</div>';
+
+ try {
+  const adsQuery = query(
+   collection(db, 'ads'),
+   where('status', '==', 'approved')
+  );
+
+  const snapshot = await getDocs(adsQuery);
+
+  ads = snapshot.docs.map(doc => ({
+   id: doc.id,
+   ...doc.data()
+  }));
+
+  render();
+
+ } catch(error) {
+  console.error(error);
+  box.innerHTML = '<div class="empty">تعذر تحميل الإعلانات. تحقق من اتصال الإنترنت وقواعد قاعدة البيانات.</div>';
+ }
+}
+
+function render() {
+ const area = document.getElementById('area').value;
+ const search = document.getElementById('search').value.trim().toLowerCase();
+
+ const results = ads.filter(a =>
+  (selected === 'الكل' || a.category === selected) &&
+  (area === 'الكل' || a.area === area) &&
+  (filter === 'الكل' || a.type === filter) &&
+  String(a.title || '').toLowerCase().includes(search)
+ );
+
+ const box = document.getElementById('listings');
+
+ if (!results.length) {
+  box.innerHTML = '<div class="empty">📢 لا توجد إعلانات مطابقة حالياً</div>';
+  return;
+ }
+
+ box.innerHTML = results.map(a => {
+  const emoji = a.category === 'سيارات' ? '🚗' :
+                a.category === 'عقارات' ? '🏠' : '📦';
+
+  const phone = String(a.phone || '').replace(/[^\d+]/g, '');
+  const whatsapp = phone.replace(/\+/g, '');
+
+  return `
+   <div class="item">
+    <div class="photo">${emoji}</div>
+    <div class="info">
+     <strong>${escapeHTML(a.title)}</strong>
+     <div class="price">${Number(a.price || 0).toLocaleString('ar')} </div>
+     <div class="muted">${escapeHTML(a.area)} • ${escapeHTML(a.type)}</div>
+     <div class="muted">${escapeHTML(a.category)}</div>
+     <div class="muted">${escapeHTML(a.description || '')}</div>
+     <a class="contact" href="https://wa.me/${encodeURIComponent(whatsapp)}" target="_blank" rel="noopener">تواصل عبر واتساب</a>
+    </div>
+   </div>
+  `;
+ }).join('');
+}
+
+document.getElementById('adForm').addEventListener('submit', async e => {
+ e.preventDefault();
+
+ if (!currentUser) {
+  alert('يجب تسجيل الدخول أولاً.');
+  closeModal();
+  openAuth();
+  return;
+ }
+
+ const btn = document.getElementById('submitBtn');
+ btn.disabled = true;
+ btn.textContent = 'جارٍ إرسال الإعلان...';
+
+ try {
+  const category = document.getElementById('category').value;
+
+  if (!category) {
+   throw new Error('اختر القسم أولاً.');
+  }
+
+  const adType = document.getElementById('type').value;
+
+  if (category !== 'عقارات' && adType !== 'بيع') {
+   throw new Error('هذا القسم متاح للبيع فقط.');
+  }
+
+  await addDoc(collection(db, 'ads'), {
+   title: document.getElementById('title').value.trim(),
+   category: category,
+   type: adType,
+   area: document.getElementById('adArea').value,
+   price: Number(document.getElementById('price').value),
+   description: document.getElementById('description').value.trim(),
+   phone: document.getElementById('phone').value.trim(),
+   uid: currentUser.uid,
+   status: 'pending',
+   createdAt: serverTimestamp()
+  });
+
+  alert('تم إرسال إعلانك بنجاح! الإعلان الآن قيد مراجعة الإدارة.');
+
+  document.getElementById('adForm').reset();
+  document.getElementById('type').innerHTML = '<option value="بيع">بيع</option>';
+  closeModal();
+
+ } catch(error) {
+  console.error(error);
+  alert(error.message || 'تعذر إرسال الإعلان. حاول مرة أخرى.');
+ } finally {
+  btn.disabled = false;
+  btn.textContent = 'إرسال الإعلان للمراجعة';
+ }
+});
+
+loadAds();
+
 </script>
 </body>
 </html>
