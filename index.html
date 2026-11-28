@@ -1054,4 +1054,97 @@ if("serviceWorker" in navigator){
 </script>
 
 </body>
+ 
+<!-- شاشة إلزام الاتصال بالإنترنت -->
+<style>
+#onlineGate {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:999999;
+  background:#f3f6f5;
+  align-items:center;
+  justify-content:center;
+  padding:25px;
+  text-align:center;
+  font-family:Arial,Tahoma;
+}
+#onlineGate.show {display:flex}
+#onlineGate .gateBox {
+  background:white;
+  padding:30px 20px;
+  border-radius:18px;
+  max-width:360px;
+  width:100%;
+  box-shadow:0 5px 25px #0001;
+}
+#onlineGate button {
+  background:#087f6b;
+  color:white;
+  width:100%;
+  margin-top:18px;
+}
+</style>
+
+<div id="onlineGate">
+  <div class="gateBox">
+    <div style="font-size:55px">📡</div>
+    <h2>سوق القلمون</h2>
+    <p>لا يمكن استخدام التطبيق دون اتصال بالإنترنت.</p>
+    <p>يرجى تشغيل الإنترنت والمحاولة مجدداً.</p>
+    <button onclick="checkSouqConnection()">إعادة المحاولة</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const gate=document.getElementById('onlineGate');
+  let checking=false;
+
+  async function checkSouqConnection(){
+    if(checking)return;
+    checking=true;
+
+    try{
+      if(!navigator.onLine)throw new Error('offline');
+
+      const response=await fetch(
+        '/manifest.json?connection_check='+Date.now(),
+        {cache:'no-store'}
+      );
+
+      if(!response.ok)throw new Error('no connection');
+
+      gate.classList.remove('show');
+      document.body.style.visibility='visible';
+
+    }catch(error){
+      gate.classList.add('show');
+    }finally{
+      checking=false;
+    }
+  }
+
+  window.checkSouqConnection=checkSouqConnection;
+
+  document.body.style.visibility='hidden';
+  gate.classList.add('show');
+
+  checkSouqConnection();
+
+  window.addEventListener('online',checkSouqConnection);
+  window.addEventListener('offline',()=>{
+    gate.classList.add('show');
+  });
+
+  setInterval(checkSouqConnection,5000);
+
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden)checkSouqConnection();
+  });
+})();
+</script>
+</body>
+</html>
+
 </html>
