@@ -41,7 +41,11 @@ workflows:
           {
             "appId": "com.souqalqalamoun.app",
             "appName": "سوق القلمون",
-            "webDir": "www"
+            "webDir": "www",
+            "server": {
+              "url": "https://souq-al-qalamoun1.ybaaleh.workers.dev",
+              "cleartext": false
+            }
           }
           EOF
 
