@@ -1,0 +1,30 @@
+
+workflows:
+  souq-al-qalamoun-android:
+    name: Souq Al Qalamoun Android
+    max_build_duration: 60
+    instance_type: linux_x2
+
+    environment:
+      vars:
+        PACKAGE_NAME: "com.souqalqalamo​un.app"
+      java: 17
+
+    scripts:
+      - name: Prepare Android project
+        script: |
+          echo "Preparing Souq Al Qalamoun"
+          mkdir -p android
+          if [ ! -f index.html ]; then
+            echo "ERROR: index.html not found"
+            exit 1
+          fi
+
+      - name: Build Android APK
+        script: |
+          echo "Android project must be configured before Gradle build."
+          echo "This workflow prepares the project but does not yet produce an APK."
+          exit 1
+
+    artifacts:
+      - android/app/build/outputs/apk/**/*.apk
