@@ -1,24 +1,20 @@
 
-const CACHE_NAME = "souq-al-qalamoun-v1";
+const CACHE_NAME = "souq-al-qalamoun-online-v2";
 
 self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.add("/"))
-  );
   self.skipWaiting();
 });
 
 self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
-        keys
-          .filter(key => key !== CACHE_NAME)
-          .map(key => caches.delete(key))
-      )
-    )
-  );
-  self.clients.claim();
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+
+    await Promise.all(
+      keys.map(key => caches.delete(key))
+    );
+
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener("fetch", event => {
@@ -26,19 +22,27 @@ self.addEventListener("fetch", event => {
 
   if (request.method !== "GET") return;
 
-  event.respondWith(
-    fetch(request)
-      .then(response => {
-        if (response.ok && new URL(request.url).origin === self.location.origin) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
-        }
-        return response;
-      })
-      .catch(() =>
-        caches.match(request).then(cached =>
-          cached || (request.mode === "navigate" ? caches.match("/") : undefined)
-        )
-      )
-  );
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request, {cache: "no-store"})
+        .catch(() => new Response(
+          `<!DOCTYPE html>
+          <html lang="ar" dir="rtl">
+          <meta charset="UTF-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <body style="font-family:Arial;text-align:center;padding:40px">
+          <h2>📡 سوق القلمون</h2>
+          <p>يرجى الاتصال بالإنترنت لاستخدام التطبيق.</p>
+          <button onclick="location.reload()">إعادة المحاولة</button>
+          </body></html>`,
+          {
+            status: 503,
+            headers: {"Content-Type":"text/html; charset=utf-8"}
+          }
+        ))
+    );
+    return;
+  }
+
+  event.respondWith(fetch(request));
 });
