@@ -5,6 +5,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#087f6b">
+<link rel="manifest" href="/manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="سوق القلمون">
 <title>سوق القلمون</title>
 <style>
 *{box-sizing:border-box}
@@ -115,7 +119,6 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
 الرحيبة • معضمية القلمون • جيرود • القطيفة
 </footer>
 
-<!-- الحساب -->
 <div class="modal" id="authModal">
  <div class="modalbox">
   <button class="close" id="closeAuth">✕ إغلاق</button>
@@ -164,7 +167,6 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
  </div>
 </div>
 
-<!-- الإعلان -->
 <div class="modal" id="adModal">
  <div class="modalbox">
   <button class="close" id="closeAd">✕ إغلاق</button>
@@ -202,7 +204,6 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
  </div>
 </div>
 
-<!-- لوحة الإدارة -->
 <div class="modal" id="adminModal">
  <div class="modalbox">
   <button class="close" id="closeAdmin">✕ إغلاق</button>
@@ -740,7 +741,6 @@ document.getElementById('adForm').addEventListener('submit',async e=>{
  }
 });
 
-// لوحة الإدارة
 window.loadSouqAdmin=async function(){
  if(!window.souqIsAdmin){
   alert('ليس لديك صلاحية الإدارة.');
@@ -860,5 +860,20 @@ document.getElementById('adminListings').addEventListener('click',async e=>{
 
 loadAds();
 </script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("/sw.js")
+      .then(function () {
+        console.log("تم تشغيل خدمة التطبيق بنجاح");
+      })
+      .catch(function (error) {
+        console.error("تعذر تشغيل خدمة التطبيق:", error);
+      });
+  });
+}
+</script>
+
 </body>
 </html>
