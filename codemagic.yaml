@@ -1,30 +1,74 @@
 
 workflows:
-  souq-al-qalamoun-android:
-    name: Souq Al Qalamoun Android
+  souq-al-qalamoun:
+    name: Souq Al Qalamoun Android APK
     max_build_duration: 60
     instance_type: linux_x2
 
     environment:
-      vars:
-        PACKAGE_NAME: "com.souqalqalamo​un.app"
-      java: 17
+      node: 22.14.0
+      java: 21
 
     scripts:
-      - name: Prepare Android project
+      - name: Prepare web application
         script: |
-          echo "Preparing Souq Al Qalamoun"
-          mkdir -p android
-          if [ ! -f index.html ]; then
-            echo "ERROR: index.html not found"
-            exit 1
-          fi
+          set -e
+          mkdir -p www
+          cp index.html www/index.html
+          cp manifest.json www/manifest.json
+          cp sw.js www/sw.js
 
-      - name: Build Android APK
+      - name: Create Capacitor configuration
         script: |
-          echo "Android project must be configured before Gradle build."
-          echo "This workflow prepares the project but does not yet produce an APK."
-          exit 1
+          set -e
+
+          cat > package.json <<'EOF'
+          {
+            "name": "souq-al-qalamoun",
+            "version": "1.0.0",
+            "private": true,
+            "scripts": {
+              "build": "echo Web application ready"
+            },
+            "dependencies": {
+              "@capacitor/core": "^7.4.3",
+              "@capacitor/android": "^7.4.3"
+            },
+            "devDependencies": {
+              "@capacitor/cli": "^7.4.3"
+            }
+          }
+          EOF
+
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.souqalqalamoun.app",
+            "appName": "سوق القلمون",
+            "webDir": "www",
+            "server": {
+              "androidScheme": "https"
+            }
+          }
+          EOF
+
+          npm install --no-audit --no-fund
+
+      - name: Generate Android project
+        script: |
+          set -e
+          npx cap add android
+          npx cap sync android
+
+      - name: Build installable Android APK
+        script: |
+          set -e
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
     artifacts:
-      - android/app/build/outputs/apk/**/*.apk
+      - android/app/build/outputs/apk/debug/*.apk
+
+    publishing:
+      email:
+        recipients: []
