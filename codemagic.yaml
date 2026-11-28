@@ -27,9 +27,6 @@ workflows:
             "name": "souq-al-qalamoun",
             "version": "1.0.0",
             "private": true,
-            "scripts": {
-              "build": "echo Web application ready"
-            },
             "dependencies": {
               "@capacitor/core": "^7.4.3",
               "@capacitor/android": "^7.4.3"
@@ -44,10 +41,7 @@ workflows:
           {
             "appId": "com.souqalqalamoun.app",
             "appName": "سوق القلمون",
-            "webDir": "www",
-            "server": {
-              "androidScheme": "https"
-            }
+            "webDir": "www"
           }
           EOF
 
@@ -59,7 +53,7 @@ workflows:
           npx cap add android
           npx cap sync android
 
-      - name: Build installable Android APK
+      - name: Build Android APK
         script: |
           set -e
           cd android
@@ -68,7 +62,3 @@ workflows:
 
     artifacts:
       - android/app/build/outputs/apk/debug/*.apk
-
-    publishing:
-      email:
-        recipients: []
