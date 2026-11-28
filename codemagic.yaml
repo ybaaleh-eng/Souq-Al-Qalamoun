@@ -72,7 +72,7 @@ workflows:
           marker = "com.google.android.gms.ads.APPLICATION_ID"
 
           if marker not in source:
-              match = re.search(r"<application\\b[^>]*>", source)
+              match = re.search(r"<application\b[^>]*>", source)
               if not match:
                   raise SystemExit("Android application tag not found")
               metadata = (
