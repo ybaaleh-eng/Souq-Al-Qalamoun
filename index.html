@@ -14,12 +14,15 @@ header{background:#087f6b;color:white;padding:22px 16px;border-radius:0 0 22px 2
 .logo{font-size:25px;font-weight:bold}
 .sub{font-size:13px;margin-top:6px}
 button{border:0;border-radius:11px;padding:12px 15px;font-weight:bold;font-size:14px;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
 .account{background:white;color:#087f6b}
 .add{background:#ffca55;color:#493400}
+.adminBtn{background:#183c34;color:white;margin-top:8px}
 input,select,textarea{width:100%;padding:13px;border:1px solid #dce5e1;border-radius:10px;font-size:15px;margin:6px 0 12px;background:white}
+label{font-size:14px;font-weight:bold}
 .search{margin-top:18px}
 .search input{border:0}
-main{padding:16px;max-width:850px;margin:auto}
+main{padding:16px;max-width:950px;margin:auto}
 h3{margin:20px 0 12px}
 .categories{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .cat{background:white;border:1px solid #e5ece8;border-radius:14px;padding:15px 5px;text-align:center;cursor:pointer}
@@ -39,15 +42,22 @@ h3{margin:20px 0 12px}
 .empty{background:white;border-radius:14px;padding:25px;text-align:center;color:#81918a;grid-column:1/-1}
 .contact{display:block;margin-top:10px;background:#e7f5f0;color:#087f6b;text-align:center;padding:10px;border-radius:10px;text-decoration:none;font-weight:bold}
 footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
-.fab{position:fixed;bottom:20px;left:18px;background:#087f6b;color:white;border-radius:30px;padding:16px 22px;box-shadow:0 4px 15px #0002}
+.fab{position:fixed;bottom:20px;left:18px;background:#087f6b;color:white;border-radius:30px;padding:16px 22px;box-shadow:0 4px 15px #0002;z-index:5}
 .modal{display:none;position:fixed;inset:0;background:#0009;z-index:100;overflow:auto;padding:15px}
-.modalbox{background:white;border-radius:18px;padding:18px;max-width:500px;margin:25px auto}
+.modalbox{background:white;border-radius:18px;padding:18px;max-width:550px;margin:25px auto}
 .close{float:left;background:#eee}
 .primary{background:#087f6b;color:white;width:100%;margin-top:8px}
 .secondary{background:#e7f5f0;color:#087f6b;width:100%;margin-top:8px}
+.danger{background:#b52e2e;color:white}
 .notice{background:#fff8df;color:#745500;padding:12px;border-radius:12px;font-size:13px;margin:12px 0}
+.success{background:#e4f6e9;color:#176b35;padding:12px;border-radius:12px;font-size:13px;margin:12px 0}
 .panel{display:none}
 .panel.active{display:block}
+.adminCard{background:#f7faf8;padding:12px;border:1px solid #e2eae5;border-radius:12px;margin:10px 0}
+.adminActions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.adminActions button{flex:1;min-width:90px}
+.hidden{display:none!important}
+#recaptcha-container{margin:12px 0}
 @media(min-width:650px){
 .categories{grid-template-columns:repeat(5,1fr)}
 .listings{grid-template-columns:repeat(3,1fr)}
@@ -65,6 +75,8 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
   <div>
    <button class="account" id="openAuth">دخول / تسجيل</button>
    <button class="add" id="openAd">＋ أضف إعلان</button>
+   <br>
+   <button class="adminBtn hidden" id="openAdmin">⚙️ لوحة الإدارة</button>
   </div>
  </div>
  <div class="search">
@@ -103,67 +115,72 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
 الرحيبة • معضمية القلمون • جيرود • القطيفة
 </footer>
 
-<!-- نافذة الحساب -->
+<!-- الحساب -->
 <div class="modal" id="authModal">
  <div class="modalbox">
   <button class="close" id="closeAuth">✕ إغلاق</button>
 
   <section id="loginPanel" class="panel active">
-   <h3>🔐 تسجيل الدخول</h3>
-   <div class="notice">أدخل بيانات حسابك للدخول.</div>
-
+   <h3>🔐 تسجيل الدخول بالبريد</h3>
    <label>البريد الإلكتروني</label>
    <input id="loginEmail" type="email" placeholder="البريد الإلكتروني">
-
    <label>كلمة المرور</label>
    <input id="loginPassword" type="password" placeholder="كلمة المرور">
-
    <button class="primary" id="loginBtn">تسجيل الدخول</button>
-   <button class="secondary" id="showRegister">تسجيل مستخدم جديد</button>
+   <button class="secondary" id="showRegister">إنشاء حساب جديد</button>
+   <button class="secondary" id="showPhone">دخول برقم الهاتف</button>
+   <button class="secondary" id="resendVerification">إرسال رسالة تأكيد البريد</button>
+   <button class="secondary" id="checkVerification">تحقق من تأكيد البريد</button>
   </section>
 
   <section id="registerPanel" class="panel">
-   <h3>📝 تسجيل مستخدم جديد</h3>
-   <div class="notice">املأ الخانات التالية لإنشاء حسابك.</div>
-
+   <h3>📝 إنشاء حساب جديد</h3>
    <label>البريد الإلكتروني</label>
-   <input id="registerEmail" type="email" placeholder="أدخل بريدك الإلكتروني">
-
+   <input id="registerEmail" type="email" placeholder="البريد الإلكتروني">
    <label>كلمة المرور</label>
    <input id="registerPassword" type="password" placeholder="6 أحرف على الأقل">
-
    <label>تأكيد كلمة المرور</label>
-   <input id="registerConfirm" type="password" placeholder="أعد كتابة كلمة المرور">
-
-   <button class="primary" id="registerBtn">إنشاء الحساب</button>
-   <button class="secondary" id="showLogin">العودة لتسجيل الدخول</button>
+   <input id="registerConfirm" type="password" placeholder="أعد كلمة المرور">
+   <button class="primary" id="registerBtn">إنشاء الحساب وإرسال التأكيد</button>
+   <button class="secondary" id="showLogin">العودة للدخول</button>
   </section>
 
-  <p id="authMessage" class="muted"></p>
+  <section id="phonePanel" class="panel">
+   <h3>📱 الدخول برقم الهاتف</h3>
+   <div class="notice">اكتب الرقم بالصيغة الدولية، مثلاً: +9639XXXXXXXX</div>
+   <label>رقم الهاتف</label>
+   <input id="phoneNumber" type="tel" placeholder="+9639XXXXXXXX" dir="ltr">
+   <div id="recaptcha-container"></div>
+   <button class="primary" id="sendCodeBtn">إرسال رمز التحقق SMS</button>
+   <div id="otpArea" class="hidden">
+    <label>رمز التحقق الذي وصلك</label>
+    <input id="phoneCode" inputmode="numeric" placeholder="أدخل رمز SMS">
+    <button class="primary" id="verifyCodeBtn">تأكيد الرمز والدخول</button>
+   </div>
+   <button class="secondary" id="backEmail">العودة للدخول بالإيميل</button>
+  </section>
+
+  <div id="authMessage" class="muted"></div>
  </div>
 </div>
 
-<!-- نافذة الإعلان -->
+<!-- الإعلان -->
 <div class="modal" id="adModal">
  <div class="modalbox">
   <button class="close" id="closeAd">✕ إغلاق</button>
   <h3>📝 أضف إعلانك</h3>
   <div class="notice">يمكنك رفع حتى 5 صور، بحد أقصى 5 ميغابايت للصورة.</div>
-
   <form id="adForm">
    <label>عنوان الإعلان</label>
    <input id="title" required maxlength="100">
-
    <label>القسم</label>
    <select id="category" required>
     <option value="">اختر القسم</option>
    </select>
-
    <label>نوع الإعلان</label>
    <select id="type" required>
     <option value="بيع">بيع</option>
    </select>
-
    <label>المنطقة</label>
    <select id="adArea" required>
     <option value="">اختر المنطقة</option>
@@ -172,94 +189,94 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
     <option>جيرود</option>
     <option>القطيفة</option>
    </select>
-
    <label>السعر</label>
    <input id="price" type="number" min="0" required>
-
    <label>الوصف</label>
    <textarea id="description" rows="3"></textarea>
-
    <label>رقم الهاتف أو واتساب</label>
    <input id="phone" type="tel" required>
-
    <label>صور الإعلان</label>
    <input id="images" type="file" accept="image/jpeg,image/png,image/webp" multiple>
-
    <button class="primary" id="submitAd" type="submit">نشر الإعلان</button>
   </form>
  </div>
 </div>
 
-<!-- التحكم بواجهة التسجيل مستقل عن Firebase -->
+<!-- لوحة الإدارة -->
+<div class="modal" id="adminModal">
+ <div class="modalbox">
+  <button class="close" id="closeAdmin">✕ إغلاق</button>
+  <h3>⚙️ لوحة إدارة سوق القلمون</h3>
+  <div class="success">أنت داخل لوحة الإدارة.</div>
+  <div id="adminStats" class="notice">جارٍ تحميل الإعلانات...</div>
+  <button class="secondary" id="refreshAdmin">🔄 تحديث الإعلانات</button>
+  <div id="adminListings"></div>
+  <button class="danger primary" id="adminLogout">تسجيل الخروج من الإدارة</button>
+ </div>
+</div>
+
 <script>
 (function(){
  const authModal=document.getElementById('authModal');
  const adModal=document.getElementById('adModal');
- const loginPanel=document.getElementById('loginPanel');
- const registerPanel=document.getElementById('registerPanel');
- const message=document.getElementById('authMessage');
+ const adminModal=document.getElementById('adminModal');
+ const panels=['loginPanel','registerPanel','phonePanel'];
 
- document.getElementById('openAuth').onclick=function(){
+ function showPanel(id){
+  panels.forEach(p=>document.getElementById(p).classList.toggle('active',p===id));
+  document.getElementById('authMessage').textContent='';
+ }
+
+ document.getElementById('openAuth').onclick=()=>{
   authModal.style.display='block';
-  loginPanel.classList.add('active');
-  registerPanel.classList.remove('active');
-  message.textContent='';
+  showPanel('loginPanel');
  };
+ document.getElementById('closeAuth').onclick=()=>authModal.style.display='none';
+ document.getElementById('showRegister').onclick=()=>showPanel('registerPanel');
+ document.getElementById('showLogin').onclick=()=>showPanel('loginPanel');
+ document.getElementById('showPhone').onclick=()=>showPanel('phonePanel');
+ document.getElementById('backEmail').onclick=()=>showPanel('loginPanel');
+ document.getElementById('closeAd').onclick=()=>adModal.style.display='none';
+ document.getElementById('closeAdmin').onclick=()=>adminModal.style.display='none';
 
- document.getElementById('closeAuth').onclick=function(){
-  authModal.style.display='none';
+ document.getElementById('openAd').onclick=()=>window.openSouqAd();
+ document.getElementById('floatingAd').onclick=()=>window.openSouqAd();
+ document.getElementById('openAdmin').onclick=()=>window.openSouqAdmin();
+
+ window.showSouqMessage=function(t){
+  document.getElementById('authMessage').textContent=t;
  };
-
- document.getElementById('showRegister').onclick=function(){
-  loginPanel.classList.remove('active');
-  registerPanel.classList.add('active');
-  message.textContent='';
- };
-
- document.getElementById('showLogin').onclick=function(){
-  registerPanel.classList.remove('active');
-  loginPanel.classList.add('active');
-  message.textContent='';
- };
-
- document.getElementById('openAd').onclick=function(){
-  window.openSouqAd();
- };
-
- document.getElementById('floatingAd').onclick=function(){
-  window.openSouqAd();
- };
-
- document.getElementById('closeAd').onclick=function(){
-  adModal.style.display='none';
- };
-
- window.showSouqMessage=function(text){
-  message.textContent=text;
- };
-
  window.showSouqAuth=function(){
   authModal.style.display='block';
-  loginPanel.classList.add('active');
-  registerPanel.classList.remove('active');
+  showPanel('loginPanel');
  };
-
  window.openSouqAd=function(){
   if(!window.souqCurrentUser){
    alert('يرجى تسجيل الدخول أولاً.');
    window.showSouqAuth();
    return;
   }
+  if(!window.souqVerified){
+   alert('يجب تأكيد البريد الإلكتروني أو الهاتف قبل نشر الإعلان.');
+   window.showSouqAuth();
+   return;
+  }
   adModal.style.display='block';
  };
-
- window.closeSouqAd=function(){
-  adModal.style.display='none';
+ window.closeSouqAd=()=>adModal.style.display='none';
+ window.openSouqAdmin=function(){
+  if(!window.souqIsAdmin){
+   alert('ليس لديك صلاحية دخول الإدارة.');
+   return;
+  }
+  adminModal.style.display='block';
+  window.loadSouqAdmin();
  };
 
- window.addEventListener('click',function(e){
-  if(e.target===authModal) authModal.style.display='none';
-  if(e.target===adModal) adModal.style.display='none';
+ window.addEventListener('click',e=>{
+  if(e.target===authModal)authModal.style.display='none';
+  if(e.target===adModal)adModal.style.display='none';
+  if(e.target===adminModal)adminModal.style.display='none';
  });
 })();
 </script>
@@ -270,13 +287,17 @@ from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 
 import {
  getAuth,createUserWithEmailAndPassword,
- signInWithEmailAndPassword,onAuthStateChanged
+ signInWithEmailAndPassword,onAuthStateChanged,
+ sendEmailVerification,sendSignInLinkToEmail,
+ reload,signOut,RecaptchaVerifier,
+ signInWithPhoneNumber
 }
 from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
 import {
  getFirestore,collection,addDoc,getDocs,
- query,where,serverTimestamp
+ query,where,serverTimestamp,doc,
+ updateDoc,deleteDoc
 }
 from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
@@ -305,8 +326,14 @@ let currentUser=null;
 let ads=[];
 let selected='الكل';
 let filter='الكل';
+let confirmationResult=null;
+let recaptcha=null;
+
+const ADMIN_EMAIL="ybaaleh@gmail.com";
 
 window.souqCurrentUser=null;
+window.souqVerified=false;
+window.souqIsAdmin=false;
 
 const categories=[
  ['🏠','عقارات'],['🚗','سيارات'],['🛋️','أثاث وأدوات منزلية'],
@@ -338,15 +365,52 @@ categories.forEach(c=>{
 
 function errorText(code){
  const errors={
-  'auth/email-already-in-use':'هذا البريد مسجل مسبقاً. جرّب تسجيل الدخول.',
+  'auth/email-already-in-use':'هذا البريد مسجل مسبقاً. سجّل الدخول.',
   'auth/invalid-email':'البريد الإلكتروني غير صحيح.',
-  'auth/weak-password':'كلمة المرور ضعيفة. استخدم 6 أحرف على الأقل.',
+  'auth/weak-password':'كلمة المرور يجب أن تكون 6 أحرف على الأقل.',
   'auth/invalid-credential':'البريد أو كلمة المرور غير صحيحة.',
   'auth/network-request-failed':'تحقق من اتصال الإنترنت.',
   'auth/too-many-requests':'محاولات كثيرة. حاول لاحقاً.',
-  'auth/operation-not-allowed':'تسجيل البريد وكلمة المرور غير مفعّل في Firebase.'
+  'auth/operation-not-allowed':'طريقة الدخول غير مفعّلة في Firebase.',
+  'auth/invalid-phone-number':'رقم الهاتف غير صحيح. استخدم الصيغة الدولية.',
+  'auth/quota-exceeded':'تم تجاوز حد رسائل SMS المتاح.',
+  'auth/captcha-check-failed':'فشل التحقق الأمني. أعد المحاولة.',
+  'auth/unauthorized-domain':'نطاق الموقع غير مضاف إلى Authorized domains في Firebase.',
+  'auth/code-expired':'انتهت صلاحية الرمز. اطلب رمزاً جديداً.',
+  'auth/invalid-verification-code':'رمز التحقق غير صحيح.'
  };
  return errors[code]||('حدث خطأ: '+code);
+}
+
+function showError(error){
+ console.error(error);
+ window.showSouqMessage(errorText(error.code||'unknown'));
+}
+
+function isVerified(user){
+ return !!(user&&(user.emailVerified||user.phoneNumber));
+}
+
+async function refreshUser(user){
+ currentUser=user;
+ window.souqCurrentUser=user;
+ if(user){
+  await user.reload().catch(()=>{});
+  user=auth.currentUser;
+  currentUser=user;
+  window.souqCurrentUser=user;
+ }
+ window.souqVerified=isVerified(user);
+ window.souqIsAdmin=!!(
+  user &&
+  user.email &&
+  user.email.toLowerCase()===ADMIN_EMAIL &&
+  user.emailVerified
+ );
+ document.getElementById('openAuth').textContent=user?
+  (user.emailVerified||user.phoneNumber?'حسابي ✓':'تأكيد الحساب'):
+  'دخول / تسجيل';
+ document.getElementById('openAdmin').classList.toggle('hidden',!window.souqIsAdmin);
 }
 
 document.getElementById('registerBtn').onclick=async function(){
@@ -368,15 +432,16 @@ document.getElementById('registerBtn').onclick=async function(){
  btn.textContent='جارٍ إنشاء الحساب...';
 
  try{
-  await createUserWithEmailAndPassword(auth,email,password);
-  window.showSouqMessage('تم إنشاء الحساب بنجاح.');
-  document.getElementById('authModal').style.display='none';
-  alert('تم إنشاء الحساب بنجاح!');
+  const result=await createUserWithEmailAndPassword(auth,email,password);
+  await sendEmailVerification(result.user);
+  await refreshUser(result.user);
+  window.showSouqMessage('تم إنشاء الحساب. أرسلنا رسالة تأكيد إلى بريدك. افتح الرسالة واضغط رابط التأكيد.');
+  alert('تم إنشاء الحساب وإرسال رسالة التأكيد. تحقق من البريد الوارد والرسائل غير المرغوبة.');
  }catch(error){
-  window.showSouqMessage(errorText(error.code));
+  showError(error);
  }finally{
   btn.disabled=false;
-  btn.textContent='إنشاء الحساب';
+  btn.textContent='إنشاء الحساب وإرسال التأكيد';
  }
 };
 
@@ -385,23 +450,118 @@ document.getElementById('loginBtn').onclick=async function(){
  const password=document.getElementById('loginPassword').value;
 
  if(!email||!password){
-  window.showSouqMessage('أدخل البريد الإلكتروني وكلمة المرور.');
+  window.showSouqMessage('أدخل البريد وكلمة المرور.');
   return;
  }
 
  try{
-  await signInWithEmailAndPassword(auth,email,password);
+  const result=await signInWithEmailAndPassword(auth,email,password);
+  await refreshUser(result.user);
   document.getElementById('authModal').style.display='none';
-  alert('تم تسجيل الدخول بنجاح.');
+
+  if(!result.user.emailVerified){
+   window.showSouqAuth();
+   window.showSouqMessage('حسابك غير مؤكد. اضغط إرسال رسالة تأكيد البريد.');
+  }else{
+   alert('تم تسجيل الدخول بنجاح.');
+  }
  }catch(error){
-  window.showSouqMessage(errorText(error.code));
+  showError(error);
  }
 };
 
-onAuthStateChanged(auth,user=>{
- currentUser=user;
- window.souqCurrentUser=user;
- document.getElementById('openAuth').textContent=user?'حسابي ✓':'دخول / تسجيل';
+document.getElementById('resendVerification').onclick=async()=>{
+ if(!currentUser){
+  window.showSouqMessage('سجل الدخول أولاً ثم اطلب رسالة التأكيد.');
+  return;
+ }
+ if(!currentUser.email){
+  window.showSouqMessage('هذا الحساب لا يستخدم البريد الإلكتروني.');
+  return;
+ }
+ if(currentUser.emailVerified){
+  window.showSouqMessage('بريدك مؤكد بالفعل.');
+  return;
+ }
+ try{
+  await sendEmailVerification(currentUser);
+  window.showSouqMessage('تم إرسال رسالة جديدة. افحص البريد الوارد والرسائل غير المرغوبة.');
+ }catch(error){showError(error);}
+};
+
+document.getElementById('checkVerification').onclick=async()=>{
+ if(!currentUser){
+  window.showSouqMessage('سجل الدخول أولاً.');
+  return;
+ }
+ try{
+  await currentUser.reload();
+  currentUser=auth.currentUser;
+  await currentUser.getIdToken(true);
+  await refreshUser(currentUser);
+  if(currentUser.emailVerified){
+   window.showSouqMessage('تم تأكيد بريدك بنجاح. يمكنك استخدام الموقع.');
+   alert('تم تأكيد البريد بنجاح.');
+  }else{
+   window.showSouqMessage('لم يتم تأكيد البريد بعد. افتح رسالة Firebase واضغط رابط التأكيد.');
+  }
+ }catch(error){showError(error);}
+};
+
+document.getElementById('sendCodeBtn').onclick=async function(){
+ const phone=document.getElementById('phoneNumber').value.trim();
+ if(!/^\+[1-9]\d{7,14}$/.test(phone)){
+  window.showSouqMessage('اكتب الرقم بصيغة دولية، مثال: +9639XXXXXXXX');
+  return;
+ }
+ const btn=this;
+ btn.disabled=true;
+ btn.textContent='جارٍ إرسال الرمز...';
+
+ try{
+  if(recaptcha){
+   recaptcha.clear();
+   recaptcha=null;
+  }
+  recaptcha=new RecaptchaVerifier(auth,'recaptcha-container',{
+   size:'normal'
+  });
+  await recaptcha.render();
+  confirmationResult=await signInWithPhoneNumber(auth,phone,recaptcha);
+  document.getElementById('otpArea').classList.remove('hidden');
+  window.showSouqMessage('تم إرسال رمز التحقق إلى هاتفك.');
+ }catch(error){
+  showError(error);
+  if(recaptcha){recaptcha.clear();recaptcha=null;}
+ }finally{
+  btn.disabled=false;
+  btn.textContent='إرسال رمز التحقق SMS';
+ }
+};
+
+document.getElementById('verifyCodeBtn').onclick=async()=>{
+ const code=document.getElementById('phoneCode').value.trim();
+ if(!confirmationResult||!code){
+  window.showSouqMessage('أدخل رمز التحقق الذي وصلك.');
+  return;
+ }
+ try{
+  const result=await confirmationResult.confirm(code);
+  await refreshUser(result.user);
+  document.getElementById('authModal').style.display='none';
+  alert('تم تأكيد الهاتف وتسجيل الدخول بنجاح.');
+ }catch(error){showError(error);}
+};
+
+document.getElementById('adminLogout').onclick=async()=>{
+ if(!window.souqIsAdmin)return;
+ await signOut(auth);
+ document.getElementById('adminModal').style.display='none';
+ alert('تم تسجيل الخروج.');
+};
+
+onAuthStateChanged(auth,async user=>{
+ await refreshUser(user);
 });
 
 document.querySelectorAll('[data-filter]').forEach(btn=>{
@@ -455,7 +615,8 @@ function render(){
  box.innerHTML=results.map(a=>{
   const emoji=a.category==='سيارات'?'🚗':a.category==='عقارات'?'🏠':'📦';
   const photos=Array.isArray(a.images)?a.images:[];
-  const photo=photos.length?`<img src="${safe(photos[0])}" alt="صورة الإعلان">`:emoji;
+  const photo=photos.length?
+   `<img src="${safe(photos[0])}" alt="صورة الإعلان">`:emoji;
   const phone=String(a.phone||'').replace(/[^\d]/g,'');
 
   return `<div class="item">
@@ -486,11 +647,11 @@ async function loadAds(){
 }
 
 async function uploadImages(files){
- const selected=Array.from(files||[]);
- if(selected.length>5)throw new Error('يمكنك اختيار 5 صور فقط.');
+ const selectedFiles=Array.from(files||[]);
+ if(selectedFiles.length>5)throw new Error('يمكنك اختيار 5 صور فقط.');
 
  const urls=[];
- for(const file of selected){
+ for(const file of selectedFiles){
   if(!['image/jpeg','image/png','image/webp'].includes(file.type))
    throw new Error('استخدم صور JPG أو PNG أو WEBP.');
   if(file.size>5*1024*1024)
@@ -515,6 +676,17 @@ document.getElementById('adForm').addEventListener('submit',async e=>{
 
  if(!currentUser){
   alert('يرجى تسجيل الدخول أولاً.');
+  window.closeSouqAd();
+  window.showSouqAuth();
+  return;
+ }
+
+ await currentUser.reload();
+ currentUser=auth.currentUser;
+ await refreshUser(currentUser);
+
+ if(!isVerified(currentUser)){
+  alert('يجب تأكيد البريد أو الهاتف قبل النشر.');
   window.closeSouqAd();
   window.showSouqAuth();
   return;
@@ -555,6 +727,124 @@ document.getElementById('adForm').addEventListener('submit',async e=>{
  }finally{
   btn.disabled=false;
   btn.textContent='نشر الإعلان';
+ }
+});
+
+// لوحة الإدارة
+window.loadSouqAdmin=async function(){
+ if(!window.souqIsAdmin){
+  alert('ليس لديك صلاحية الإدارة.');
+  return;
+ }
+
+ const box=document.getElementById('adminListings');
+ const stats=document.getElementById('adminStats');
+ box.innerHTML='<div class="empty">جارٍ تحميل الإعلانات...</div>';
+
+ try{
+  await currentUser.getIdToken(true);
+  const snap=await getDocs(collection(db,'ads'));
+  const all=snap.docs.map(d=>({id:d.id,...d.data()}));
+
+  stats.textContent=`إجمالي الإعلانات: ${all.length} | المنشورة: ${all.filter(a=>a.status==='approved').length} | الموقوفة: ${all.filter(a=>a.status!=='approved').length}`;
+
+  if(!all.length){
+   box.innerHTML='<div class="empty">لا توجد إعلانات حالياً.</div>';
+   return;
+  }
+
+  box.innerHTML=all.map(a=>`
+   <div class="adminCard">
+    <strong>${safe(a.title)}</strong>
+    <div class="muted">${safe(a.category)} • ${safe(a.area)} • ${safe(a.type)}</div>
+    <div class="price">${Number(a.price||0).toLocaleString('ar')}</div>
+    <div class="muted">الحالة: ${a.status==='approved'?'منشور':'موقوف'}</div>
+    <div class="adminActions">
+     <button class="secondary" data-edit="${safe(a.id)}">✏️ تعديل</button>
+     <button class="secondary" data-toggle="${safe(a.id)}" data-status="${safe(a.status)}">${a.status==='approved'?'إيقاف':'إعادة نشر'}</button>
+     <button class="danger" data-delete="${safe(a.id)}">🗑️ حذف</button>
+    </div>
+   </div>
+  `).join('');
+
+ }catch(error){
+  console.error(error);
+  box.innerHTML='<div class="empty">تعذر تحميل الإعلانات. تأكد من صلاحيات الإدارة وقواعد Firestore.</div>';
+ }
+};
+
+document.getElementById('refreshAdmin').onclick=()=>window.loadSouqAdmin();
+
+document.getElementById('adminListings').addEventListener('click',async e=>{
+ if(!window.souqIsAdmin)return;
+
+ const edit=e.target.closest('[data-edit]');
+ const toggle=e.target.closest('[data-toggle]');
+ const del=e.target.closest('[data-delete]');
+
+ try{
+  if(edit){
+   const id=edit.dataset.edit;
+   const item=ads.find(a=>a.id===id);
+   let data=null;
+
+   if(!item){
+    const snap=await getDocs(collection(db,'ads'));
+    const found=snap.docs.find(d=>d.id===id);
+    if(found)data={id:found.id,...found.data()};
+   }else data=item;
+
+   if(!data)return;
+
+   const title=prompt('عنوان الإعلان:',data.title||'');
+   if(title===null)return;
+   const price=prompt('السعر:',data.price||0);
+   if(price===null)return;
+   const description=prompt('الوصف:',data.description||'');
+   if(description===null)return;
+   const phone=prompt('رقم الهاتف:',data.phone||'');
+   if(phone===null)return;
+
+   if(!title.trim()||!Number.isFinite(Number(price))||Number(price)<0){
+    alert('العنوان والسعر غير صحيحين.');
+    return;
+   }
+
+   await updateDoc(doc(db,'ads',id),{
+    title:title.trim(),
+    price:Number(price),
+    description:description.trim(),
+    phone:phone.trim(),
+    updatedAt:serverTimestamp()
+   });
+   alert('تم تعديل الإعلان.');
+   await window.loadSouqAdmin();
+   await loadAds();
+  }
+
+  if(toggle){
+   const id=toggle.dataset.toggle;
+   const next=toggle.dataset.status==='approved'?'paused':'approved';
+   await updateDoc(doc(db,'ads',id),{
+    status:next,
+    updatedAt:serverTimestamp()
+   });
+   alert(next==='approved'?'تم إعادة نشر الإعلان.':'تم إيقاف الإعلان.');
+   await window.loadSouqAdmin();
+   await loadAds();
+  }
+
+  if(del){
+   const id=del.dataset.delete;
+   if(!confirm('هل أنت متأكد من حذف الإعلان نهائياً؟'))return;
+   await deleteDoc(doc(db,'ads',id));
+   alert('تم حذف الإعلان.');
+   await window.loadSouqAdmin();
+   await loadAds();
+  }
+ }catch(error){
+  console.error(error);
+  alert(error.message||'حدث خطأ أثناء تنفيذ العملية.');
  }
 });
 
