@@ -1,28 +1,50 @@
-// Native Android AdMob banner for the Capacitor APK.
-// Browsers and the Cloudflare website do not load native ads.
+// Souq Al Qalamoun native AdMob banner for Capacitor 7.
+// This file is bundled by esbuild during the Codemagic Android build.
+import {
+  AdMob,
+  AdmobConsentStatus,
+  BannerAdSize,
+  BannerAdPosition
+} from "@capacitor-community/admob";
+
 (async function startSouqAdMob() {
   const capacitor = window.Capacitor;
-  if (!capacitor || typeof capacitor.isNativePlatform !== "function" ||
-      !capacitor.isNativePlatform() || capacitor.getPlatform?.() !== "android") {
+  if (
+    !capacitor ||
+    typeof capacitor.isNativePlatform !== "function" ||
+    !capacitor.isNativePlatform() ||
+    capacitor.getPlatform?.() !== "android"
+  ) {
     return;
   }
 
   try {
-    const { AdMob, BannerAdSize, BannerAdPosition } = await import(
-      "https://cdn.jsdelivr.net/npm/@capacitor-community/admob@7.2.0/+esm"
-    );
+    // Obtain consent information before requesting ads.
+    let consent = await AdMob.requestConsentInfo();
+
+    if (
+      consent.isConsentFormAvailable &&
+      consent.status === AdmobConsentStatus.REQUIRED
+    ) {
+      consent = await AdMob.showConsentForm();
+    }
+
+    if (!consent.canRequestAds) {
+      console.log("Souq AdMob: consent does not currently allow ad requests.");
+      return;
+    }
 
     await AdMob.initialize();
 
-    // Google's official Android test banner. Replace with the Souq Banner
-    // production unit only after confirming that test ads display correctly.
+    // Official Google Android test banner. Keep this during verification.
     await AdMob.showBanner({
       adId: "ca-app-pub-3940256099942544/6300978111",
       adSize: BannerAdSize.BANNER,
       position: BannerAdPosition.BOTTOM_CENTER,
       margin: 0
     });
-    console.log("Souq AdMob test banner requested.");
+
+    console.log("Souq AdMob test banner request completed.");
   } catch (error) {
     console.error("Souq AdMob could not start:", error);
   }
