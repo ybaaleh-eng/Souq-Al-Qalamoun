@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="سوق القلمون">
 <title>سوق القلمون</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,Tahoma;background:#f3f6f5;color:#193b34}
@@ -38,7 +39,8 @@ h3{margin:20px 0 12px}
 .filters button{background:white;color:#34564d;white-space:nowrap}
 .filters button.active{background:#087f6b;color:white}
 .listings{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.item{background:white;border-radius:14px;overflow:hidden;border:1px solid #e5ece8}
+.item{background:white;border-radius:14px;overflow:hidden;border:1px solid #e5ece8;cursor:pointer;transition:transform .15s}
+.item:active{transform:scale(.98)}
 .photo{height:150px;background:#e5eeea;display:flex;align-items:center;justify-content:center;font-size:40px;overflow:hidden}
 .photo img{width:100%;height:100%;object-fit:cover}
 .info{padding:11px}
@@ -64,12 +66,89 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
 .hidden{display:none!important}
 .myImages{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
 .myImages img{width:75px;height:75px;object-fit:cover;border-radius:9px}
+
+/* نافذة تفاصيل الإعلان */
+.detailModal{
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:200;
+ background:#0009;
+ overflow:auto;
+ padding:15px;
+}
+.detailBox{
+ background:white;
+ border-radius:18px;
+ padding:18px;
+ max-width:600px;
+ margin:20px auto;
+}
+.detailMainImage{
+ width:100%;
+ height:270px;
+ object-fit:contain;
+ background:#eef3f0;
+ border-radius:13px;
+}
+.detailNoImage{
+ width:100%;
+ height:200px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-size:60px;
+ background:#eef3f0;
+ border-radius:13px;
+}
+.detailThumbs{
+ display:flex;
+ gap:8px;
+ overflow-x:auto;
+ margin:10px 0;
+ padding:3px;
+}
+.detailThumbs img{
+ flex-shrink:0;
+ width:75px;
+ height:70px;
+ object-fit:cover;
+ border-radius:9px;
+ cursor:pointer;
+ border:2px solid transparent;
+}
+.detailThumbs img.active{border-color:#087f6b}
+.detailTitle{font-size:21px;margin:15px 0 8px}
+.detailPrice{font-size:23px;color:#087f6b;font-weight:bold;margin:12px 0}
+.detailRow{
+ padding:11px 0;
+ border-bottom:1px solid #edf0ee;
+ line-height:1.7;
+}
+.detailDescription{
+ white-space:pre-wrap;
+ line-height:1.9;
+ overflow-wrap:anywhere;
+}
+.detailActions{display:flex;gap:8px;margin-top:15px}
+.detailActions a{
+ flex:1;
+ text-align:center;
+ padding:13px 8px;
+ border-radius:11px;
+ text-decoration:none;
+ font-weight:bold;
+}
+.callAction{background:#e7f5f0;color:#087f6b}
+.whatsappAction{background:#e4f6e9;color:#176b35}
+
 @media(min-width:650px){
-.categories{grid-template-columns:repeat(5,1fr)}
-.listings{grid-template-columns:repeat(3,1fr)}
+ .categories{grid-template-columns:repeat(5,1fr)}
+ .listings{grid-template-columns:repeat(3,1fr)}
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -220,6 +299,14 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
    <button class="primary" id="submitAd" type="submit">نشر الإعلان</button>
    <button class="secondary hidden" id="cancelEdit" type="button">إلغاء التعديل</button>
   </form>
+ </div>
+</div>
+
+<!-- تفاصيل الإعلان -->
+<div class="detailModal" id="detailModal">
+ <div class="detailBox">
+  <button class="close" id="closeDetails">✕ إغلاق</button>
+  <div id="detailContent"></div>
  </div>
 </div>
 
@@ -384,6 +471,7 @@ let confirmationResult=null;
 let recaptcha=null;
 let editingAdId=null;
 let editingOldImages=[];
+let detailPhotos=[];
 
 const ADMIN_EMAIL="ybaaleh@gmail.com";
 
@@ -630,6 +718,7 @@ function safe(v){
  })[c]);
 }
 
+/* عرض الإعلانات */
 function render(){
  const area=document.getElementById('area').value;
  const search=document.getElementById('search').value.trim().toLowerCase();
@@ -649,26 +738,163 @@ function render(){
  }
 
  box.innerHTML=results.map(a=>{
-  const emoji=a.category==='سيارات'?'🚗':a.category==='عقارات'?'🏠':'📦';
+  const emoji=a.category==='سيارات'?'🚗':
+              a.category==='عقارات'?'🏠':'📦';
+
   const photos=Array.isArray(a.images)?a.images:[];
   const photo=photos.length?
    `<img src="${safe(photos[0])}" alt="صورة الإعلان">`:emoji;
-  const phone=String(a.phone||'').replace(/[^\d]/g,'');
 
-  return `<div class="item">
-   <div class="photo">${photo}</div>
-   <div class="info">
-    <strong>${safe(a.title)}</strong>
-    <div class="price">${Number(a.price||0).toLocaleString('ar')}</div>
-    <div class="muted">${safe(a.area)} • ${safe(a.type)}</div>
-    <div class="muted">${safe(a.category)}</div>
-    <div class="muted">${safe(a.description||'')}</div>
-    <a class="contact" href="https://wa.me/${phone}" target="_blank" rel="noopener">تواصل عبر واتساب</a>
-   </div>
-  </div>`;
+  return `
+   <div class="item" data-open-ad="${safe(a.id)}" role="button" tabindex="0">
+    <div class="photo">${photo}</div>
+    <div class="info">
+     <strong>${safe(a.title)}</strong>
+     <div class="price">${Number(a.price||0).toLocaleString('ar')}</div>
+     <div class="muted">${safe(a.area)} • ${safe(a.type)}</div>
+     <div class="muted">${safe(a.category)}</div>
+     <div class="muted">${photos.length?'📷 '+photos.length+' صور':'لا توجد صور'}</div>
+     <div class="contact">👁️ اضغط لعرض تفاصيل الإعلان</div>
+    </div>
+   </div>`;
  }).join('');
 }
 
+/* فتح تفاصيل الإعلان */
+window.openSouqDetails=function(id){
+ const a=ads.find(item=>item.id===id);
+
+ if(!a){
+  alert('تعذر العثور على الإعلان. حدّث الصفحة وحاول مجدداً.');
+  return;
+ }
+
+ detailPhotos=Array.isArray(a.images)?a.images:[];
+ const phone=String(a.phone||'').trim();
+ const phoneForCall=phone.replace(/[^\d+]/g,'');
+ const phoneForWhatsApp=phone.replace(/\D/g,'');
+
+ const firstImage=detailPhotos.length
+  ? `<img id="detailMainImage" class="detailMainImage"
+       src="${safe(detailPhotos[0])}" alt="صورة الإعلان">`
+  : `<div class="detailNoImage">📦</div>`;
+
+ const thumbnails=detailPhotos.length>1
+  ? `<div class="detailThumbs">
+      ${detailPhotos.map((url,index)=>`
+       <img
+        src="${safe(url)}"
+        alt="صورة ${index+1}"
+        data-detail-image="${index}"
+        class="${index===0?'active':''}">
+      `).join('')}
+     </div>`
+  : '';
+
+ const callButton=phoneForCall
+  ? `<a class="callAction" href="tel:${safe(phoneForCall)}">📞 اتصال</a>`
+  : '';
+
+ const whatsappButton=phoneForWhatsApp
+  ? `<a class="whatsappAction"
+       href="https://wa.me/${safe(phoneForWhatsApp)}"
+       target="_blank" rel="noopener">💬 واتساب</a>`
+  : '';
+
+ document.getElementById('detailContent').innerHTML=`
+  ${firstImage}
+  ${thumbnails}
+
+  <h2 class="detailTitle">${safe(a.title||'إعلان')}</h2>
+
+  <div class="detailPrice">
+   ${Number(a.price||0).toLocaleString('ar')}
+  </div>
+
+  <div class="detailRow">
+   <strong>📂 القسم:</strong> ${safe(a.category||'غير محدد')}
+  </div>
+
+  <div class="detailRow">
+   <strong>📍 المنطقة:</strong> ${safe(a.area||'غير محددة')}
+  </div>
+
+  <div class="detailRow">
+   <strong>🏷️ نوع الإعلان:</strong> ${safe(a.type||'غير محدد')}
+  </div>
+
+  <div class="detailRow">
+   <strong>📝 الوصف الكامل:</strong>
+   <div class="detailDescription">${safe(a.description||'لم يضف صاحب الإعلان وصفاً.')}</div>
+  </div>
+
+  <div class="detailRow">
+   <strong>📱 رقم الهاتف:</strong>
+   ${safe(phone||'لم يضف رقم هاتف')}
+  </div>
+
+  <div class="detailActions">
+   ${callButton}
+   ${whatsappButton}
+  </div>
+ `;
+
+ document.getElementById('detailModal').style.display='block';
+};
+
+/* اختيار صورة من صور الإعلان */
+document.getElementById('detailContent').addEventListener('click',e=>{
+ const thumb=e.target.closest('[data-detail-image]');
+ if(!thumb)return;
+
+ const index=Number(thumb.dataset.detailImage);
+ if(!Number.isInteger(index)||!detailPhotos[index])return;
+
+ const main=document.getElementById('detailMainImage');
+ if(main){
+  main.src=detailPhotos[index];
+ }
+
+ document.querySelectorAll('.detailThumbs img').forEach(img=>{
+  img.classList.remove('active');
+ });
+
+ thumb.classList.add('active');
+});
+
+/* الضغط على بطاقة الإعلان */
+document.getElementById('listings').addEventListener('click',e=>{
+ if(e.target.closest('a'))return;
+
+ const card=e.target.closest('[data-open-ad]');
+ if(!card)return;
+
+ window.openSouqDetails(card.dataset.openAd);
+});
+
+/* دعم فتح الإعلان بلوحة المفاتيح */
+document.getElementById('listings').addEventListener('keydown',e=>{
+ if(e.key!=='Enter'&&e.key!==' ')return;
+
+ const card=e.target.closest('[data-open-ad]');
+ if(!card)return;
+
+ e.preventDefault();
+ window.openSouqDetails(card.dataset.openAd);
+});
+
+/* إغلاق تفاصيل الإعلان */
+document.getElementById('closeDetails').onclick=()=>{
+ document.getElementById('detailModal').style.display='none';
+};
+
+document.getElementById('detailModal').addEventListener('click',e=>{
+ if(e.target.id==='detailModal'){
+  e.currentTarget.style.display='none';
+ }
+});
+
+/* تحميل الإعلانات */
 async function loadAds(){
  const box=document.getElementById('listings');
  try{
@@ -682,6 +908,7 @@ async function loadAds(){
  }
 }
 
+/* رفع الصور */
 async function uploadImages(files){
  const selectedFiles=Array.from(files||[]);
  if(selectedFiles.length>5)throw new Error('يمكنك اختيار 5 صور فقط.');
@@ -781,6 +1008,7 @@ document.getElementById('cancelEdit').onclick=()=>{
  document.getElementById('adModal').style.display='none';
 };
 
+/* نشر أو تعديل الإعلان */
 document.getElementById('adForm').addEventListener('submit',async e=>{
  e.preventDefault();
 
@@ -830,7 +1058,6 @@ document.getElementById('adForm').addEventListener('submit',async e=>{
   };
 
   if(editingAdId){
-   // فحص ملكية الإعلان قبل التعديل
    const owned=query(
     collection(db,'ads'),
     where('uid','==',currentUser.uid)
@@ -1053,8 +1280,6 @@ if("serviceWorker" in navigator){
 }
 </script>
 
-</body>
- 
 <!-- شاشة إلزام الاتصال بالإنترنت -->
 <style>
 #onlineGate {
@@ -1144,7 +1369,6 @@ if("serviceWorker" in navigator){
   });
 })();
 </script>
-</body>
-</html>
 
+</body>
 </html>
