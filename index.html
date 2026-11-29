@@ -1395,9 +1395,8 @@ if("serviceWorker" in navigator){
   <script type="module" src="/admob.bundle.js"></script>
 
 <script>
-/* فحص إصدار سوق القلمون المنشور على GitHub */
+/* فحص رقم بناء التطبيق المثبّت ومقارنته بآخر إصدار على GitHub */
 (function(){
- const CURRENT_RELEASE_TAG = 'v.1.0.0';
  const RELEASE_API = 'https://api.github.com/repos/ybaaleh-eng/Souq-Al-Qalamoun/releases/latest';
  const RELEASES_PAGE = 'https://github.com/ybaaleh-eng/Souq-Al-Qalamoun/releases/latest';
  const notice = document.getElementById('releaseUpdateNotice');
@@ -1406,28 +1405,27 @@ if("serviceWorker" in navigator){
  const link = document.getElementById('releaseUpdateLink');
  if(!notice || !textBox || !dismiss || !link) return;
 
- function versionParts(tag){
-  const cleaned = String(tag || '').trim().replace(/^v\.?/i,'');
-  const match = cleaned.match(/^(\d+(?:\.\d+)*)/);
-  return match ? match[1].split('.').map(n=>Number(n)) : null;
+ function releaseBuildNumber(body){
+  const match=String(body||'').match(/(?:Android\\s+build(?:\\s+number)?|Build(?:\\s+number)?)\\s*[:#]\\s*(\\d+)/i);
+  return match ? Number(match[1]) : null;
  }
- function isNewer(latest, current){
-  const a=versionParts(latest), b=versionParts(current);
-  if(!a || !b) return false;
-  const length=Math.max(a.length,b.length);
-  for(let i=0;i<length;i++){
-   const av=a[i]||0, bv=b[i]||0;
-   if(av>bv)return true;
-   if(av<bv)return false;
+ async function waitForInstalledBuild(){
+  if(!window.Capacitor || typeof window.Capacitor.isNativePlatform!=='function' || !window.Capacitor.isNativePlatform()) return null;
+  for(let i=0;i<40;i++){
+   const build=Number(window.souqNativeAppInfo?.build);
+   if(Number.isFinite(build) && build>0) return build;
+   await new Promise(resolve=>setTimeout(resolve,150));
   }
-  return false;
+  return null;
  }
  dismiss.addEventListener('click',()=>{
-  try{localStorage.setItem('souq_update_dismissed_tag',notice.dataset.tag||'');}catch(e){}
+  try{localStorage.setItem('souq_update_dismissed_build',notice.dataset.build||'');}catch(e){}
   notice.classList.remove('show');
  });
  async function checkForRelease(){
   try{
+   const installedBuild=await waitForInstalledBuild();
+   if(!installedBuild) return;
    const response=await fetch(RELEASE_API,{
     cache:'no-store',
     headers:{'Accept':'application/vnd.github+json'}
@@ -1435,23 +1433,22 @@ if("serviceWorker" in navigator){
    if(!response.ok) return;
    const release=await response.json();
    if(!release || release.draft || release.prerelease || !release.tag_name) return;
-   if(!isNewer(release.tag_name,CURRENT_RELEASE_TAG)) return;
+   const latestBuild=releaseBuildNumber(release.body);
+   if(!latestBuild || latestBuild<=installedBuild) return;
    let dismissed='';
-   try{dismissed=localStorage.getItem('souq_update_dismissed_tag')||'';}catch(e){}
-   if(dismissed===release.tag_name)return;
-   notice.dataset.tag=release.tag_name;
-   const releaseName=release.name || release.tag_name;
-   textBox.textContent='الإصدار المتاح: '+releaseName+' ('+release.tag_name+'). حدّث تطبيقك للاستفادة من التحسينات الجديدة.';
-   link.href=release.html_url || RELEASES_PAGE;
+   try{dismissed=localStorage.getItem('souq_update_dismissed_build')||'';}catch(e){}
+   if(dismissed===String(latestBuild)) return;
+   notice.dataset.build=String(latestBuild);
+   textBox.textContent='الإصدار المتاح: '+(release.name||release.tag_name)+' — بناء Android رقم '+latestBuild+'. حدّث تطبيقك للاستفادة من التحسينات الجديدة.';
+   link.href=release.html_url||RELEASES_PAGE;
    notice.classList.add('show');
   }catch(error){
    console.warn('تعذر التحقق من تحديث سوق القلمون:',error);
   }
  }
  checkForRelease();
- document.addEventListener('visibilitychange',()=>{
-  if(!document.hidden) checkForRelease();
- });
+ window.addEventListener('souqNativeAppInfoReady',checkForRelease);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkForRelease();});
  window.addEventListener('focus',checkForRelease);
 })();
 </script>
