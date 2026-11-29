@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#064d36"/><stop offset="1" stop-color="#07956c"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe56a"/><stop offset="1" stop-color="#f5b900"/></linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<path d="M160 165v-26c0-54 35-91 96-91s96 37 96 91v26" fill="none" stroke="url(#gold)" stroke-width="22" stroke-linecap="round"/>
+<path d="M105 156h302l28 275H77z" fill="#075b3d" stroke="#9ee6ae" stroke-width="9" stroke-linejoin="round"/>
+<path d="M105 156h302l28 275H77z" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="4"/>
+<path d="M100 284l75-76 46 36 62-81 60 69 39-30 65 78" fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M94 315q162-76 324 0" fill="none" stroke="url(#gold)" stroke-width="16" stroke-linecap="round"/>
+<text x="256" y="365" font-size="55" font-weight="bold" text-anchor="middle" fill="#fff" font-family="Arial,Tahoma,sans-serif">سوق</text>
+<text x="256" y="414" font-size="48" font-weight="bold" text-anchor="middle" fill="#ffd33d" font-family="Arial,Tahoma,sans-serif">القلمون</text>
+</svg>
