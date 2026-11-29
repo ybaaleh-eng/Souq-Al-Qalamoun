@@ -401,7 +401,7 @@ footer{background:#edf4ef;border-radius:24px 24px 0 0;margin-top:20px;color:#718
    <article class="fx-card market"><span>📊 سعر السوق</span><strong id="fxMarketRate">جارٍ التحميل...</strong><small id="fxMarketMeta">شراء / مبيع</small></article>
   </div>
   <div class="fx-converter"><strong>🧮 حاسبة تحويل العملات</strong><div class="fx-convert-row"><input id="fxAmount" type="number" min="0" step="any" value="100" inputmode="decimal" aria-label="المبلغ المراد تحويله"><select id="fxDirection" aria-label="اتجاه التحويل"><option value="USD_SYP">من الدولار إلى الليرة</option><option value="SYP_USD">من الليرة إلى الدولار</option></select></div><div class="fx-result" id="fxResult" aria-live="polite">بانتظار سعر الصرف...</div></div>
-  <div class="fx-foot"><span id="fxUpdatedAt">يتم جلب آخر سعر متاح...</span><a href="https://lirascope.syria-cloud.sy/ar/api-docs" target="_blank" rel="noopener">مصدر أسعار الصرف</a></div>
+  <div class="fx-foot"><span id="fxUpdatedAt">يتم جلب آخر سعر متاح...</span><a href="https://liraty.com" target="_blank" rel="noopener">مصدر الأسعار: ليرتي</a></div>
   <div class="fx-disclaimer">الأسعار إرشادية وقد تختلف حسب المنطقة والصراف. يرجى التأكد قبل إتمام أي عملية.</div>
  </section>
 
@@ -2534,24 +2534,27 @@ if("serviceWorker" in navigator){
 </style>
 <script>
 (function(){
- const API='https://lirascope.syria-cloud.sy/api/v1/rates/latest?currencies=USD&lang=ar';
- const KEY='souq_syria_usd_rates_v1',$=id=>document.getElementById(id);
+ const API='https://liraty.com/api/v1/latest?city=damascus';
+ const KEY='souq_syria_usd_rates_v2',$=id=>document.getElementById(id);
  let marketMid=null;
  const fmt=n=>Number(n).toLocaleString('ar-SY',{maximumFractionDigits:2});
- const usd=list=>Array.isArray(list)?list.find(x=>String(x.currency||'').toUpperCase()==='USD'):null;
  function render(data,cached){
-  const official=usd(data.cbsRates),market=usd(data.marketRates)||usd(data.effectiveRates);
-  if(!official&&!market)throw new Error('No USD rates in response');
-  let om=Number(official?.mid||((Number(official?.buy)+Number(official?.sell))/2));
-  marketMid=Number(market?.mid||((Number(market?.buy)+Number(market?.sell))/2));
-  if(!Number.isFinite(marketMid)||marketMid<=0)marketMid=om;
-  if(!Number.isFinite(om)||om<=0)om=marketMid;
-  $('fxOfficialRate').textContent=official?fmt(om)+' ل.س':'غير متاح حالياً';
+  const official=data.official&&String(data.official.code||'').toUpperCase()==='USD'?data.official:null;
+  const market=(Array.isArray(data.rates)?data.rates:[]).find(x=>String(x.code||'').toUpperCase()==='USD')
+    ||(Array.isArray(data.usd_by_city)?data.usd_by_city.find(x=>String(x.city||'').toLowerCase()==='damascus'):null);
+  if(!official&&!market)throw new Error('No USD rates in Liraty response');
+  const avg=x=>(Number(x?.buy)+Number(x?.sell))/2;
+  let officialMid=avg(official);
+  marketMid=avg(market);
+  if(!Number.isFinite(marketMid)||marketMid<=0)marketMid=officialMid;
+  if(!Number.isFinite(officialMid)||officialMid<=0)officialMid=marketMid;
+  if(!Number.isFinite(marketMid)||marketMid<=0)throw new Error('Invalid USD rate');
+  $('fxOfficialRate').textContent=official?fmt(officialMid)+' ل.س جديدة':'غير متاح حالياً';
   $('fxOfficialMeta').textContent=official?'شراء: '+fmt(official.buy)+' • مبيع: '+fmt(official.sell):'لا تتوفر بيانات رسمية';
-  $('fxMarketRate').textContent=market?fmt(marketMid)+' ل.س':'غير متاح حالياً';
+  $('fxMarketRate').textContent=market?fmt(marketMid)+' ل.س جديدة':'غير متاح حالياً';
   $('fxMarketMeta').textContent=market?'شراء: '+fmt(market.buy)+' • مبيع: '+fmt(market.sell):'لا تتوفر بيانات السوق';
-  const stamp=market?.timestampUtc||official?.timestampUtc||data.timestampUtc,date=stamp?new Date(stamp):null;
-  $('fxUpdatedAt').textContent=(cached?'آخر بيانات محفوظة: ':'آخر تحديث من المصدر: ')+(date&&!isNaN(date)?date.toLocaleString('ar-SY'):'وقت التحديث غير محدد');
+  const stamp=data.updated_at,date=stamp?new Date(stamp):null;
+  $('fxUpdatedAt').textContent=(cached?'آخر بيانات محفوظة: ':'آخر تحديث من ليرتي: ')+(date&&!isNaN(date)?date.toLocaleString('ar-SY'):'وقت التحديث غير محدد');
   convert();
  }
  function convert(){
