@@ -9,7 +9,7 @@
 *{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:#193b34;font-family:Arial,Tahoma;min-height:100vh;display:grid;place-items:center;padding:20px}
 .card{width:min(100%,440px);background:#fff;border-radius:22px;padding:26px 22px;text-align:center;box-shadow:0 10px 35px #075b4018}
 img{width:112px;height:112px;object-fit:contain}h1{font-size:25px;margin:12px 0 8px;color:#087f6b}p{line-height:1.8;color:#60746d}
-a,button{display:block;width:100%;border:0;text-decoration:none;background:#087f6b;color:white;padding:15px;border-radius:13px;font-weight:bold;margin-top:18px;font-size:15px;cursor:pointer}
+a{display:block;width:100%;text-decoration:none;background:#087f6b;color:white;padding:15px;border-radius:13px;font-weight:bold;margin-top:18px}
 small{display:block;color:#80918a;line-height:1.8;margin-top:16px}.back{background:#e7f5f0;color:#087f6b}
 .status{padding:12px;border-radius:12px;background:#f2f7f4;color:#48645a;line-height:1.8;margin-top:14px}
 </style>
@@ -20,30 +20,16 @@ small{display:block;color:#80918a;line-height:1.8;margin-top:16px}.back{backgrou
 <h1>تحديث سوق القلمون</h1>
 <p>عم نفحص إذا في إصدار أحدث من التطبيق.</p>
 <div id="status" class="status">⏳ جارٍ التحقق من وجود تحديث...</div>
-<a id="download" href="https://github.com/ybaaleh-eng/Souq-Al-Qalamoun/releases/latest/download/Souq-Al-Qalamoun.apk" hidden>تحميل التحديث الآن</a>
-<small>بعد تنزيل الملف افتحه واضغط «تحديث» دون حذف التطبيق القديم. إذا ظهر تحذير أندرويد، اسمح بالتثبيت من هذا المصدر فقط.</small>
+<a id="download" href="#" hidden>تحميل التحديث الآن</a>
+<small>بعد تنزيل الملف افتحه واضغط «تحديث» دون حذف التطبيق القديم. لازم تكون النسخة الجديدة موقّعة بنفس مفتاح التطبيق الحالي.</small>
 <a class="back" href="/">العودة إلى السوق</a>
 </main>
-<script type="module">
-import { App } from '/admob.bundle.js';
-</script>
 <script>
 (async function(){
  const status=document.getElementById('status');
  const button=document.getElementById('download');
  try{
-  const [response,info]=await Promise.all([
-   fetch('/update.json?t='+Date.now(),{cache:'no-store'}),
-   (async()=>{
-    if(!window.Capacitor||!window.Capacitor.isNativePlatform?.())return null;
-    for(let i=0;i<30;i++){
-     const build=Number(window.souqNativeAppInfo?.build);
-     if(Number.isFinite(build)&&build>0)return build;
-     await new Promise(r=>setTimeout(r,150));
-    }
-    return null;
-   })()
-  ]);
+  const response=await fetch('/update.json?t='+Date.now(),{cache:'no-store'});
   if(!response.ok)throw new Error('تعذر الوصول إلى بيانات التحديث.');
   const data=await response.json();
   const latest=Number(data.latestBuild);
@@ -51,11 +37,7 @@ import { App } from '/admob.bundle.js';
    status.textContent='حالياً ما في إصدار جديد منشور. رح يظهر التحديث هون بعد نشر النسخة الجديدة.';
    return;
   }
-  if(info!==null&&latest<=info){
-   status.textContent='✅ تطبيقك محدّث. الإصدار المثبّت هو '+(data.version||latest)+'.';
-   return;
-  }
-  status.textContent='🎉 يتوفر تحديث جديد '+(data.version||'')+(data.notes?' — '+data.notes:'')+'.';
+  status.textContent='🎉 يتوفر الإصدار '+(data.version||latest)+(data.notes?' — '+data.notes:'')+'.';
   button.href=data.downloadUrl;
   button.hidden=false;
  }catch(error){
