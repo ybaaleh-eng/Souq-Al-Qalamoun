@@ -391,13 +391,8 @@ footer{background:#edf4ef;border-radius:24px 24px 0 0;margin-top:20px;color:#718
 
 <main>
  <h3>📍 اختر منطقتك</h3>
- <select id="area">
-  <option value="الكل">كل المناطق</option>
-  <option>الرحيبة</option>
-  <option>معضمية القلمون</option>
-  <option>جيرود</option>
-  <option>القطيفة</option>
- </select>
+ <select id="area"><option value="الكل">كل المحافظات</option><option>دمشق</option><option>ريف دمشق</option><option>حلب</option><option>حمص</option><option>حماة</option><option>اللاذقية</option><option>طرطوس</option><option>إدلب</option><option>درعا</option><option>السويداء</option><option>القنيطرة</option><option>دير الزور</option><option>الرقة</option><option>الحسكة</option></select>
+ <select id="areaCity" class="hidden" aria-label="مدينة ريف دمشق"><option value="">كل مدن ريف دمشق</option></select>
 
  <h3>📂 تصفح الأقسام</h3>
  <div class="categories" id="categories"></div>
@@ -505,13 +500,8 @@ footer{background:#edf4ef;border-radius:24px 24px 0 0;margin-top:20px;color:#718
    </select>
 
    <label>المنطقة</label>
-   <select id="adArea" required>
-    <option value="">اختر المنطقة</option>
-    <option>الرحيبة</option>
-    <option>معضمية القلمون</option>
-    <option>جيرود</option>
-    <option>القطيفة</option>
-   </select>
+   <select id="adGovernorate" required><option value="">اختر المحافظة</option><option>دمشق</option><option>ريف دمشق</option><option>حلب</option><option>حمص</option><option>حماة</option><option>اللاذقية</option><option>طرطوس</option><option>إدلب</option><option>درعا</option><option>السويداء</option><option>القنيطرة</option><option>دير الزور</option><option>الرقة</option><option>الحسكة</option></select>
+   <div id="adAreaWrap" class="hidden"><label>المدينة / المنطقة في ريف دمشق</label><select id="adArea"><option value="">اختر المدينة أو المنطقة</option></select></div>
 
    <label>السعر</label>
    <input id="price" type="number" min="0" required>
@@ -645,9 +635,8 @@ footer{background:#edf4ef;border-radius:24px 24px 0 0;margin-top:20px;color:#718
     <label>القسم المطلوب</label>
     <select id="wantedCategory" required></select>
     <label>المنطقة</label>
-    <select id="wantedArea" required>
-     <option value="">اختر المنطقة</option><option>الرحيبة</option><option>معضمية القلمون</option><option>جيرود</option><option>القطيفة</option>
-    </select>
+    <select id="wantedGovernorate" required><option value="">اختر المحافظة</option><option>دمشق</option><option>ريف دمشق</option><option>حلب</option><option>حمص</option><option>حماة</option><option>اللاذقية</option><option>طرطوس</option><option>إدلب</option><option>درعا</option><option>السويداء</option><option>القنيطرة</option><option>دير الزور</option><option>الرقة</option><option>الحسكة</option></select>
+     <div id="wantedAreaWrap" class="hidden"><label>المدينة / المنطقة في ريف دمشق</label><select id="wantedArea"><option value="">اختر المدينة أو المنطقة</option></select></div>
     <label>عنوان الطلب</label>
     <input id="wantedTitle" maxlength="90" required placeholder="مثلاً: مطلوب شقة غرفتين في الرحيبة">
     <div class="wanted-budget">
@@ -1231,7 +1220,24 @@ document.querySelectorAll('[data-filter]').forEach(btn=>{
  };
 });
 
-document.getElementById('area').onchange=render;
+const rifDimashqCities=['الرحيبة','القطيفة','جيرود','معضمية القلمون','النبك','يبرود','قارة','دير عطية','الزبداني','مضايا','بلودان','سرغايا','التل','قدسيا','الهامة','دوما','حرستا','عربين','زملكا','سقبا','حمورية','كفر بطنا','جرمانا','داريا','معضمية الشام','صحنايا','أشرفية صحنايا','قطنا','الكسوة','الضمير','عدرا','عدرا العمالية','البويضة','يلدا','ببيلا','بيت سحم','السيدة زينب','المليحة'];
+const legacyRifDimashqCities=new Set(['الرحيبة','القطيفة','جيرود','معضمية القلمون']);
+function inferredGovernorate(ad){return ad.governorate||(legacyRifDimashqCities.has(ad.area)?'ريف دمشق':'');}
+function syncCityOptions(select,wrap,governorate,selected=''){
+ const show=governorate==='ريف دمشق';
+ wrap.classList.toggle('hidden',!show);
+ select.innerHTML='<option value="">'+(show?'اختر المدينة أو المنطقة':'كل مدن ريف دمشق')+'</option>';
+ if(show)rifDimashqCities.forEach(city=>select.add(new Option(city,city)));
+ select.value=show?selected:'';
+ select.required=show;
+}
+const homeArea=document.getElementById('area'),homeCity=document.getElementById('areaCity');
+homeArea.onchange=()=>{syncCityOptions(homeCity,homeCity,homeArea.value);render();};
+homeCity.onchange=render;
+const adGovernorate=document.getElementById('adGovernorate'),adArea=document.getElementById('adArea');
+adGovernorate.onchange=()=>syncCityOptions(adArea,document.getElementById('adAreaWrap'),adGovernorate.value);
+const wantedGovernorate=document.getElementById('wantedGovernorate'),wantedArea=document.getElementById('wantedArea');
+wantedGovernorate.onchange=()=>syncCityOptions(wantedArea,document.getElementById('wantedAreaWrap'),wantedGovernorate.value);
 document.getElementById('search').oninput=render;
 document.getElementById('minPrice').oninput=render;
 document.getElementById('maxPrice').oninput=render;
@@ -1240,6 +1246,8 @@ document.getElementById('listingSort').onchange=render;
 document.getElementById('clearSearchFilters').onclick=()=>{
  document.getElementById('search').value='';
  document.getElementById('area').value='الكل';
+  document.getElementById('areaCity').value='';
+  document.getElementById('areaCity').classList.add('hidden');
  document.getElementById('minPrice').value='';
  document.getElementById('maxPrice').value='';
  document.getElementById('listingSubtypeFilter').value='';
@@ -1378,6 +1386,7 @@ function updateCategoryNavigation(){
 function render(){
  updateCategoryNavigation();
  const area=document.getElementById('area').value;
+  const city=document.getElementById('areaCity').value;
  const searchWords=normalizeSouqSearch(document.getElementById('search').value).split(' ').filter(Boolean);
  const minValue=document.getElementById('minPrice').value;
  const maxValue=document.getElementById('maxPrice').value;
@@ -1398,12 +1407,12 @@ function render(){
  let results=ads.filter(a=>{
   const price=Number(a.price||0);
   const searchable=normalizeSouqSearch([
-   a.title,a.description,a.category,a.area,a.type,a.subtype,
+   a.title,a.description,a.category,a.area,a.governorate,a.type,a.subtype,
    a.carMake,a.carModel,a.carYear,a.phone
   ].join(' '));
   const matchesWords=searchWords.every(word=>searchable.includes(word));
   return a.category===selected&&
-   (area==='الكل'||a.area===area)&&
+   (area==='الكل'||inferredGovernorate(a)===area)&&(!city||a.area===city)&&
    (filter==='الكل'||a.type===filter)&&
    (!subtypeFilter||a.subtype===subtypeFilter)&&
    matchesWords&&
@@ -1795,7 +1804,9 @@ document.getElementById('wantedForm').addEventListener('submit',async e=>{
  if(!currentUser){alert('سجّل الدخول أولاً.');window.showSouqAuth();return;}
  const deal=document.getElementById('wantedDeal').value;
  const category=wantedCategory.value;
- const area=document.getElementById('wantedArea').value;
+ const governorate=document.getElementById('wantedGovernorate').value;
+  const area=document.getElementById('wantedArea').value;
+  if(governorate==='ريف دمشق'&&!area){alert('اختر المدينة أو المنطقة في ريف دمشق.');return;}
  const title=document.getElementById('wantedTitle').value.trim();
  const minRaw=document.getElementById('wantedMin').value;
  const maxRaw=document.getElementById('wantedMax').value;
@@ -1810,7 +1821,7 @@ document.getElementById('wantedForm').addEventListener('submit',async e=>{
   await addDoc(collection(db,'wantedRequests'),{
    uid:currentUser.uid,
    displayName:currentUser.displayName||'مستخدم سوق القلمون',
-   deal,category,area,title,minBudget,maxBudget,
+   deal,category,governorate,area,title,minBudget,maxBudget,
    description:document.getElementById('wantedDescription').value.trim(),
    phone,status:'active',createdAt:serverTimestamp(),updatedAt:serverTimestamp()
   });
@@ -1930,7 +1941,8 @@ window.editMyAd=async function(id){
   document.getElementById('carModel').value=a.carModel||'';
   document.getElementById('carYear').value=a.carYear||'';
 
-  document.getElementById('adArea').value=a.area||'';
+  document.getElementById('adGovernorate').value=inferredGovernorate(a)||'';
+   syncCityOptions(document.getElementById('adArea'),document.getElementById('adAreaWrap'),document.getElementById('adGovernorate').value,a.area||'');
   document.getElementById('price').value=a.price||0;
   document.getElementById('description').value=a.description||'';
   document.getElementById('phone').value=a.phone||'';
@@ -2010,7 +2022,8 @@ document.getElementById('adForm').addEventListener('submit',async e=>{
    carMake:category==='سيارات'?carMake:'',
    carModel:category==='سيارات'?carModel:'',
    carYear:category==='سيارات'?Number(carYear):null,
-   area:document.getElementById('adArea').value,
+   governorate:document.getElementById('adGovernorate').value,
+   area:document.getElementById('adArea').value||'',
    price:Number(document.getElementById('price').value),
    description:document.getElementById('description').value.trim(),
    phone:document.getElementById('phone').value.trim(),
