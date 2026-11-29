@@ -16,22 +16,32 @@ import {
     capacitor.isNativePlatform()
   ) {
     try {
-      window.souqNativeAppInfo = await App.getInfo();
-      window.dispatchEvent(new Event("souqNativeAppInfoReady"));
-
-      // Capacitor intercepts Android's hardware Back button.
-      // Close an open app modal first; otherwise exit the Android app.
-      await App.addListener("backButton", () => {
+      // Register the Android system Back handler independently of app-info lookup.
+      // This must be active even if getInfo() is temporarily unavailable.
+      await App.addListener("backButton", async () => {
         try {
           const handled = typeof window.souqHandleNativeBack === "function"
             ? window.souqHandleNativeBack()
             : false;
-          if (!handled) App.exitApp();
+
+          // If no in-app dialog/detail page consumed Back, exit the Android app.
+          if (!handled) {
+            await App.exitApp();
+          }
         } catch (error) {
           console.warn("Souq back navigation failed:", error);
-          App.exitApp();
+          try { await App.exitApp(); } catch (exitError) {
+            console.error("Souq app could not exit:", exitError);
+          }
         }
       });
+
+      try {
+        window.souqNativeAppInfo = await App.getInfo();
+        window.dispatchEvent(new Event("souqNativeAppInfoReady"));
+      } catch (infoError) {
+        console.warn("Souq app version could not be read:", infoError);
+      }
     } catch (error) {
       console.warn("Souq app version could not be read:", error);
     }
