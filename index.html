@@ -1215,6 +1215,13 @@ document.getElementById('adForm').addEventListener('submit',async e=>{
    if(!ownDoc)throw new Error('هذا الإعلان لا يخص حسابك.');
 
    await updateDoc(doc(db,'ads',editingAdId),data);
+   await createSouqNotification(
+    currentUser.uid,
+    'تم تعديل إعلانك بنجاح',
+    'تم حفظ التعديلات على إعلانك «'+data.title+'» بنجاح.',
+    'edited',
+    editingAdId
+   );
    alert('تم حفظ تعديلات إعلانك بنجاح!');
 
   }else{
@@ -1313,6 +1320,13 @@ document.getElementById('myAdsList').addEventListener('click',async e=>{
     throw new Error('لا يمكنك حذف إعلان لا يخص حسابك.');
    }
    await deleteDoc(adRef);
+   await createSouqNotification(
+    currentUser.uid,
+    'تم حذف إعلانك بنجاح',
+    'تم حذف إعلانك نهائياً من سوق القلمون.',
+    'deleted',
+    id
+   );
    alert('تم حذف إعلانك نهائياً من سوق القلمون.');
   }catch(error){
    console.error(error);
