@@ -1551,7 +1551,19 @@ window.openSouqDetails=function(id){
   </section>
  `;
 
- document.getElementById('detailModal').style.display='block';
+ const detailModal=document.getElementById('detailModal');
+ detailModal.style.display='block';
+
+ // إضافة خطوة في سجل التصفح حتى يغلق زر الرجوع تفاصيل الإعلان أولاً
+ if(!window.souqDetailHistoryOpen){
+  history.pushState(
+   {...(history.state||{}),souqDetailModal:true},
+   '',
+   window.location.href
+  );
+  window.souqDetailHistoryOpen=true;
+ }
+
  recordAdView(a.id);
 
  const shareButton=document.getElementById('shareAdButton');
@@ -1651,14 +1663,35 @@ document.getElementById('listings').addEventListener('keydown',e=>{
  window.openSouqDetails(card.dataset.openAd);
 });
 
-/* إغلاق تفاصيل الإعلان */
+/* إغلاق تفاصيل الإعلان ودعم زر الرجوع في أندرويد */
+window.closeSouqDetails=function(fromHistory=false){
+ const modal=document.getElementById('detailModal');
+ if(!modal||modal.style.display!=='block')return;
+
+ modal.style.display='none';
+
+ if(!fromHistory&&window.souqDetailHistoryOpen){
+  window.souqDetailHistoryOpen=false;
+  history.back();
+ }else{
+  window.souqDetailHistoryOpen=false;
+ }
+};
+
+window.addEventListener('popstate',()=>{
+ const modal=document.getElementById('detailModal');
+ if(modal&&modal.style.display==='block'){
+  window.closeSouqDetails(true);
+ }
+});
+
 document.getElementById('closeDetails').onclick=()=>{
- document.getElementById('detailModal').style.display='none';
+ window.closeSouqDetails(false);
 };
 
 document.getElementById('detailModal').addEventListener('click',e=>{
  if(e.target.id==='detailModal'){
-  e.currentTarget.style.display='none';
+  window.closeSouqDetails(false);
  }
 });
 
