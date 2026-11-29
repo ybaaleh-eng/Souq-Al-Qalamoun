@@ -20,9 +20,27 @@ import {
       // This must be active even if getInfo() is temporarily unavailable.
       await App.addListener("backButton", async () => {
         try {
-          const handled = typeof window.souqHandleNativeBack === "function"
-            ? window.souqHandleNativeBack()
-            : false;
+          // Prefer the page-level handler, but keep a native fallback in case
+          // the main page module has not finished loading yet.
+          let handled = false;
+          if (typeof window.souqHandleNativeBack === "function") {
+            handled = window.souqHandleNativeBack();
+          } else {
+            const modalIds = [
+              "authModal", "adModal", "detailModal", "myAdsModal",
+              "accountModal", "profileModal", "notificationsModal",
+              "adminModal", "wantedModal"
+            ];
+            const visible = modalIds.filter((id) => {
+              const element = document.getElementById(id);
+              return element && getComputedStyle(element).display !== "none";
+            });
+            if (visible.length) {
+              const element = document.getElementById(visible[visible.length - 1]);
+              if (element) element.style.display = "none";
+              handled = true;
+            }
+          }
 
           // If no in-app dialog/detail page consumed Back, exit the Android app.
           if (!handled) {
