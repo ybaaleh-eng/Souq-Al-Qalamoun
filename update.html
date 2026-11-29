@@ -32,12 +32,8 @@ small{display:block;color:#80918a;line-height:1.8;margin-top:16px}.back{backgrou
   const response=await fetch('/update.json?t='+Date.now(),{cache:'no-store'});
   if(!response.ok)throw new Error('تعذر الوصول إلى بيانات التحديث.');
   const data=await response.json();
-  const latest=Number(data.latestBuild);
-  if(!Number.isInteger(latest)||latest<1||!data.downloadUrl){
-   status.textContent='حالياً ما في إصدار جديد منشور. رح يظهر التحديث هون بعد نشر النسخة الجديدة.';
-   return;
-  }
-  status.textContent='🎉 يتوفر الإصدار '+(data.version||latest)+(data.notes?' — '+data.notes:'')+'.';
+  if(!data.downloadUrl)throw new Error('رابط تنزيل التحديث غير متوفر حالياً.');
+  status.textContent='🎉 '+(data.version||'يتوفر إصدار للتنزيل')+(data.notes?' — '+data.notes:'')+'.';
   button.href=data.downloadUrl;
   button.hidden=false;
  }catch(error){
