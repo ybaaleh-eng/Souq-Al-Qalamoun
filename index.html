@@ -566,6 +566,7 @@ footer{background:#edf4ef;border-radius:24px 24px 0 0;margin-top:20px;color:#718
   <button class="primary" id="accountOpenProfile">🖼️ صورتي الشخصية</button>
   <button class="secondary" id="accountOpenMyAds">📋 إعلاناتي</button>
   <button class="secondary" id="accountOpenNotifications">🔔 الإشعارات</button>
+  <button class="secondary" id="accountOpenUpdate">⬇️ تحديث التطبيق</button>
   <div class="notice" style="margin-top:14px">✏️ تعديل بيانات الحساب</div>
   <label for="accountDisplayName">الاسم الظاهر</label>
   <input id="accountDisplayName" maxlength="60" placeholder="اكتب اسمك">
@@ -693,6 +694,7 @@ footer{background:#edf4ef;border-radius:24px 24px 0 0;margin-top:20px;color:#718
  document.getElementById('accountOpenProfile').onclick=()=>{document.getElementById('accountModal').style.display='none';window.openSouqProfile();};
  document.getElementById('accountOpenMyAds').onclick=()=>{document.getElementById('accountModal').style.display='none';window.openSouqMyAds();};
  document.getElementById('accountOpenNotifications').onclick=()=>{document.getElementById('accountModal').style.display='none';document.getElementById('notificationsModal').style.display='block';};
+ document.getElementById('accountOpenUpdate').onclick=()=>{window.location.href='/update.html';};
 
  document.getElementById('openAd').onclick=()=>window.openSouqAd();
  document.getElementById('floatingAd').onclick=()=>window.openSouqAd();
