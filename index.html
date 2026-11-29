@@ -296,6 +296,24 @@ footer{background:#edf4ef;border-radius:24px 24px 0 0;margin-top:20px;color:#718
 .detailContactCard .primary{border-radius:12px;margin-top:10px}
 @media(max-width:480px){.detailModal{padding:8px}.detailBox{margin:4px auto;padding:10px;border-radius:19px}.detailGallery .detailMainImage{height:245px}.detailTitle{font-size:20px}.detailPrice{font-size:23px}.detailSpec{padding:9px}.detailActions a{font-size:13px}}
 
+
+/* صفحة الأقسام المطوّرة */
+.categories{align-items:stretch}
+.cat{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:112px;overflow:hidden}
+.cat:after{content:"";position:absolute;width:75px;height:75px;border-radius:50%;background:#087f6b08;left:-28px;bottom:-35px}
+.cat .emoji{width:52px;height:52px;border-radius:17px;background:linear-gradient(145deg,#e7f5ed,#f5faf7);box-shadow:inset 0 0 0 1px #dceee3;font-size:27px}
+.cat strong{font-size:13px;line-height:1.45;max-width:100%}
+.cat-count{display:inline-flex;align-items:center;justify-content:center;margin-top:3px;min-width:27px;height:21px;padding:0 7px;border-radius:20px;background:#f0f5f2;color:#6a8177;font-size:10px;font-weight:bold}
+.cat.active .cat-count{background:#087f6b;color:white}
+.category-intro{display:none;align-items:center;gap:12px;margin:18px 0 8px;padding:13px 14px;border:1px solid #dcece3;border-radius:17px;background:linear-gradient(110deg,#f0faf4,#fff);box-shadow:0 4px 14px #174b3d08}
+.category-intro.show{display:flex}
+.category-intro-icon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:15px;background:#e0f2e7;font-size:26px}
+.category-intro-copy{flex:1;min-width:0}
+.category-intro-copy strong{display:block;color:#174b3d;font-size:15px}
+.category-intro-copy small{display:block;color:#758b81;margin-top:4px;font-size:11px}
+.category-back{background:#e3f2e9;color:#087f6b;padding:9px 12px;border-radius:11px;white-space:nowrap;font-size:12px}
+@media(max-width:390px){.cat{min-height:102px}.cat .emoji{width:45px;height:45px}.category-intro{gap:8px;padding:10px}.category-back{padding:8px;font-size:11px}}
+
 </style>
 </head>
 
@@ -362,6 +380,7 @@ footer{background:#edf4ef;border-radius:24px 24px 0 0;margin-top:20px;color:#718
  <h3>📂 تصفح الأقسام</h3>
  <div class="categories" id="categories"></div>
 
+ <div id="categoryIntro" class="category-intro" aria-live="polite"><div id="categoryIntroIcon" class="category-intro-icon">📂</div><div class="category-intro-copy"><strong id="categoryIntroTitle">كل الأقسام</strong><small id="categoryIntroText">اختر قسماً لعرض إعلاناته</small></div><button id="categoryBack" class="category-back" type="button">كل الأقسام</button></div>
  <h3>الإعلانات</h3>
  <div class="filters">
   <button class="active" data-filter="الكل">الكل</button>
@@ -751,12 +770,13 @@ const categorySelect=document.getElementById('category');
 categories.forEach(c=>{
  const div=document.createElement('div');
  div.className='cat';
- div.innerHTML=`<span class="emoji">${c[0]}</span><strong>${c[1]}</strong>`;
+ div.innerHTML=`<span class="emoji">${c[0]}</span><strong>${c[1]}</strong><span class="cat-count" data-category-count="${c[1]}">0 إعلان</span>`;
  div.onclick=()=>{
   selected=c[1];
   document.querySelectorAll('.cat').forEach(x=>x.classList.remove('active'));
   div.classList.add('active');
   render();
+  document.getElementById("categoryIntro")?.scrollIntoView({behavior:"smooth",block:"nearest"});
  };
  categoryBox.appendChild(div);
 
@@ -1260,7 +1280,38 @@ function syncListingSubtypeFilter(){
  if(options.includes(previous))select.value=previous;
 }
 
+function updateCategoryNavigation(){
+ const intro=document.getElementById('categoryIntro');
+ const title=document.getElementById('categoryIntroTitle');
+ const text=document.getElementById('categoryIntroText');
+ const icon=document.getElementById('categoryIntroIcon');
+ const back=document.getElementById('categoryBack');
+ document.querySelectorAll('.cat').forEach((tile,index)=>{
+  const name=categories[index][1];
+  const total=ads.filter(a=>a.category===name&&a.status==='approved').length;
+  const badge=tile.querySelector('.cat-count');
+  if(badge)badge.textContent=total.toLocaleString('ar')+' إعلان';
+  tile.classList.toggle('active',selected===name);
+ });
+ if(!intro)return;
+ intro.classList.toggle('show',!!selected);
+ if(selected){
+  const item=categories.find(x=>x[1]===selected);
+  const total=ads.filter(a=>a.category===selected&&a.status==='approved').length;
+  icon.textContent=item?item[0]:'📂';
+  title.textContent=selected;
+  text.textContent=total.toLocaleString('ar')+' إعلان متاح في هذا القسم';
+ }
+ if(back)back.onclick=()=>{
+  selected='';
+  document.querySelectorAll('.cat').forEach(x=>x.classList.remove('active'));
+  render();
+  document.getElementById('categories')?.scrollIntoView({behavior:'smooth',block:'center'});
+ };
+}
+
 function render(){
+ updateCategoryNavigation();
  const area=document.getElementById('area').value;
  const searchWords=normalizeSouqSearch(document.getElementById('search').value).split(' ').filter(Boolean);
  const minValue=document.getElementById('minPrice').value;
