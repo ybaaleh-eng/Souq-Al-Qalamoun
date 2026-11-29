@@ -190,13 +190,13 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
   </div>
   <div>
    <button class="account" id="openAuth">دخول / تسجيل</button>
-   <button class="danger hidden" id="logoutBtn">تسجيل الخروج</button>
    <button class="add" id="openAd">＋ أضف إعلان</button>
    <br>
-   <button class="myBtn hidden" id="openMyAds">📋 إعلاناتي</button>
-   <button class="myBtn" id="openProfile">👤 صورتي الشخصية</button>
-   <button class="myBtn hidden" id="openNotifications">🔔 الإشعارات <span id="notificationBadge" class="notification-badge hidden">0</span></button>
    <button class="adminBtn hidden" id="openAdmin">⚙️ لوحة الإدارة</button>
+   <button class="danger hidden" id="logoutBtn">تسجيل الخروج</button>
+   <button class="myBtn hidden" id="openMyAds">إعلاناتي</button>
+   <button class="myBtn hidden" id="openProfile">صورتي الشخصية</button>
+   <button class="myBtn hidden" id="openNotifications">الإشعارات</button>
   </div>
  </div>
  <div class="search">
@@ -368,6 +368,25 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
  </div>
 </div>
 
+<!-- قائمة حسابي -->
+<div class="modal" id="accountModal">
+ <div class="modalbox">
+  <button class="close" id="closeAccount">✕ إغلاق</button>
+  <h3>👤 حسابي</h3>
+  <div class="notice" id="accountEmail">حسابك الشخصي</div>
+  <button class="primary" id="accountOpenProfile">🖼️ صورتي الشخصية</button>
+  <button class="secondary" id="accountOpenMyAds">📋 إعلاناتي</button>
+  <button class="secondary" id="accountOpenNotifications">🔔 الإشعارات</button>
+  <div class="notice" style="margin-top:14px">✏️ تعديل بيانات الحساب</div>
+  <label for="accountDisplayName">الاسم الظاهر</label>
+  <input id="accountDisplayName" maxlength="60" placeholder="اكتب اسمك">
+  <button class="secondary" id="saveAccountDetails">حفظ التعديلات</button>
+  <button class="secondary" id="accountResetPassword">🔐 تغيير كلمة المرور</button>
+  <button class="danger primary" id="accountLogout">🚪 تسجيل الخروج</button>
+  <div id="accountMessage" class="muted"></div>
+ </div>
+</div>
+
 <!-- الملف الشخصي -->
 <div class="modal" id="profileModal">
  <div class="modalbox">
@@ -435,10 +454,7 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
   document.getElementById('authMessage').textContent='';
  }
 
- document.getElementById('openAuth').onclick=()=>{
-  authModal.style.display='block';
-  showPanel('loginPanel');
- };
+ document.getElementById('openAuth').onclick=()=>window.openSouqAccount();
  document.getElementById('closeAuth').onclick=()=>authModal.style.display='none';
  document.getElementById('showRegister').onclick=()=>showPanel('registerPanel');
  document.getElementById('showLogin').onclick=()=>showPanel('loginPanel');
@@ -448,6 +464,10 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
  document.getElementById('closeMyAds').onclick=()=>myAdsModal.style.display='none';
  document.getElementById('openNotifications').onclick=()=>{notificationsModal.style.display='block';};
  document.getElementById('closeNotifications').onclick=()=>notificationsModal.style.display='none';
+ document.getElementById('closeAccount').onclick=()=>document.getElementById('accountModal').style.display='none';
+ document.getElementById('accountOpenProfile').onclick=()=>{document.getElementById('accountModal').style.display='none';window.openSouqProfile();};
+ document.getElementById('accountOpenMyAds').onclick=()=>{document.getElementById('accountModal').style.display='none';window.openSouqMyAds();};
+ document.getElementById('accountOpenNotifications').onclick=()=>{document.getElementById('accountModal').style.display='none';document.getElementById('notificationsModal').style.display='block';};
 
  document.getElementById('openAd').onclick=()=>window.openSouqAd();
  document.getElementById('floatingAd').onclick=()=>window.openSouqAd();
@@ -505,6 +525,7 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
 
  window.addEventListener('click',e=>{
   if(e.target===authModal)authModal.style.display='none';
+  if(e.target===document.getElementById('accountModal'))document.getElementById('accountModal').style.display='none';
   if(e.target===adModal)adModal.style.display='none';
   if(e.target===adminModal)adminModal.style.display='none';
   if(e.target===myAdsModal)myAdsModal.style.display='none';
@@ -521,7 +542,7 @@ from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import {
  getAuth,createUserWithEmailAndPassword,
  signInWithEmailAndPassword,onAuthStateChanged,
- sendPasswordResetEmail,signOut
+ sendPasswordResetEmail,signOut,updateProfile
 }
 from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
@@ -649,8 +670,11 @@ async function refreshUser(user){
  window.souqIsAdmin=isAdminAccount(user);
  window.souqVerified=isVerified(user);
 
- document.getElementById('openAuth').textContent=user?'حسابي ✓':'دخول / تسجيل';
- document.getElementById('logoutBtn').classList.toggle('hidden',!user);
+ document.getElementById('openAuth').textContent=user?'👤 حسابي':'دخول / تسجيل';
+ document.getElementById('accountEmail').textContent=user?(user.email||user.phoneNumber||'حسابك الشخصي'):'حسابك الشخصي';
+ document.getElementById('accountDisplayName').value=user?(user.displayName||''):'';
+ document.getElementById('accountMessage').textContent='';
+ document.getElementById('logoutBtn').classList.add('hidden');
 
  document.getElementById('openAdmin').classList.toggle(
   'hidden',!window.souqIsAdmin
@@ -674,6 +698,58 @@ async function ensureUserRecord(user){
   });
  }
 }
+
+function openSouqAccount(){
+ if(!currentUser){window.showSouqAuth();return;}
+ document.getElementById('accountEmail').textContent=currentUser.email||currentUser.phoneNumber||'حسابك الشخصي';
+ document.getElementById('accountDisplayName').value=currentUser.displayName||'';
+ document.getElementById('accountMessage').textContent='';
+ document.getElementById('accountModal').style.display='block';
+}
+window.openSouqAccount=openSouqAccount;
+
+document.getElementById('saveAccountDetails').onclick=async function(){
+ if(!currentUser)return;
+ const name=document.getElementById('accountDisplayName').value.trim();
+ this.disabled=true;
+ document.getElementById('accountMessage').textContent='جارٍ حفظ التعديلات...';
+ try{
+  await updateProfile(currentUser,{displayName:name});
+  document.getElementById('accountMessage').textContent='تم حفظ بيانات حسابك.';
+ }catch(error){
+  console.error(error);
+  document.getElementById('accountMessage').textContent='تعذر حفظ التعديلات: '+(error.message||'');
+ }finally{this.disabled=false;}
+};
+
+document.getElementById('accountResetPassword').onclick=async()=>{
+ if(!currentUser||!currentUser.email){
+  document.getElementById('accountMessage').textContent='لا يوجد بريد إلكتروني مرتبط بالحساب.';
+  return;
+ }
+ try{
+  await sendPasswordResetEmail(auth,currentUser.email);
+  document.getElementById('accountMessage').textContent='أرسلنا رابط تغيير كلمة المرور إلى بريدك الإلكتروني.';
+ }catch(error){
+  document.getElementById('accountMessage').textContent='تعذر إرسال الرابط: '+(error.message||'');
+ }
+};
+
+document.getElementById('accountLogout').onclick=async()=>{
+ if(!currentUser)return;
+ const btn=document.getElementById('accountLogout');
+ btn.disabled=true;
+ try{
+  await signOut(auth);
+  document.getElementById('accountModal').style.display='none';
+  document.getElementById('profileModal').style.display='none';
+  document.getElementById('myAdsModal').style.display='none';
+  document.getElementById('notificationsModal').style.display='none';
+  alert('تم تسجيل الخروج بنجاح.');
+ }catch(error){
+  document.getElementById('accountMessage').textContent='تعذر تسجيل الخروج: '+(error.message||'');
+ }finally{btn.disabled=false;}
+};
 
 async function openSouqProfile(){
  const modal=document.getElementById('profileModal');
@@ -702,8 +778,6 @@ async function openSouqProfile(){
  }
 }
 window.openSouqProfile=openSouqProfile;
-document.getElementById('openProfile').onclick=openSouqProfile;
-
 document.getElementById('profilePhotoFile').onchange=function(){
  const file=this.files&&this.files[0];
  if(!file)return;
