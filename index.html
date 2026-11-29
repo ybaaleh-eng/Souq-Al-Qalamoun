@@ -5,15 +5,25 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#087f6b">
+<link rel="icon" type="image/svg+xml" href="/brand-icon.svg">
+<link rel="apple-touch-icon" href="/brand-icon.svg">
 <link rel="manifest" href="/manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="بيع واشتري">
-<title>بيع واشتري</title>
+<meta name="apple-mobile-web-app-title" content="سوق القلمون">
+<title>سوق القلمون</title>
 
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,Tahoma;background:#f3f6f5;color:#193b34}
+.brand-hero{max-width:950px;margin:16px auto 0;padding:20px 18px;border-radius:22px;background:linear-gradient(125deg,#075b40,#07876c 58%,#0b684f);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:14px;overflow:hidden;position:relative;box-shadow:0 9px 24px #075b4022}
+.brand-hero:after{content:"";position:absolute;width:210px;height:210px;border:2px solid #ffffff22;border-radius:50%;left:-65px;top:-95px}
+.brand-hero-copy{position:relative;z-index:1}
+.brand-hero h2{margin:0 0 8px;font-size:24px;color:#fff}
+.brand-hero p{margin:0;line-height:1.7;color:#e7fff3;font-size:14px}
+.brand-hero .hero-tag{display:inline-block;margin-top:12px;background:#ffd34e;color:#31502c;padding:8px 13px;border-radius:20px;font-weight:bold;font-size:13px}
+.brand-hero img{width:112px;height:112px;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 6px 10px #002b1c55)}
+@media(max-width:420px){.brand-hero{margin:12px 12px 0;padding:16px}.brand-hero h2{font-size:20px}.brand-hero img{width:86px;height:86px}}
 header{background:#087f6b;color:white;padding:22px 16px;border-radius:0 0 22px 22px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .logo{font-size:25px;font-weight:bold}
@@ -154,8 +164,8 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
 <header>
  <div class="top">
   <div>
-   <div class="logo">🛍️ بيع واشتري</div>
-   <div class="sub">بيع واشتري بالقرب منك 🚀</div>
+   <div class="logo">🛍️ سوق القلمون</div>
+   <div class="sub">سوق منطقتنا.. بيع واشتري بسهولة 🚀</div>
   </div>
   <div>
    <button class="account" id="openAuth">دخول / تسجيل</button>
@@ -170,6 +180,15 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
   <input id="search" placeholder="ابحث عن عقار أو سيارة أو أي منتج...">
  </div>
 </header>
+
+<section class="brand-hero" aria-label="سوق القلمون">
+ <div class="brand-hero-copy">
+  <h2>سوق القلمون.. سوق منطقتنا</h2>
+  <p>عقارات، سيارات، منتجات وخدمات من الرحيبة ومعضمية القلمون وجيرود والقطيفة</p>
+  <span class="hero-tag">انشر إعلانك ووصّل للمشتري مباشرة</span>
+ </div>
+ <img src="/brand-icon.svg" alt="شعار سوق القلمون">
+</section>
 
 <main>
  <h3>📍 اختر منطقتك</h3>
@@ -198,7 +217,7 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
 <button class="fab" id="floatingAd">＋ أضف إعلانك</button>
 
 <footer>
-بيع واشتري © 2026<br>
+سوق القلمون © 2026<br>
 الرحيبة • معضمية القلمون • جيرود • القطيفة
 </footer>
 
@@ -312,7 +331,7 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
 <div class="modal" id="adminModal">
  <div class="modalbox">
   <button class="close" id="closeAdmin">✕ إغلاق</button>
-  <h3>⚙️ لوحة إدارة بيع واشتري</h3>
+  <h3>⚙️ لوحة إدارة سوق القلمون</h3>
   <div class="success">أنت داخل لوحة الإدارة.</div>
   <div class="adminCard" id="adminUsersCard">
    <div style="display:flex;align-items:center;gap:12px">
