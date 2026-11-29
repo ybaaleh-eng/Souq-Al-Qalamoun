@@ -1407,8 +1407,8 @@ if("serviceWorker" in navigator){
  if(!notice || !textBox || !dismiss || !link) return;
 
  function versionParts(tag){
-  const cleaned = String(tag || '').trim().replace(/^v\\.?/i,'');
-  const match = cleaned.match(/^(\\d+(?:\\.\\d+)*)/);
+  const cleaned = String(tag || '').trim().replace(/^v\.?/i,'');
+  const match = cleaned.match(/^(\d+(?:\.\d+)*)/);
   return match ? match[1].split('.').map(n=>Number(n)) : null;
  }
  function isNewer(latest, current){
