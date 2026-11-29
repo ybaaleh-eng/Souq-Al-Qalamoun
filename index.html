@@ -499,7 +499,7 @@ footer{background:#edf4ef;border-radius:24px 24px 0 0;margin-top:20px;color:#718
     <option value="بيع">بيع</option>
    </select>
 
-   <label>المنطقة</label>
+   <label>المحافظة</label>
    <select id="adGovernorate" required><option value="">اختر المحافظة</option><option>دمشق</option><option>ريف دمشق</option><option>حلب</option><option>حمص</option><option>حماة</option><option>اللاذقية</option><option>طرطوس</option><option>إدلب</option><option>درعا</option><option>السويداء</option><option>القنيطرة</option><option>دير الزور</option><option>الرقة</option><option>الحسكة</option></select>
    <div id="adAreaWrap" class="hidden"><label>المدينة / المنطقة في ريف دمشق</label><select id="adArea"><option value="">اختر المدينة أو المنطقة</option></select></div>
 
@@ -634,8 +634,8 @@ footer{background:#edf4ef;border-radius:24px 24px 0 0;margin-top:20px;color:#718
     <select id="wantedDeal" required><option value="شراء">مطلوب للشراء</option><option value="استئجار">مطلوب للاستئجار</option></select>
     <label>القسم المطلوب</label>
     <select id="wantedCategory" required></select>
-    <label>المنطقة</label>
-    <select id="wantedGovernorate" required><option value="">اختر المحافظة</option><option>دمشق</option><option>ريف دمشق</option><option>حلب</option><option>حمص</option><option>حماة</option><option>اللاذقية</option><option>طرطوس</option><option>إدلب</option><option>درعا</option><option>السويداء</option><option>القنيطرة</option><option>دير الزور</option><option>الرقة</option><option>الحسكة</option></select>
+    <label>المحافظة</label>
+     <select id="wantedGovernorate" required><option value="">اختر المحافظة</option><option>دمشق</option><option>ريف دمشق</option><option>حلب</option><option>حمص</option><option>حماة</option><option>اللاذقية</option><option>طرطوس</option><option>إدلب</option><option>درعا</option><option>السويداء</option><option>القنيطرة</option><option>دير الزور</option><option>الرقة</option><option>الحسكة</option></select>
      <div id="wantedAreaWrap" class="hidden"><label>المدينة / المنطقة في ريف دمشق</label><select id="wantedArea"><option value="">اختر المدينة أو المنطقة</option></select></div>
     <label>عنوان الطلب</label>
     <input id="wantedTitle" maxlength="90" required placeholder="مثلاً: مطلوب شقة غرفتين في الرحيبة">
@@ -1223,6 +1223,10 @@ document.querySelectorAll('[data-filter]').forEach(btn=>{
 const rifDimashqCities=['الرحيبة','القطيفة','جيرود','معضمية القلمون','النبك','يبرود','قارة','دير عطية','الزبداني','مضايا','بلودان','سرغايا','التل','قدسيا','الهامة','دوما','حرستا','عربين','زملكا','سقبا','حمورية','كفر بطنا','جرمانا','داريا','معضمية الشام','صحنايا','أشرفية صحنايا','قطنا','الكسوة','الضمير','عدرا','عدرا العمالية','البويضة','يلدا','ببيلا','بيت سحم','السيدة زينب','المليحة'];
 const legacyRifDimashqCities=new Set(['الرحيبة','القطيفة','جيرود','معضمية القلمون']);
 function inferredGovernorate(ad){return ad.governorate||(legacyRifDimashqCities.has(ad.area)?'ريف دمشق':'');}
+function formatAdLocation(ad){
+ const governorate=inferredGovernorate(ad);
+ return governorate==='ريف دمشق'?[governorate,ad.area].filter(Boolean).join(' - '):(governorate||ad.area||'غير محددة');
+}
 function syncCityOptions(select,wrap,governorate,selected=''){
  const show=governorate==='ريف دمشق';
  wrap.classList.toggle('hidden',!show);
@@ -1451,7 +1455,7 @@ function render(){
    '</div><div class="info">'+
    '<strong class="listing-title">'+safe(a.title)+'</strong>'+
    '<div class="listing-price-row"><div class="price">'+Number(a.price||0).toLocaleString('ar')+'</div><span class="listing-price-caption">'+(isRent?'سعر الإيجار':'السعر')+'</span></div>'+
-   '<div class="listing-meta"><span>📍 '+safe(a.area)+'</span>'+(a.subtype?'<span>🏷️ '+safe(a.subtype)+'</span>':'')+carMeta+'</div>'+
+   '<div class="listing-meta"><span>📍 '+safe(formatAdLocation(a))+'</span>'+(a.subtype?'<span>🏷️ '+safe(a.subtype)+'</span>':'')+carMeta+'</div>'+
    '<div class="listing-open">👁️ عرض تفاصيل الإعلان</div><div class="listing-views" data-card-views="'+safe(a.id)+'">👁️ '+Number(a.views||0).toLocaleString('ar')+' مشاهدة</div></div></div>';
  }).join('');
 }
@@ -1527,7 +1531,7 @@ window.openSouqDetails=function(id){
   </div>
 
   <section class="detailHeadingCard">
-   <div class="detailLocation">📍 ${safe(a.area||'منطقة غير محددة')}</div>
+   <div class="detailLocation">📍 ${safe(formatAdLocation(a))}</div>
    <h2 class="detailTitle">${safe(a.title||'إعلان')}</h2>
    <div class="detailPrice">${Number(a.price||0).toLocaleString('ar')} <small>ل.س</small></div>
    <div class="detailMetaLine">🕒 إعلان من سوق القلمون • <span id="detailViewCount">👁️ ${Number(a.views||0).toLocaleString('ar')} مشاهدة</span></div>
@@ -1537,7 +1541,7 @@ window.openSouqDetails=function(id){
    <h3>📋 تفاصيل الإعلان</h3>
    <div class="detailSpecs">
     <div class="detailSpec"><span>القسم</span><strong>${safe(a.category||'غير محدد')}</strong></div>
-    <div class="detailSpec"><span>المنطقة</span><strong>${safe(a.area||'غير محددة')}</strong></div>
+    <div class="detailSpec"><span>المنطقة</span><strong>${safe(formatAdLocation(a))}</strong></div>
     <div class="detailSpec"><span>نوع الإعلان</span><strong>${safe(a.type||'غير محدد')}</strong></div>
     ${a.subtype?'<div class="detailSpec"><span>التصنيف الفرعي</span><strong>'+safe(a.subtype)+'</strong></div>':''}
     ${a.category==='سيارات'?'<div class="detailSpec"><span>الماركة</span><strong>'+safe(a.carMake||'غير محددة')+'</strong></div><div class="detailSpec"><span>الموديل</span><strong>'+safe(a.carModel||'غير محدد')+'</strong></div><div class="detailSpec"><span>سنة الصنع</span><strong>'+safe(a.carYear||'غير محددة')+'</strong></div>':''}
@@ -1792,7 +1796,7 @@ async function loadWantedRequests(){
    const digits=String(r.phone||'').replace(/[^0-9]/g,'');
    const wa=digits?'https://wa.me/'+digits+'?text='+encodeURIComponent('مرحبا، شفت طلبك في سوق القلمون: '+(r.title||'')):'#';
    const date=r.createdAt?.toDate?r.createdAt.toDate().toLocaleDateString('ar-SY'):'';
-   return '<article class="wanted-card"><div class="wanted-card-top"><span class="wanted-kind '+(r.deal==='استئجار'?'rent':'buy')+'">'+kind+'</span><span class="wanted-area">📍 '+safe(r.area)+'</span></div><h4>'+safe(r.title)+'</h4><div class="wanted-meta">'+safe(r.category)+' · '+budget+'</div><p>'+safe(r.description||'لا توجد تفاصيل إضافية.')+'</p><div class="wanted-card-bottom"><small>'+safe(r.displayName||'مستخدم سوق القلمون')+(date?' · '+safe(date):'')+'</small><div class="wanted-actions">'+(mine?'<button type="button" class="danger" data-wanted-delete="'+safe(r.id)+'">حذف طلبي</button>':'<a href="tel:'+safe(r.phone)+'">اتصال</a><a href="'+wa+'" target="_blank" rel="noopener">واتساب</a>')+'</div></div></article>';
+   return '<article class="wanted-card"><div class="wanted-card-top"><span class="wanted-kind '+(r.deal==='استئجار'?'rent':'buy')+'">'+kind+'</span><span class="wanted-area">📍 '+safe(r.governorate==='ريف دمشق'?[r.governorate,r.area].filter(Boolean).join(' - '):(r.governorate||r.area||'غير محددة'))+'</span></div><h4>'+safe(r.title)+'</h4><div class="wanted-meta">'+safe(r.category)+' · '+budget+'</div><p>'+safe(r.description||'لا توجد تفاصيل إضافية.')+'</p><div class="wanted-card-bottom"><small>'+safe(r.displayName||'مستخدم سوق القلمون')+(date?' · '+safe(date):'')+'</small><div class="wanted-actions">'+(mine?'<button type="button" class="danger" data-wanted-delete="'+safe(r.id)+'">حذف طلبي</button>':'<a href="tel:'+safe(r.phone)+'">اتصال</a><a href="'+wa+'" target="_blank" rel="noopener">واتساب</a>')+'</div></div></article>';
   }).join('');
  }catch(error){
   console.error('Wanted requests load error:',error);
@@ -1827,7 +1831,8 @@ document.getElementById('wantedForm').addEventListener('submit',async e=>{
   });
   alert('تم نشر طلبك بنجاح، وأصبح ظاهراً للناس في سوق القلمون.');
   document.getElementById('wantedForm').reset();
-  document.getElementById('wantedFormWrap').classList.add('hidden');
+   syncCityOptions(document.getElementById('wantedArea'),document.getElementById('wantedAreaWrap'),'');
+   document.getElementById('wantedFormWrap')).classList.add('hidden');
   syncWantedDeal();
   await loadWantedRequests();
  }catch(error){
@@ -1897,6 +1902,7 @@ window.resetSouqAdForm=function(){
  editingAdId=null;
  editingOldImages=[];
  document.getElementById('adForm').reset();
+ syncCityOptions(document.getElementById('adArea'),document.getElementById('adAreaWrap'),'');
  categorySelect.dispatchEvent(new Event('change'));
  document.getElementById('adFormHeading').textContent='📝 أضف إعلانك';
  document.getElementById('submitAd').textContent='نشر الإعلان';
@@ -2108,7 +2114,7 @@ window.loadMyAds=function(){
      <div style="flex:1">
       <strong>${safe(a.title)}</strong>
       <div class="price">${Number(a.price||0).toLocaleString('ar')}</div>
-      <div class="muted">${safe(a.category)} • ${safe(a.area)}</div>
+      <div class="muted">${safe(a.category)} • ${safe(formatAdLocation(a))}</div>
       <div class="muted">${a.status==='approved'?'🟢 منشور':'⏸️ غير منشور'}</div>
      </div>
     </div>
@@ -2214,7 +2220,7 @@ window.loadSouqAdmin=async function(){
   box.innerHTML=all.map(a=>`
    <div class="adminCard">
     <strong>${safe(a.title)}</strong>
-    <div class="muted">${safe(a.category)} • ${safe(a.area)} • ${safe(a.type)}</div>
+    <div class="muted">${safe(a.category)} • ${safe(formatAdLocation(a))} • ${safe(a.type)}</div>
     <div class="price">${Number(a.price||0).toLocaleString('ar')}</div>
     <div class="muted">الحالة: ${a.status==='approved'?'منشور':'موقوف'}</div>
     <div class="adminActions">
