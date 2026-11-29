@@ -215,8 +215,6 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
    <button class="primary" id="loginBtn">تسجيل الدخول</button>
    <button class="secondary" id="showRegister">إنشاء حساب جديد</button>
    <button class="secondary" id="showPhone">دخول برقم الهاتف</button>
-   <button class="secondary" id="resendVerification">إرسال رسالة تأكيد البريد</button>
-   <button class="secondary" id="checkVerification">تحقق من تأكيد البريد</button>
   </section>
 
   <section id="registerPanel" class="panel">
@@ -227,7 +225,7 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
    <input id="registerPassword" type="password" placeholder="6 أحرف على الأقل">
    <label>تأكيد كلمة المرور</label>
    <input id="registerConfirm" type="password">
-   <button class="primary" id="registerBtn">إنشاء الحساب وإرسال التأكيد</button>
+   <button class="primary" id="registerBtn">إنشاء الحساب</button>
    <button class="secondary" id="showLogin">العودة للدخول</button>
   </section>
 
@@ -394,7 +392,7 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
    return;
   }
   if(!window.souqVerified){
-   alert('يجب تأكيد البريد الإلكتروني أو الهاتف قبل نشر الإعلان.');
+   alert('يرجى تسجيل الدخول أولاً.');
    window.showSouqAuth();
    return;
   }
@@ -439,7 +437,7 @@ from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import {
  getAuth,createUserWithEmailAndPassword,
  signInWithEmailAndPassword,onAuthStateChanged,
- sendEmailVerification,signOut,RecaptchaVerifier,
+ signOut,RecaptchaVerifier,
  signInWithPhoneNumber
 }
 from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
@@ -543,7 +541,8 @@ function showError(error){
 }
 
 function isVerified(user){
- return !!(user&&(user.emailVerified||user.phoneNumber));
+ // التسجيل بالبريد لا يحتاج إلى تأكيد؛ رقم الهاتف يبقى موثقاً عبر SMS.
+ return !!(user&&(user.email||user.phoneNumber));
 }
 
 function isAdminAccount(user){
@@ -607,10 +606,10 @@ document.getElementById('registerBtn').onclick=async function(){
  this.disabled=true;
  try{
   const result=await createUserWithEmailAndPassword(auth,email,password);
-  await sendEmailVerification(result.user);
   await refreshUser(result.user);
-  window.showSouqMessage('تم إنشاء الحساب. تحقق من بريدك لتأكيده.');
-  alert('تم إنشاء الحساب وإرسال رسالة التأكيد.');
+  await ensureUserRecord(result.user);
+  document.getElementById('authModal').style.display='none';
+  alert('تم التسجيل بنجاح!');
  }catch(error){showError(error);}
  finally{this.disabled=false;}
 };
@@ -629,41 +628,7 @@ document.getElementById('loginBtn').onclick=async()=>{
   await refreshUser(result.user);
   document.getElementById('authModal').style.display='none';
 
-  if(!result.user.emailVerified&&!isAdminAccount(result.user)){
-   window.showSouqAuth();
-   window.showSouqMessage('حسابك غير مؤكد. اضغط إرسال رسالة تأكيد البريد.');
-  }else{
-   alert('تم تسجيل الدخول بنجاح.');
-  }
- }catch(error){showError(error);}
-};
-
-document.getElementById('resendVerification').onclick=async()=>{
- if(!currentUser){
-  window.showSouqMessage('سجل الدخول أولاً.');
-  return;
- }
- if(!currentUser.email||currentUser.emailVerified){
-  window.showSouqMessage('البريد مؤكد بالفعل أو الحساب لا يستخدم البريد.');
-  return;
- }
- try{
-  await sendEmailVerification(currentUser);
-  window.showSouqMessage('تم إرسال رسالة التأكيد.');
- }catch(error){showError(error);}
-};
-
-document.getElementById('checkVerification').onclick=async()=>{
- if(!currentUser){
-  window.showSouqMessage('سجل الدخول أولاً.');
-  return;
- }
- try{
-  await currentUser.reload();
-  currentUser=auth.currentUser;
-  await refreshUser(currentUser);
-  window.showSouqMessage(currentUser.emailVerified?
-   'تم تأكيد بريدك بنجاح.':'لم يتم تأكيد البريد بعد.');
+  alert('تم تسجيل الدخول بنجاح.');
  }catch(error){showError(error);}
 };
 
@@ -1059,7 +1024,7 @@ document.getElementById('adForm').addEventListener('submit',async e=>{
  await refreshUser(currentUser);
 
  if(!isVerified(currentUser)){
-  alert('يجب تأكيد البريد أو الهاتف قبل النشر.');
+  alert('يرجى تسجيل الدخول أولاً.');
   window.closeSouqAd();
   window.showSouqAuth();
   return;
