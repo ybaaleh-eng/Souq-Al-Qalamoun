@@ -12,6 +12,15 @@ for (const key of ["CM_KEYSTORE_PATH", "CM_KEYSTORE_PASSWORD", "CM_KEY_ALIAS", "
 }
 
 let gradle = await readFile(gradlePath, "utf8");
+const buildNumber = Number.parseInt(process.env.BUILD_NUMBER || "1", 10);
+if (!Number.isInteger(buildNumber) || buildNumber < 1) {
+  throw new Error("Codemagic BUILD_NUMBER is missing or invalid.");
+}
+if (!/versionCode\\s+\\d+/.test(gradle)) {
+  throw new Error("Could not locate versionCode in app/build.gradle.");
+}
+gradle = gradle.replace(/versionCode\\s+\\d+/, `versionCode ${buildNumber}`);
+gradle = gradle.replace(/versionName\\s+["'][^"']+["']/, `versionName "1.0.${buildNumber}"`);
 if (!/signingConfigs\s*\{\s*release\s*\{/.test(gradle)) {
   const buildTypes = gradle.match(/buildTypes\s*\{/);
   if (!buildTypes) throw new Error("Could not locate buildTypes { } in app/build.gradle.");
@@ -48,4 +57,4 @@ if (!manifest.includes("com.google.android.gms.ads.APPLICATION_ID")) {
     </application>\`);
 }
 await writeFile(manifestPath, manifest);
-console.log("Release signing and Google test AdMob app ID configured.");
+console.log(`Release signing, build version ${buildNumber}, and Google test AdMob app ID configured.`);
