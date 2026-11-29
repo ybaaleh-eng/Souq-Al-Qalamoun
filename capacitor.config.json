@@ -1,6 +1,11 @@
+
 {
   "appId": "com.souqalqalamoun.app",
   "appName": "سوق القلمون",
   "webDir": "www",
-  "bundledWebRuntime": false
+  "bundledWebRuntime": false,
+  "server": {
+    "url": "https://souq-al-qalamoun1.ybaaleh.workers.dev",
+    "cleartext": false
+  }
 }
