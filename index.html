@@ -456,80 +456,7 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
  document.getElementById('openProfile').onclick=()=>window.openSouqProfile();
  document.getElementById('closeProfile').onclick=()=>document.getElementById('profileModal').style.display='none';
 
- window.openSouqProfile=async function(){
-  if(!currentUser){alert('يرجى تسجيل الدخول أولاً.');window.showSouqAuth();return;}
-  const modal=document.getElementById('profileModal');
-  const preview=document.getElementById('profilePhotoPreview');
-  const placeholder=document.getElementById('profilePhotoPlaceholder');
-  const file=document.getElementById('profilePhotoFile');
-  document.getElementById('profileMessage').textContent='جارٍ تحميل بيانات حسابك...';
-  file.value='';
-  try{
-   const snap=await getDoc(doc(db,'users',currentUser.uid));
-   const photo=snap.exists()?(snap.data().photoURL||''):'';
-   preview.src=photo;
-   preview.style.display=photo?'block':'none';
-   placeholder.style.display=photo?'none':'flex';
-   document.getElementById('profileMessage').textContent='';
-  }catch(error){
-   document.getElementById('profileMessage').textContent='تعذر تحميل الصورة الحالية.';
-  }
-  modal.style.display='block';
- };
 
- document.getElementById('profilePhotoFile').onchange=function(){
-  const file=this.files&&this.files[0];
-  if(!file)return;
-  const preview=document.getElementById('profilePhotoPreview');
-  const placeholder=document.getElementById('profilePhotoPlaceholder');
-  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){
-   alert('اختر صورة JPG أو PNG أو WEBP.');
-   this.value='';return;
-  }
-  if(file.size>5*1024*1024){
-   alert('حجم الصورة يجب ألا يتجاوز 5 ميغابايت.');
-   this.value='';return;
-  }
-  preview.src=URL.createObjectURL(file);
-  preview.style.display='block';
-  placeholder.style.display='none';
- };
-
- document.getElementById('saveProfilePhoto').onclick=async function(){
-  if(!currentUser)return;
-  const file=document.getElementById('profilePhotoFile').files[0];
-  if(!file){alert('اختر صورة أولاً.');return;}
-  this.disabled=true;
-  document.getElementById('profileMessage').textContent='جارٍ رفع الصورة...';
-  try{
-   const ext=file.type==='image/jpeg'?'jpg':file.type==='image/png'?'png':'webp';
-   const path=currentUser.uid+'/profile-'+Date.now()+'.'+ext;
-   const {error}=await supabase.storage.from('ads-images').upload(path,file,{contentType:file.type,upsert:false});
-   if(error)throw new Error('فشل رفع الصورة: '+error.message);
-   const {data}=supabase.storage.from('ads-images').getPublicUrl(path);
-   await setDoc(doc(db,'users',currentUser.uid),{photoURL:data.publicUrl,photoUpdatedAt:serverTimestamp()},{merge:true});
-   document.getElementById('profileMessage').textContent='تم حفظ صورتك الشخصية بنجاح.';
-   document.getElementById('profilePhotoFile').value='';
-  }catch(error){
-   console.error(error);
-   document.getElementById('profileMessage').textContent='تعذر حفظ الصورة: '+(error.message||'خطأ غير معروف');
-  }finally{this.disabled=false;}
- };
-
- document.getElementById('removeProfilePhoto').onclick=async function(){
-  if(!currentUser)return;
-  if(!confirm('هل تريد حذف صورتك الشخصية؟'))return;
-  this.disabled=true;
-  try{
-   await setDoc(doc(db,'users',currentUser.uid),{photoURL:'',photoUpdatedAt:serverTimestamp()},{merge:true});
-   document.getElementById('profilePhotoPreview').style.display='none';
-   document.getElementById('profilePhotoPlaceholder').style.display='flex';
-   document.getElementById('profileMessage').textContent='تم حذف صورتك الشخصية.';
-   document.getElementById('profilePhotoFile').value='';
-  }catch(error){
-   document.getElementById('profileMessage').textContent='تعذر حذف الصورة: '+(error.message||'');
-  }finally{this.disabled=false;}
- };
 
  window.showSouqMessage=function(t){
   document.getElementById('authMessage').textContent=t;
@@ -747,6 +674,80 @@ async function ensureUserRecord(user){
   });
  }
 }
+
+async function openSouqProfile(){
+ if(!currentUser){alert('يرجى تسجيل الدخول أولاً.');window.showSouqAuth();return;}
+ const modal=document.getElementById('profileModal');
+ const preview=document.getElementById('profilePhotoPreview');
+ const placeholder=document.getElementById('profilePhotoPlaceholder');
+ const file=document.getElementById('profilePhotoFile');
+ document.getElementById('profileMessage').textContent='جارٍ تحميل بيانات حسابك...';
+ file.value='';
+ try{
+  const snap=await getDoc(doc(db,'users',currentUser.uid));
+  const photo=snap.exists()?(snap.data().photoURL||''):'';
+  preview.src=photo;
+  preview.style.display=photo?'block':'none';
+  placeholder.style.display=photo?'none':'flex';
+  document.getElementById('profileMessage').textContent='';
+ }catch(error){
+  document.getElementById('profileMessage').textContent='تعذر تحميل الصورة الحالية.';
+ }
+ modal.style.display='block';
+}
+window.openSouqProfile=openSouqProfile;
+
+document.getElementById('profilePhotoFile').onchange=function(){
+ const file=this.files&&this.files[0];
+ if(!file)return;
+ const preview=document.getElementById('profilePhotoPreview');
+ const placeholder=document.getElementById('profilePhotoPlaceholder');
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)){
+  alert('اختر صورة JPG أو PNG أو WEBP.');this.value='';return;
+ }
+ if(file.size>5*1024*1024){
+  alert('حجم الصورة يجب ألا يتجاوز 5 ميغابايت.');this.value='';return;
+ }
+ preview.src=URL.createObjectURL(file);
+ preview.style.display='block';
+ placeholder.style.display='none';
+};
+
+document.getElementById('saveProfilePhoto').onclick=async function(){
+ if(!currentUser)return;
+ const file=document.getElementById('profilePhotoFile').files[0];
+ if(!file){alert('اختر صورة أولاً.');return;}
+ this.disabled=true;
+ document.getElementById('profileMessage').textContent='جارٍ رفع الصورة...';
+ try{
+  const ext=file.type==='image/jpeg'?'jpg':file.type==='image/png'?'png':'webp';
+  const path=currentUser.uid+'/profile-'+Date.now()+'.'+ext;
+  const {error}=await supabase.storage.from('ads-images').upload(path,file,{contentType:file.type,upsert:false});
+  if(error)throw new Error('فشل رفع الصورة: '+error.message);
+  const {data}=supabase.storage.from('ads-images').getPublicUrl(path);
+  await setDoc(doc(db,'users',currentUser.uid),{photoURL:data.publicUrl,photoUpdatedAt:serverTimestamp()},{merge:true});
+  document.getElementById('profileMessage').textContent='تم حفظ صورتك الشخصية بنجاح.';
+  document.getElementById('profilePhotoFile').value='';
+ }catch(error){
+  console.error(error);
+  document.getElementById('profileMessage').textContent='تعذر حفظ الصورة: '+(error.message||'خطأ غير معروف');
+ }finally{this.disabled=false;}
+};
+
+document.getElementById('removeProfilePhoto').onclick=async function(){
+ if(!currentUser)return;
+ if(!confirm('هل تريد حذف صورتك الشخصية؟'))return;
+ this.disabled=true;
+ try{
+  await setDoc(doc(db,'users',currentUser.uid),{photoURL:'',photoUpdatedAt:serverTimestamp()},{merge:true});
+  document.getElementById('profilePhotoPreview').style.display='none';
+  document.getElementById('profilePhotoPlaceholder').style.display='flex';
+  document.getElementById('profileMessage').textContent='تم حذف صورتك الشخصية.';
+  document.getElementById('profilePhotoFile').value='';
+ }catch(error){
+  document.getElementById('profileMessage').textContent='تعذر حذف الصورة: '+(error.message||'');
+ }finally{this.disabled=false;}
+};
 
 async function createSouqNotification(userId,title,body,type='info',adId=''){
  if(!userId)return;
