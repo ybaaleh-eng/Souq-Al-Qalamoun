@@ -1,0 +1,19 @@
+{
+  "name": "souq-al-qalamoun",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Souq Al Qalamoun Android app built with Capacitor",
+  "scripts": {
+    "build": "node scripts/prepare-web.mjs",
+    "android:prepare": "cap add android && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "7.4.3",
+    "@capacitor/core": "7.4.3",
+    "@capacitor-community/admob": "7.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.4.3",
+    "esbuild": "0.25.11"
+  }
+}
