@@ -1734,6 +1734,17 @@ document.getElementById('detailModal').addEventListener('click',e=>{
   if(el&&isVisible(id))el.style.display='none';
   setTimeout(()=>{handlingPopState=false;},0);
  });
+
+ // يستدعيها زر الرجوع الأصلي في أندرويد: true إذا أغلق نافذة، وfalse إذا لا توجد نافذة.
+ window.souqHandleNativeBack=function(){
+  const visible=modalIds.filter(isVisible);
+  if(!visible.length)return false;
+  let id=[...modalStack].reverse().find(isVisible);
+  if(!id)id=visible[visible.length-1];
+  const el=document.getElementById(id);
+  if(el)el.style.display='none';
+  return true;
+ };
 })();
 
 
