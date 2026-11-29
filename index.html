@@ -172,6 +172,7 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
 }
 .callAction{background:#e7f5f0;color:#087f6b}
 .whatsappAction{background:#e4f6e9;color:#176b35}
+.shareAction{background:#e8efff;color:#254c9b}
 
 @media(min-width:650px){
  .categories{grid-template-columns:repeat(5,1fr)}
@@ -1160,10 +1161,40 @@ window.openSouqDetails=function(id){
    ${callButton}
    ${whatsappButton}
   </div>
+  <button class="primary" type="button" id="shareAdButton">📤 مشاركة الإعلان على واتساب</button>
  `;
 
  document.getElementById('detailModal').style.display='block';
+
+ const shareButton=document.getElementById('shareAdButton');
+ if(shareButton){
+  shareButton.onclick=()=>{
+   const shareUrl=new URL(window.location.href);
+   shareUrl.search='';
+   shareUrl.hash='';
+   shareUrl.searchParams.set('ad',a.id);
+   const shareText=[
+    '🛍️ إعلان من سوق القلمون',
+    a.title||'إعلان',
+    '💰 السعر: '+Number(a.price||0).toLocaleString('ar'),
+    '📍 المنطقة: '+(a.area||'غير محددة'),
+    '📂 القسم: '+(a.category||'غير محدد'),
+    '🔗 شاهد الإعلان: '+shareUrl.toString()
+   ].join('\\n');
+   window.open('https://wa.me/?text='+encodeURIComponent(shareText),'_blank','noopener');
+  };
+ }
 };
+
+/* فتح الإعلان تلقائياً عند زيارة رابط مشاركته */
+let sharedAdOpened=false;
+function openSharedAdFromLink(){
+ if(sharedAdOpened)return;
+ const sharedId=new URLSearchParams(window.location.search).get('ad');
+ if(!sharedId||!ads.some(item=>item.id===sharedId))return;
+ sharedAdOpened=true;
+ window.openSouqDetails(sharedId);
+}
 
 /* اختيار صورة من صور الإعلان */
 document.getElementById('detailContent').addEventListener('click',e=>{
@@ -1252,6 +1283,7 @@ function loadAds(){
  publicAdsUnsubscribe=onSnapshot(q,snap=>{
   ads=snap.docs.map(d=>({id:d.id,...d.data()}));
   render();
+  openSharedAdFromLink();
  },error=>{
   console.error(error);
   box.innerHTML='<div class="empty">تعذر تحميل الإعلانات. تحقق من قواعد Firestore.</div>';
