@@ -314,6 +314,27 @@ footer{background:#edf4ef;border-radius:24px 24px 0 0;margin-top:20px;color:#718
 .category-back{background:#e3f2e9;color:#087f6b;padding:9px 12px;border-radius:11px;white-space:nowrap;font-size:12px}
 @media(max-width:390px){.cat{min-height:102px}.cat .emoji{width:45px;height:45px}.category-intro{gap:8px;padding:10px}.category-back{padding:8px;font-size:11px}}
 
+
+/* بطاقات الإعلانات - تحسين بصري */
+.listings .item{position:relative;border-radius:19px;background:#fff;border:1px solid #e3ece6;box-shadow:0 7px 20px #123d2d12;transition:transform .18s,box-shadow .18s}
+.listings .item:hover{box-shadow:0 11px 26px #123d2d1c;transform:translateY(-2px)}
+.listings .photo{height:178px;position:relative;overflow:hidden;background:linear-gradient(145deg,#e7f2eb,#f5f8f5)}
+.listings .photo img{width:100%;height:100%;object-fit:cover;display:block}
+.listing-photo-badges{position:absolute;top:9px;right:9px;left:9px;display:flex;justify-content:space-between;align-items:flex-start;gap:6px;pointer-events:none}
+.listing-badge{display:inline-flex;align-items:center;gap:4px;padding:6px 9px;border-radius:20px;background:#075b40eF;color:#fff;font-size:10px;font-weight:bold;box-shadow:0 2px 8px #001d1430;backdrop-filter:blur(6px)}
+.listing-badge.rent{background:#f0b936;color:#493400}
+.listing-badge.sale{background:#087f6b;color:#fff}
+.listing-photo-count{position:absolute;bottom:9px;left:9px;padding:5px 8px;border-radius:18px;background:#102d25b8;color:#fff;font-size:10px;font-weight:bold}
+.listings .info{padding:12px 12px 13px}
+.listing-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:42px;font-size:14px;line-height:1.5;color:#203f34}
+.listing-price-row{display:flex;align-items:baseline;justify-content:space-between;gap:5px;margin:8px 0 7px}
+.listings .price{margin:0;font-size:18px;font-weight:900;letter-spacing:.1px}
+.listing-price-caption{font-size:10px;color:#8a9a92}
+.listing-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.listing-meta span{display:inline-flex;align-items:center;gap:3px;background:#f2f7f4;color:#63796e;border-radius:8px;padding:5px 7px;font-size:10px;max-width:100%}
+.listing-open{display:flex;justify-content:center;align-items:center;gap:5px;margin-top:10px;padding:10px;border-radius:11px;background:#eaf6ef;color:#087f6b;font-size:12px;font-weight:bold}
+@media(max-width:480px){.listings .photo{height:145px}.listings .info{padding:10px}.listing-title{font-size:13px;min-height:39px}.listings .price{font-size:16px}.listing-badge{font-size:9px;padding:5px 7px}}
+
 </style>
 </head>
 
@@ -1364,17 +1385,21 @@ function render(){
  box.innerHTML=results.map(a=>{
   const emoji=a.category==='سيارات'?'🚗':a.category==='عقارات'?'🏠':'📦';
   const photos=Array.isArray(a.images)?a.images:[];
-  const photo=photos.length?'<img src="'+safe(photos[0])+'" alt="صورة الإعلان">':emoji;
+  const photo=photos.length?'<img src="'+safe(photos[0])+'" alt="صورة الإعلان">':'<span style="font-size:48px">'+emoji+'</span>';
+  const isRent=a.type==='إيجار';
+  const carMeta=a.category==='سيارات'
+   ? '<span>🚘 '+safe(a.carMake||'')+' '+safe(a.carModel||'')+(a.carYear?' • '+safe(a.carYear):'')+'</span>'
+   : '';
   return '<div class="item" data-open-ad="'+safe(a.id)+'" role="button" tabindex="0">'+
    '<button class="favorite-heart '+(favoriteIds.has(a.id)?'active':'')+'" type="button" data-favorite="'+safe(a.id)+'" aria-label="إضافة للمفضلة">'+(favoriteIds.has(a.id)?'♥':'♡')+'</button>'+
-   '<div class="photo">'+photo+'</div><div class="info">'+
-   '<strong>'+safe(a.title)+'</strong>'+
-   '<div class="price">'+Number(a.price||0).toLocaleString('ar')+'</div>'+
-   '<div class="muted">'+safe(a.area)+' • '+safe(a.type)+'</div>'+
-   '<div class="muted">'+safe(a.category)+(a.subtype?' • '+safe(a.subtype):'')+'</div>'+
-   (a.category==='سيارات'?'<div class="muted">🚘 '+safe(a.carMake||'')+' • '+safe(a.carModel||'')+' • '+safe(a.carYear||'')+'</div>':'')+
-   '<div class="muted">'+(photos.length?'📷 '+photos.length+' صور':'لا توجد صور')+'</div>'+
-   '<div class="contact">👁️ اضغط لعرض تفاصيل الإعلان</div></div></div>';
+   '<div class="photo">'+photo+
+    '<div class="listing-photo-badges"><span class="listing-badge '+(isRent?'rent':'sale')+'">'+(isRent?'🔑 للإيجار':'✓ للبيع')+'</span><span class="listing-badge">'+safe(a.category)+'</span></div>'+
+    (photos.length?'<span class="listing-photo-count">📷 '+photos.length+' صور</span>':'')+
+   '</div><div class="info">'+
+   '<strong class="listing-title">'+safe(a.title)+'</strong>'+
+   '<div class="listing-price-row"><div class="price">'+Number(a.price||0).toLocaleString('ar')+'</div><span class="listing-price-caption">'+(isRent?'سعر الإيجار':'السعر')+'</span></div>'+
+   '<div class="listing-meta"><span>📍 '+safe(a.area)+'</span>'+(a.subtype?'<span>🏷️ '+safe(a.subtype)+'</span>':'')+carMeta+'</div>'+
+   '<div class="listing-open">👁️ عرض تفاصيل الإعلان</div></div></div>';
  }).join('');
 }
 
