@@ -332,6 +332,7 @@ footer{background:#edf4ef;border-radius:24px 24px 0 0;margin-top:20px;color:#718
 .listing-price-caption{font-size:10px;color:#8a9a92}
 .listing-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
 .listing-meta span{display:inline-flex;align-items:center;gap:3px;background:#f2f7f4;color:#63796e;border-radius:8px;padding:5px 7px;font-size:10px;max-width:100%}
+.listing-views{margin-top:7px;color:#81948c;font-size:11px;font-weight:bold}
 .listing-open{display:flex;justify-content:center;align-items:center;gap:5px;margin-top:10px;padding:10px;border-radius:11px;background:#eaf6ef;color:#087f6b;font-size:12px;font-weight:bold}
 @media(max-width:480px){.listings .photo{height:145px}.listings .info{padding:10px}.listing-title{font-size:13px;min-height:39px}.listings .price{font-size:16px}.listing-badge{font-size:9px;padding:5px 7px}}
 
@@ -772,7 +773,7 @@ from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
 import {
  getFirestore,collection,addDoc,getDocs,getDoc,setDoc,onSnapshot,
- query,where,serverTimestamp,doc,
+ query,where,serverTimestamp,doc,increment,
  updateDoc,deleteDoc
 }
 from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
@@ -1440,10 +1441,29 @@ function render(){
    '<strong class="listing-title">'+safe(a.title)+'</strong>'+
    '<div class="listing-price-row"><div class="price">'+Number(a.price||0).toLocaleString('ar')+'</div><span class="listing-price-caption">'+(isRent?'سعر الإيجار':'السعر')+'</span></div>'+
    '<div class="listing-meta"><span>📍 '+safe(a.area)+'</span>'+(a.subtype?'<span>🏷️ '+safe(a.subtype)+'</span>':'')+carMeta+'</div>'+
-   '<div class="listing-open">👁️ عرض تفاصيل الإعلان</div></div></div>';
+   '<div class="listing-open">👁️ عرض تفاصيل الإعلان</div><div class="listing-views" data-card-views="'+safe(a.id)+'">👁️ '+Number(a.views||0).toLocaleString('ar')+' مشاهدة</div></div></div>';
  }).join('');
 }
 
+/* تسجيل مشاهدة الإعلان عند فتح تفاصيله */
+const viewCountInFlight=new Set();
+function recordAdView(adId){
+ if(!adId||viewCountInFlight.has(adId))return;
+ viewCountInFlight.add(adId);
+ updateDoc(doc(db,'ads',adId),{views:increment(1)})
+  .then(()=>{
+   const ad=ads.find(item=>item.id===adId);
+   if(ad)ad.views=Number(ad.views||0)+1;
+   const count=ad?Number(ad.views||0):0;
+   const detail=document.getElementById('detailViewCount');
+   if(detail)detail.textContent='👁️ '+count.toLocaleString('ar')+' مشاهدة';
+   document.querySelectorAll('[data-card-views="'+adId+'"]').forEach(el=>{
+    el.textContent='👁️ '+count.toLocaleString('ar')+' مشاهدة';
+   });
+  })
+  .catch(error=>console.warn('تعذر تسجيل مشاهدة الإعلان:',error))
+  .finally(()=>viewCountInFlight.delete(adId));
+}
 /* فتح تفاصيل الإعلان */
 window.openSouqDetails=function(id){
  const a=ads.find(item=>item.id===id);
@@ -1499,7 +1519,7 @@ window.openSouqDetails=function(id){
    <div class="detailLocation">📍 ${safe(a.area||'منطقة غير محددة')}</div>
    <h2 class="detailTitle">${safe(a.title||'إعلان')}</h2>
    <div class="detailPrice">${Number(a.price||0).toLocaleString('ar')} <small>ل.س</small></div>
-   <div class="detailMetaLine">🕒 إعلان من سوق القلمون</div>
+   <div class="detailMetaLine">🕒 إعلان من سوق القلمون • <span id="detailViewCount">👁️ '+Number(a.views||0).toLocaleString('ar')+' مشاهدة</span></div>
   </section>
 
   <section class="detailSection">
@@ -1530,6 +1550,7 @@ window.openSouqDetails=function(id){
  `;
 
  document.getElementById('detailModal').style.display='block';
+ recordAdView(a.id);
 
  const shareButton=document.getElementById('shareAdButton');
  if(shareButton){
@@ -1947,7 +1968,7 @@ document.getElementById('adForm').addEventListener('submit',async e=>{
 
   }else{
    const publishedRef=await addDoc(collection(db,'ads'),{
-    ...data,uid:currentUser.uid,status:'approved',createdAt:serverTimestamp()
+    ...data,uid:currentUser.uid,status:'approved',views:0,createdAt:serverTimestamp()
    });
    await createSouqNotification(currentUser.uid,'تم نشر إعلانك بنجاح','إعلانك «'+data.title+'» أصبح ظاهراً في سوق القلمون.','published',publishedRef.id);
    alert('تم نشر إعلانك بنجاح!');
