@@ -1,6 +1,8 @@
-
 name = "souq-al-qalamoun"
 compatibility_date = "2026-11-28"
 
+[build]
+command = "npm run build"
+
 [assets]
-directory = "./"
+directory = "./www"
