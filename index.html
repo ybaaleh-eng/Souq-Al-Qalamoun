@@ -23,6 +23,14 @@ body{margin:0;font-family:Arial,Tahoma;background:#f3f6f5;color:#193b34}
 .brand-hero p{margin:0;line-height:1.7;color:#e7fff3;font-size:14px}
 .brand-hero .hero-tag{display:inline-block;margin-top:12px;background:#ffd34e;color:#31502c;padding:8px 13px;border-radius:20px;font-weight:bold;font-size:13px}
 .brand-update-link{display:inline-block;margin-top:10px;background:#fff;color:#087f6b;padding:10px 14px;border-radius:12px;text-decoration:none;font-weight:bold;font-size:13px}
+.release-update-notice{display:none;max-width:950px;margin:12px auto 0;padding:14px 16px;border-radius:15px;background:#fff4cf;border:1px solid #f0d98c;color:#624b00;box-shadow:0 4px 14px #6b510014}
+.release-update-notice.show{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.release-update-copy{flex:1;min-width:180px;line-height:1.7;font-size:14px}
+.release-update-actions{display:flex;gap:7px;align-items:center}
+.release-update-actions a{background:#087f6b;color:white;text-decoration:none;padding:10px 13px;border-radius:10px;font-weight:bold;font-size:13px;white-space:nowrap}
+.release-update-actions button{background:transparent;color:#735d1b;padding:8px;font-size:18px}
+@media(max-width:420px){.release-update-notice{margin:10px 12px 0}.release-update-notice.show{align-items:flex-start}.release-update-actions{width:100%}.release-update-actions a{flex:1;text-align:center}}
+
 .brand-hero img{width:112px;height:112px;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 6px 10px #002b1c55)}
 @media(max-width:420px){.brand-hero{margin:12px 12px 0;padding:16px}.brand-hero h2{font-size:20px}.brand-hero img{width:86px;height:86px}}
 header{background:#087f6b;color:white;padding:22px 16px;border-radius:0 0 22px 22px}
@@ -190,6 +198,17 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
   <a class="brand-update-link" href="/update.html">⬇️ تحديث التطبيق</a>
  </div>
  <img src="/brand-icon.svg" alt="شعار سوق القلمون">
+</section>
+
+<section id="releaseUpdateNotice" class="release-update-notice" role="status" aria-live="polite">
+ <div class="release-update-copy">
+  <strong>🎉 في تحديث جديد لسوق القلمون!</strong>
+  <div id="releaseUpdateText">يتوفر إصدار أحدث من التطبيق.</div>
+ </div>
+ <div class="release-update-actions">
+  <a id="releaseUpdateLink" href="https://github.com/ybaaleh-eng/Souq-Al-Qalamoun/releases/latest" target="_blank" rel="noopener">تحميل التحديث</a>
+  <button id="dismissReleaseUpdate" type="button" aria-label="إغلاق إشعار التحديث">✕</button>
+ </div>
 </section>
 
 <main>
@@ -1374,5 +1393,68 @@ if("serviceWorker" in navigator){
 </script>
 
   <script type="module" src="/admob.bundle.js"></script>
+
+<script>
+/* فحص إصدار سوق القلمون المنشور على GitHub */
+(function(){
+ const CURRENT_RELEASE_TAG = 'v.1.0.0';
+ const RELEASE_API = 'https://api.github.com/repos/ybaaleh-eng/Souq-Al-Qalamoun/releases/latest';
+ const RELEASES_PAGE = 'https://github.com/ybaaleh-eng/Souq-Al-Qalamoun/releases/latest';
+ const notice = document.getElementById('releaseUpdateNotice');
+ const textBox = document.getElementById('releaseUpdateText');
+ const dismiss = document.getElementById('dismissReleaseUpdate');
+ const link = document.getElementById('releaseUpdateLink');
+ if(!notice || !textBox || !dismiss || !link) return;
+
+ function versionParts(tag){
+  const cleaned = String(tag || '').trim().replace(/^v\\.?/i,'');
+  const match = cleaned.match(/^(\\d+(?:\\.\\d+)*)/);
+  return match ? match[1].split('.').map(n=>Number(n)) : null;
+ }
+ function isNewer(latest, current){
+  const a=versionParts(latest), b=versionParts(current);
+  if(!a || !b) return false;
+  const length=Math.max(a.length,b.length);
+  for(let i=0;i<length;i++){
+   const av=a[i]||0, bv=b[i]||0;
+   if(av>bv)return true;
+   if(av<bv)return false;
+  }
+  return false;
+ }
+ dismiss.addEventListener('click',()=>{
+  try{localStorage.setItem('souq_update_dismissed_tag',notice.dataset.tag||'');}catch(e){}
+  notice.classList.remove('show');
+ });
+ async function checkForRelease(){
+  try{
+   const response=await fetch(RELEASE_API,{
+    cache:'no-store',
+    headers:{'Accept':'application/vnd.github+json'}
+   });
+   if(!response.ok) return;
+   const release=await response.json();
+   if(!release || release.draft || release.prerelease || !release.tag_name) return;
+   if(!isNewer(release.tag_name,CURRENT_RELEASE_TAG)) return;
+   let dismissed='';
+   try{dismissed=localStorage.getItem('souq_update_dismissed_tag')||'';}catch(e){}
+   if(dismissed===release.tag_name)return;
+   notice.dataset.tag=release.tag_name;
+   const releaseName=release.name || release.tag_name;
+   textBox.textContent='الإصدار المتاح: '+releaseName+' ('+release.tag_name+'). حدّث تطبيقك للاستفادة من التحسينات الجديدة.';
+   link.href=release.html_url || RELEASES_PAGE;
+   notice.classList.add('show');
+  }catch(error){
+   console.warn('تعذر التحقق من تحديث سوق القلمون:',error);
+  }
+ }
+ checkForRelease();
+ document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden) checkForRelease();
+ });
+ window.addEventListener('focus',checkForRelease);
+})();
+</script>
+
 </body>
 </html>
