@@ -563,9 +563,7 @@ async function refreshUser(user){
  window.souqIsAdmin=isAdminAccount(user);
  window.souqVerified=isVerified(user);
 
- document.getElementById('openAuth').textContent=user?
-  (user.emailVerified||user.phoneNumber?'حسابي ✓':'تأكيد الحساب'):
-  'دخول / تسجيل';
+ document.getElementById('openAuth').textContent=user?'حسابي ✓':'دخول / تسجيل';
 
  document.getElementById('openAdmin').classList.toggle(
   'hidden',!window.souqIsAdmin
