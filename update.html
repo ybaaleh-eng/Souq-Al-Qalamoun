@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#087f6b">
-<title>تحديث سوق القلمون</title>
+<title>تحديث أسواق سوريا للبيع والشراء</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:#193b34;font-family:Arial,Tahoma;min-height:100vh;display:grid;place-items:center;padding:20px}
 .card{width:min(100%,440px);background:#fff;border-radius:22px;padding:26px 22px;text-align:center;box-shadow:0 10px 35px #075b4018}
@@ -16,11 +16,11 @@ small{display:block;color:#80918a;line-height:1.8;margin-top:16px}.back{backgrou
 </head>
 <body>
 <main class="card">
-<img src="/brand-icon.svg" alt="شعار سوق القلمون">
-<h1>تحديث سوق القلمون</h1>
+<img src="/brand-icon.svg" alt="شعار أسواق سوريا للبيع والشراء">
+<h1>تحديث أسواق سوريا للبيع والشراء</h1>
 <p>عم نجهّز تنزيل أحدث نسخة من التطبيق.</p>
 <div id="status" class="status">⏳ جارٍ التحقق من وجود التحديث...</div>
-<a id="download" href="#" hidden>تحميل سوق القلمون الآن</a>
+<a id="download" href="#" hidden>تحميل أسواق سوريا للبيع والشراء الآن</a>
 <small>بعد اكتمال التنزيل افتح ملف Souq-Al-Qalamoun.apk واضغط «تحديث» دون حذف التطبيق القديم. يجب أن تكون النسخة موقّعة بنفس مفتاح التطبيق الحالي.</small>
 <a class="back" href="/">العودة إلى السوق</a>
 </main>
@@ -33,10 +33,10 @@ small{display:block;color:#80918a;line-height:1.8;margin-top:16px}.back{backgrou
   if(!response.ok)throw new Error('تعذر الوصول إلى بيانات التحديث.');
   const data=await response.json();
   if(!data.downloadUrl)throw new Error('رابط تنزيل التحديث غير متوفر حالياً.');
-  status.textContent='🎉 الإصدار '+(data.version||'الجديد')+' — جارٍ بدء تنزيل سوق القلمون.';
+  status.textContent='🎉 الإصدار '+(data.version||'الجديد')+' — جارٍ بدء تنزيل أسواق سوريا للبيع والشراء.';
   button.href=data.downloadUrl;
   button.hidden=false;
-  button.textContent='إعادة تحميل سوق القلمون';
+  button.textContent='إعادة تحميل أسواق سوريا للبيع والشراء';
   // Start the APK download directly; keep the button as a manual fallback.
   window.location.href=data.downloadUrl;
  }catch(error){
