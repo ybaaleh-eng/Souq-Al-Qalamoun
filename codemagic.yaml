@@ -1,13 +1,15 @@
 
 workflows:
   souq-al-qalamoun:
-    name: Souq Al Qalamoun Android APK
+    name: Souq Al Qalamoun Android Release
     max_build_duration: 60
-    instance_type: mac_mini_m2
+    instance_type: linux_x2
 
     environment:
       node: 22.14.0
-      java: 21
+      java: 17
+      vars:
+        PACKAGE_NAME: "com.souqalqalamo​un.app"
 
     scripts:
       - name: Prepare web application
@@ -19,81 +21,12 @@ workflows:
           cp sw.js www/sw.js
           cp admob.js www/admob.js
 
-      - name: Create Capacitor configuration
-        script: |
-          set -e
-
-          cat > package.json <<'EOF'
-          {
-            "name": "souq-al-qalamoun",
-            "version": "1.0.0",
-            "private": true,
-            "dependencies": {
-              "@capacitor/core": "^7.4.3",
-              "@capacitor/android": "^7.4.3",
-              "@capacitor-community/admob": "7.2.0"
-              ,"esbuild": "^0.25.0"
-            },
-            "devDependencies": {
-              "@capacitor/cli": "^7.4.3"
-            }
-          }
-          EOF
-
-          cat > capacitor.config.json <<'EOF'
-          {
-            "appId": "com.souqalqalamoun.app",
-            "appName": "سوق القلمون",
-            "webDir": "www",
-            "server": {
-              "url": "https://souq-al-qalamoun1.ybaaleh.workers.dev",
-              "cleartext": false
-            }
-          }
-          EOF
-
-          npm install --no-audit --no-fund
-
-          # Bundle the native AdMob plugin import into a WebView-loadable module.
-          npx esbuild admob.js --bundle --format=esm --outfile=www/admob.bundle.js
-
-      - name: Generate Android project
-        script: |
-          set -e
-          npx cap add android
-          npx cap sync android
-
-      - name: Configure AdMob Android app ID
-        script: |
-          set -e
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-
-          manifest = Path("android/app/src/main/AndroidManifest.xml")
-          source = manifest.read_text()
-          app_id = "ca-app-pub-5562726453479424~8866737540"
-          marker = "com.google.android.gms.ads.APPLICATION_ID"
-
-          if marker not in source:
-              match = re.search(r"<application\b[^>]*>", source)
-              if not match:
-                  raise SystemExit("Android application tag not found")
-              metadata = (
-                  '\\n        <meta-data '
-                  'android:name="com.google.android.gms.ads.APPLICATION_ID" '
-                  f'android:value="{app_id}" />'
-              )
-              source = source[:match.end()] + metadata + source[match.end():]
-              manifest.write_text(source)
-          PY
-
       - name: Build Android APK
         script: |
           set -e
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
 
     artifacts:
-      - android/app/build/outputs/apk/debug/*.apk
+      - android/app/build/outputs/apk/release/*.apk
