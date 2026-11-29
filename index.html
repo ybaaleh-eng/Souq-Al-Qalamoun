@@ -676,8 +676,14 @@ async function ensureUserRecord(user){
 }
 
 async function openSouqProfile(){
- if(!currentUser){alert('يرجى تسجيل الدخول أولاً.');window.showSouqAuth();return;}
  const modal=document.getElementById('profileModal');
+ // افتح النافذة فوراً حتى لا يبدو الزر وكأنه لا يعمل أثناء تحميل بيانات الحساب.
+ modal.style.display='block';
+ if(!currentUser){
+  document.getElementById('profileMessage').textContent='يرجى تسجيل الدخول أولاً لاستخدام الصورة الشخصية.';
+  window.showSouqAuth();
+  return;
+ }
  const preview=document.getElementById('profilePhotoPreview');
  const placeholder=document.getElementById('profilePhotoPlaceholder');
  const file=document.getElementById('profilePhotoFile');
@@ -691,11 +697,12 @@ async function openSouqProfile(){
   placeholder.style.display=photo?'none':'flex';
   document.getElementById('profileMessage').textContent='';
  }catch(error){
-  document.getElementById('profileMessage').textContent='تعذر تحميل الصورة الحالية.';
+  console.error('Profile load error:',error);
+  document.getElementById('profileMessage').textContent='تعذر تحميل الصورة الحالية، لكن يمكنك اختيار صورة جديدة.';
  }
- modal.style.display='block';
 }
 window.openSouqProfile=openSouqProfile;
+document.getElementById('openProfile').onclick=openSouqProfile;
 
 document.getElementById('profilePhotoFile').onchange=function(){
  const file=this.files&&this.files[0];
