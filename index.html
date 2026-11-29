@@ -180,6 +180,15 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
   <option>القطيفة</option>
  </select>
 
+ <div class="adminCard" id="publicSubscriberCard" style="display:flex;align-items:center;gap:12px;margin-top:14px">
+  <div style="font-size:30px">👥</div>
+  <div>
+   <div style="font-weight:bold">مجتمع سوق القلمون</div>
+   <div id="publicSubscriberCount" style="font-size:25px;font-weight:bold;color:#087f6b">جارٍ تحميل العدد...</div>
+   <div class="muted">مشترك في سوق القلمون</div>
+  </div>
+ </div>
+
  <h3>📂 تصفح الأقسام</h3>
  <div class="categories" id="categories"></div>
 
@@ -447,7 +456,7 @@ from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import {
  getFirestore,collection,addDoc,getDocs,getDoc,setDoc,onSnapshot,
  query,where,serverTimestamp,doc,
- updateDoc,deleteDoc
+ updateDoc,deleteDoc,runTransaction
 }
 from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
@@ -580,15 +589,39 @@ async function refreshUser(user){
 async function ensureUserRecord(user){
  if(!user)return;
  const userRef=doc(db,'users',user.uid);
- const userSnap=await getDoc(userRef);
- if(!userSnap.exists()){
-  await setDoc(userRef,{
+ const statsRef=doc(db,'publicStats','subscribers');
+
+ // إنشاء سجل المستخدم وزيادة العداد مرة واحدة فقط وبشكل ذري.
+ await runTransaction(db,async transaction=>{
+  const userSnap=await transaction.get(userRef);
+  if(userSnap.exists())return;
+
+  const statsSnap=await transaction.get(statsRef);
+  transaction.set(userRef,{
    uid:user.uid,
    createdAt:serverTimestamp(),
    provider:user.providerData.map(p=>p.providerId).join(',')||'unknown'
   });
- }
+
+  if(statsSnap.exists()){
+   const current=Number(statsSnap.data().count||0);
+   transaction.update(statsRef,{count:current+1,updatedAt:serverTimestamp()});
+  }else{
+   transaction.set(statsRef,{count:1,updatedAt:serverTimestamp()});
+  }
+ });
 }
+
+// العدد العام للزوار: نقرأ وثيقة إحصائية واحدة فقط، ولا نكشف سجلات المستخدمين.
+onSnapshot(doc(db,'publicStats','subscribers'),snap=>{
+ const el=document.getElementById('publicSubscriberCount');
+ if(!el)return;
+ const count=snap.exists()?Number(snap.data().count||0):null;
+ el.textContent=count===null?'سيظهر العدد قريباً':count.toLocaleString('ar')+' مشترك';
+},error=>{
+ console.error('تعذر قراءة عداد المشتركين:',error);
+ document.getElementById('publicSubscriberCount').textContent='العدد غير متاح حالياً';
+});
 
 document.getElementById('registerBtn').onclick=async function(){
  const email=document.getElementById('registerEmail').value.trim();
