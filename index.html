@@ -502,6 +502,13 @@ footer{background:#edf4ef;border-radius:24px 24px 0 0;margin-top:20px;color:#718
    <select id="adGovernorate" required><option value="">اختر المحافظة</option><option>دمشق</option><option>ريف دمشق</option><option>حلب</option><option>حمص</option><option>حماة</option><option>اللاذقية</option><option>طرطوس</option><option>إدلب</option><option>درعا</option><option>السويداء</option><option>القنيطرة</option><option>دير الزور</option><option>الرقة</option><option>الحسكة</option></select>
    <div id="adAreaWrap" class="hidden"><label>المدينة / المنطقة في ريف دمشق</label><select id="adArea"><option value="">اختر المدينة أو المنطقة</option></select></div>
 
+   <label>نوع العملة (اختيار إلزامي)</label>
+   <select id="currency" required>
+    <option value="">اختر العملة</option>
+    <option value="USD">دولار أمريكي ($)</option>
+    <option value="SYP">ليرة سورية (ل.س)</option>
+   </select>
+
    <label>السعر</label>
    <input id="price" type="number" min="0" required>
 
@@ -1386,6 +1393,12 @@ function updateCategoryNavigation(){
  };
 }
 
+function formatAdPrice(ad){
+ const amount=Number(ad?.price||0).toLocaleString("ar");
+ const currency=ad?.currency||"SYP";
+ return amount+" "+(currency==="USD"?"$":"ل.س");
+}
+
 function render(){
  updateCategoryNavigation();
  const area=document.getElementById('area').value;
@@ -1453,7 +1466,7 @@ function render(){
     (photos.length?'<span class="listing-photo-count">📷 '+photos.length+' صور</span>':'')+
    '</div><div class="info">'+
    '<strong class="listing-title">'+safe(a.title)+'</strong>'+
-   '<div class="listing-price-row"><div class="price">'+Number(a.price||0).toLocaleString('ar')+'</div><span class="listing-price-caption">'+(isRent?'سعر الإيجار':'السعر')+'</span></div>'+
+   '<div class="listing-price-row"><div class="price">'+formatAdPrice(a)+'</div><span class="listing-price-caption">'+(isRent?'سعر الإيجار':'السعر')+'</span></div>'+
    '<div class="listing-meta"><span>📍 '+safe(formatAdLocation(a))+'</span>'+(a.subtype?'<span>🏷️ '+safe(a.subtype)+'</span>':'')+carMeta+'</div>'+
    '<div class="listing-open">👁️ عرض تفاصيل الإعلان</div><div class="listing-views" data-card-views="'+safe(a.id)+'">👁️ '+Number(a.views||0).toLocaleString('ar')+' مشاهدة</div></div></div>';
  }).join('');
@@ -1532,7 +1545,7 @@ window.openSouqDetails=function(id){
   <section class="detailHeadingCard">
    <div class="detailLocation">📍 ${safe(formatAdLocation(a))}</div>
    <h2 class="detailTitle">${safe(a.title||'إعلان')}</h2>
-   <div class="detailPrice">${Number(a.price||0).toLocaleString('ar')} <small>ل.س</small></div>
+   <div class="detailPrice">${formatAdPrice(a)}</div>
    <div class="detailMetaLine">🕒 إعلان من أسواق سوريا للبيع والشراء • <span id="detailViewCount">👁️ ${Number(a.views||0).toLocaleString('ar')} مشاهدة</span></div>
   </section>
 
@@ -1577,7 +1590,7 @@ window.openSouqDetails=function(id){
    const shareText=[
     '🛍️ إعلان من أسواق سوريا للبيع والشراء',
     a.title||'إعلان',
-    '💰 السعر: '+Number(a.price||0).toLocaleString('ar'),
+    '💰 السعر: '+formatAdPrice(a),
     '📍 المنطقة: '+(a.area||'غير محددة'),
     '📂 القسم: '+(a.category||'غير محدد'),
     '🔗 شاهد الإعلان: '+shareUrl.toString()
@@ -1949,6 +1962,7 @@ window.editMyAd=async function(id){
   document.getElementById('adGovernorate').value=inferredGovernorate(a)||'';
    syncCityOptions(document.getElementById('adArea'),document.getElementById('adAreaWrap'),document.getElementById('adGovernorate').value,a.area||'');
   document.getElementById('price').value=a.price||0;
+  document.getElementById('currency').value=a.currency||'SYP';
   document.getElementById('description').value=a.description||'';
   document.getElementById('phone').value=a.phone||'';
   document.getElementById('images').value='';
@@ -2011,6 +2025,7 @@ document.getElementById('adForm').addEventListener('submit',async e=>{
   const carYear=document.getElementById('carYear').value;
 
   if(!category)throw new Error('اختر القسم أولاً.');
+  if(!document.getElementById('currency').value)throw new Error('يرجى اختيار نوع العملة.');
   if(category==='سيارات'&&(!carMake||!carModel||!carYear))throw new Error('يرجى إدخال ماركة السيارة وموديلها وسنة صنعها.');
   if(category==='سيارات'&&(Number(carYear)<1950||Number(carYear)>new Date().getFullYear()))throw new Error('سنة الصنع غير صحيحة.');
 
@@ -2030,6 +2045,7 @@ document.getElementById('adForm').addEventListener('submit',async e=>{
    governorate:document.getElementById('adGovernorate').value,
    area:document.getElementById('adArea').value||'',
    price:Number(document.getElementById('price').value),
+   currency:document.getElementById('currency').value,
    description:document.getElementById('description').value.trim(),
    phone:document.getElementById('phone').value.trim(),
    images,
@@ -2112,7 +2128,7 @@ window.loadMyAds=function(){
      ${photo}
      <div style="flex:1">
       <strong>${safe(a.title)}</strong>
-      <div class="price">${Number(a.price||0).toLocaleString('ar')}</div>
+      <div class="price">${formatAdPrice(a)}</div>
       <div class="muted">${safe(a.category)} • ${safe(formatAdLocation(a))}</div>
       <div class="muted">${a.status==='approved'?'🟢 منشور':'⏸️ غير منشور'}</div>
      </div>
@@ -2220,7 +2236,7 @@ window.loadSouqAdmin=async function(){
    <div class="adminCard">
     <strong>${safe(a.title)}</strong>
     <div class="muted">${safe(a.category)} • ${safe(formatAdLocation(a))} • ${safe(a.type)}</div>
-    <div class="price">${Number(a.price||0).toLocaleString('ar')}</div>
+    <div class="price">${formatAdPrice(a)}</div>
     <div class="muted">الحالة: ${a.status==='approved'?'منشور':'موقوف'}</div>
     <div class="adminActions">
      <button class="secondary" data-edit="${safe(a.id)}">✏️ تعديل</button>
