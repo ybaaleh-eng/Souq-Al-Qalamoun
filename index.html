@@ -709,17 +709,39 @@ function openSouqAccount(){
 window.openSouqAccount=openSouqAccount;
 
 document.getElementById('saveAccountDetails').onclick=async function(){
- if(!currentUser)return;
+ if(!currentUser){
+  document.getElementById('accountMessage').textContent='يرجى تسجيل الدخول أولاً.';
+  return;
+ }
  const name=document.getElementById('accountDisplayName').value.trim();
- this.disabled=true;
+ if(name.length>60){
+  document.getElementById('accountMessage').textContent='الاسم يجب ألا يتجاوز 60 حرفاً.';
+  return;
+ }
+ const btn=this;
+ btn.disabled=true;
  document.getElementById('accountMessage').textContent='جارٍ حفظ التعديلات...';
  try{
+  // حفظ الاسم في Firebase Authentication وفي سجل المستخدم داخل Firestore.
   await updateProfile(currentUser,{displayName:name});
-  document.getElementById('accountMessage').textContent='تم حفظ بيانات حسابك.';
+  await setDoc(doc(db,'users',currentUser.uid),{
+   displayName:name,
+   displayNameUpdatedAt:serverTimestamp()
+  },{merge:true});
+  await currentUser.reload().catch(()=>{});
+  currentUser=auth.currentUser;
+  window.souqCurrentUser=currentUser;
+  document.getElementById('accountDisplayName').value=currentUser.displayName||name;
+  document.getElementById('accountMessage').textContent='تم حفظ اسمك وبيانات حسابك بنجاح.';
  }catch(error){
-  console.error(error);
-  document.getElementById('accountMessage').textContent='تعذر حفظ التعديلات: '+(error.message||'');
- }finally{this.disabled=false;}
+  console.error('Save account details error:',error);
+  const message=error.code==='permission-denied'
+   ?'تم تحديث الاسم في الحساب، لكن صلاحيات Firestore تمنع حفظه في ملف المستخدم. يلزم تعديل قواعد Firestore.'
+   :(error.message||'خطأ غير معروف');
+  document.getElementById('accountMessage').textContent='تعذر حفظ التعديلات: '+message;
+ }finally{
+  btn.disabled=false;
+ }
 };
 
 document.getElementById('accountResetPassword').onclick=async()=>{
