@@ -1,9 +1,8 @@
-
 {
   "id": "/",
   "name": "سوق القلمون",
   "short_name": "سوق القلمون",
-  "description": "بيع وشراء العقارات والسيارات والمنتجات في مناطق القلمون",
+  "description": "سوق منطقتنا لبيع وشراء العقارات والسيارات والمنتجات في مناطق القلمون",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "/",
@@ -15,5 +14,13 @@
   "categories": [
     "shopping",
     "business"
+  ],
+  "icons": [
+    {
+      "src": "/brand-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
   ]
 }
