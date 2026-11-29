@@ -263,6 +263,39 @@ footer{background:#edf4ef;border-radius:24px 24px 0 0;margin-top:20px;color:#718
  .listings{grid-template-columns:repeat(3,1fr)}
 }
 
+
+/* تفاصيل الإعلان - تصميم مطوّر */
+.detailBox{max-width:650px;margin:14px auto;padding:14px;border-radius:24px;box-shadow:0 16px 50px #001d1428}
+.detailGallery{position:relative;background:#edf4ef;border-radius:19px;padding:8px}
+.detailGalleryBadges{position:absolute;z-index:2;top:17px;right:17px;display:flex;gap:7px;flex-wrap:wrap}
+.detailGalleryBadges span{background:#075b40eF;color:#fff;border:1px solid #ffffff55;border-radius:30px;padding:7px 11px;font-size:11px;font-weight:bold;backdrop-filter:blur(8px)}
+.detailGallery .detailMainImage{height:300px;border-radius:14px;background:#e7eee9;object-fit:contain}
+.detailGallery .detailNoImage{height:230px;border-radius:14px;background:linear-gradient(135deg,#e1eee6,#f5f8f5)}
+.detailGallery .detailThumbs{margin:9px 0 1px;padding:3px 1px}
+.detailGallery .detailThumbs img{width:67px;height:62px;border-radius:12px}
+.detailHeadingCard{padding:18px 8px 14px;border-bottom:1px solid #eaf0ec}
+.detailLocation{color:#698078;font-size:13px;font-weight:bold}
+.detailTitle{font-size:23px;line-height:1.55;margin:8px 0 4px;color:#193f34}
+.detailPrice{display:inline-flex;align-items:baseline;gap:6px;margin:5px 0;color:#087f6b;font-size:26px;font-weight:900}
+.detailPrice small{font-size:13px;color:#6b8178}
+.detailMetaLine{font-size:11px;color:#91a199;margin-top:4px}
+.detailSection{padding:15px 5px;border-bottom:1px solid #eaf0ec}
+.detailSection h3{margin:0 0 12px;color:#174b3d;font-size:16px}
+.detailSpecs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.detailSpec{background:#f3f8f5;border:1px solid #e7f0ea;border-radius:13px;padding:11px;min-width:0}
+.detailSpec span{display:block;color:#81938a;font-size:11px;margin-bottom:5px}
+.detailSpec strong{display:block;color:#294b40;font-size:13px;overflow-wrap:anywhere}
+.detailDescription{background:#f8faf8;border:1px solid #edf2ee;border-radius:14px;padding:13px;color:#425b51;line-height:1.9;font-size:14px}
+.detailContactCard{margin:15px 0 4px;padding:16px;background:linear-gradient(145deg,#eef8f2,#f8fbf9);border:1px solid #dceee3;border-radius:18px}
+.detailContactTitle{font-weight:bold;color:#214b3d;font-size:15px}
+.detailPhone{font-size:18px;font-weight:bold;color:#087f6b;margin:9px 0}
+.detailActions{display:flex;gap:9px;margin-top:12px}
+.detailActions a{min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:12px}
+.detailActions .callAction{background:#fff;border:1px solid #cfe7da}
+.detailActions .whatsappAction{background:#087f6b;color:#fff}
+.detailContactCard .primary{border-radius:12px;margin-top:10px}
+@media(max-width:480px){.detailModal{padding:8px}.detailBox{margin:4px auto;padding:10px;border-radius:19px}.detailGallery .detailMainImage{height:245px}.detailTitle{font-size:20px}.detailPrice{font-size:23px}.detailSpec{padding:9px}.detailActions a{font-size:13px}}
+
 </style>
 </head>
 
@@ -1336,44 +1369,47 @@ window.openSouqDetails=function(id){
   : '';
 
  document.getElementById('detailContent').innerHTML=`
-  ${firstImage}
-  ${thumbnails}
-
-  <h2 class="detailTitle">${safe(a.title||'إعلان')}</h2>
-
-  <div class="detailPrice">
-   ${Number(a.price||0).toLocaleString('ar')}
+  <div class="detailGallery">
+   <div class="detailGalleryBadges">
+    <span>${safe(a.category||'إعلان')}</span>
+    <span>${safe(a.type||'')}</span>
+   </div>
+   ${firstImage}
+   ${thumbnails}
   </div>
 
-  <div class="detailRow">
-   <strong>📂 القسم:</strong> ${safe(a.category||'غير محدد')}
-  </div>
+  <section class="detailHeadingCard">
+   <div class="detailLocation">📍 ${safe(a.area||'منطقة غير محددة')}</div>
+   <h2 class="detailTitle">${safe(a.title||'إعلان')}</h2>
+   <div class="detailPrice">${Number(a.price||0).toLocaleString('ar')} <small>ل.س</small></div>
+   <div class="detailMetaLine">🕒 إعلان من سوق القلمون</div>
+  </section>
 
-  <div class="detailRow">
-   <strong>📍 المنطقة:</strong> ${safe(a.area||'غير محددة')}
-  </div>
+  <section class="detailSection">
+   <h3>📋 تفاصيل الإعلان</h3>
+   <div class="detailSpecs">
+    <div class="detailSpec"><span>القسم</span><strong>${safe(a.category||'غير محدد')}</strong></div>
+    <div class="detailSpec"><span>المنطقة</span><strong>${safe(a.area||'غير محددة')}</strong></div>
+    <div class="detailSpec"><span>نوع الإعلان</span><strong>${safe(a.type||'غير محدد')}</strong></div>
+    ${a.subtype?'<div class="detailSpec"><span>التصنيف الفرعي</span><strong>'+safe(a.subtype)+'</strong></div>':''}
+    ${a.category==='سيارات'?'<div class="detailSpec"><span>الماركة</span><strong>'+safe(a.carMake||'غير محددة')+'</strong></div><div class="detailSpec"><span>الموديل</span><strong>'+safe(a.carModel||'غير محدد')+'</strong></div><div class="detailSpec"><span>سنة الصنع</span><strong>'+safe(a.carYear||'غير محددة')+'</strong></div>':''}
+   </div>
+  </section>
 
-  <div class="detailRow">
-   <strong>🏷️ نوع الإعلان:</strong> ${safe(a.type||'غير محدد')}
-  </div>
-  ${a.subtype?'<div class="detailRow"><strong>🔖 النوع:</strong> '+safe(a.subtype)+'</div>':''}
-  ${a.category==='سيارات'?'<div class="detailRow"><strong>🚘 الماركة:</strong> '+safe(a.carMake||'غير محددة')+'</div><div class="detailRow"><strong>🚗 الموديل:</strong> '+safe(a.carModel||'غير محدد')+'</div><div class="detailRow"><strong>📅 سنة الصنع:</strong> '+safe(a.carYear||'غير محددة')+'</div>':''}
-
-  <div class="detailRow">
-   <strong>📝 الوصف الكامل:</strong>
+  <section class="detailSection">
+   <h3>📝 وصف الإعلان</h3>
    <div class="detailDescription">${safe(a.description||'لم يضف صاحب الإعلان وصفاً.')}</div>
-  </div>
+  </section>
 
-  <div class="detailRow">
-   <strong>📱 رقم الهاتف:</strong>
-   ${safe(phone||'لم يضف رقم هاتف')}
-  </div>
-
-  <div class="detailActions">
-   ${callButton}
-   ${whatsappButton}
-  </div>
-  <button class="primary" type="button" id="shareAdButton">📤 مشاركة الإعلان على واتساب</button>
+  <section class="detailContactCard">
+   <div class="detailContactTitle">📞 مهتم بالإعلان؟ تواصل مع المعلن</div>
+   <div class="detailPhone">${safe(phone||'لم يضف رقم هاتف')}</div>
+   <div class="detailActions">
+    ${callButton}
+    ${whatsappButton}
+   </div>
+   <button class="primary" type="button" id="shareAdButton">📤 مشاركة الإعلان</button>
+  </section>
  `;
 
  document.getElementById('detailModal').style.display='block';
