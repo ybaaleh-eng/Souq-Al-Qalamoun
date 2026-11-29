@@ -394,6 +394,17 @@ footer{background:#edf4ef;border-radius:24px 24px 0 0;margin-top:20px;color:#718
  <select id="area"><option value="الكل">كل المحافظات</option><option>دمشق</option><option>ريف دمشق</option><option>حلب</option><option>حمص</option><option>حماة</option><option>اللاذقية</option><option>طرطوس</option><option>إدلب</option><option>درعا</option><option>السويداء</option><option>القنيطرة</option><option>دير الزور</option><option>الرقة</option><option>الحسكة</option></select>
  <select id="areaCity" class="hidden" aria-label="مدينة ريف دمشق"><option value="">كل مدن ريف دمشق</option></select>
 
+ <section id="exchangeRatesSection" class="fx-section" aria-label="سعر صرف الدولار مقابل الليرة السورية">
+  <div class="fx-heading"><div><span class="fx-kicker">تحديث يومي</span><h3>💱 سعر صرف الدولار مقابل الليرة السورية</h3><p>السعر الرسمي وسعر السوق بالليرة السورية الجديدة</p></div><button type="button" id="fxRefresh" class="fx-refresh">↻ تحديث</button></div>
+  <div class="fx-cards">
+   <article class="fx-card"><span>🏦 السعر الرسمي – المصرف المركزي</span><strong id="fxOfficialRate">جارٍ التحميل...</strong><small id="fxOfficialMeta">شراء / مبيع</small></article>
+   <article class="fx-card market"><span>📊 سعر السوق</span><strong id="fxMarketRate">جارٍ التحميل...</strong><small id="fxMarketMeta">شراء / مبيع</small></article>
+  </div>
+  <div class="fx-converter"><strong>🧮 حاسبة تحويل العملات</strong><div class="fx-convert-row"><input id="fxAmount" type="number" min="0" step="any" value="100" inputmode="decimal" aria-label="المبلغ المراد تحويله"><select id="fxDirection" aria-label="اتجاه التحويل"><option value="USD_SYP">دولار ← ليرة سورية</option><option value="SYP_USD">ليرة سورية ← دولار</option></select></div><div class="fx-result" id="fxResult" aria-live="polite">بانتظار سعر الصرف...</div></div>
+  <div class="fx-foot"><span id="fxUpdatedAt">يتم جلب آخر سعر متاح...</span><a href="https://lirascope.syria-cloud.sy/ar/api-docs" target="_blank" rel="noopener">مصدر أسعار الصرف</a></div>
+  <div class="fx-disclaimer">الأسعار إرشادية وقد تختلف حسب المنطقة والصراف. يرجى التأكد قبل إتمام أي عملية.</div>
+ </section>
+
  <h3>📂 تصفح الأقسام</h3>
  <div class="categories" id="categories"></div>
 
@@ -2498,5 +2509,76 @@ if("serviceWorker" in navigator){
 @media(max-width:440px){.wanted-banner{align-items:flex-start;flex-direction:column}.wanted-banner button{width:100%}.wanted-budget{grid-template-columns:1fr}.wanted-card-bottom{align-items:flex-start;flex-direction:column}}
 </style>
 
+<style>
+.fx-section{margin:20px 0 24px;padding:16px;border:1px solid #dcebe2;border-radius:20px;background:linear-gradient(145deg,#fff,#f0f8f3);box-shadow:0 7px 22px #174b3d0c}
+.fx-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+.fx-heading h3{margin:4px 0 3px;font-size:17px;color:#174b3d}
+.fx-heading p{margin:0;color:#758b81;font-size:11px}
+.fx-kicker{font-size:10px;font-weight:bold;color:#087f6b;background:#e2f3e9;border-radius:20px;padding:5px 9px}
+.fx-refresh{background:#e3f3e9;color:#087f6b;padding:9px 11px;white-space:nowrap;font-size:12px}
+.fx-cards{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.fx-card{padding:13px 11px;border-radius:15px;background:#f0f5f2;border:1px solid #e0eae3;min-width:0}
+.fx-card.market{background:#e9f7ef;border-color:#cfe9d8}
+.fx-card span{display:block;font-size:11px;color:#536d61;line-height:1.5}
+.fx-card strong{display:block;margin:9px 0 5px;font-size:19px;color:#087f6b;overflow-wrap:anywhere}
+.fx-card small{font-size:10px;color:#71877d;line-height:1.6}
+.fx-converter{margin-top:12px;padding:13px;border:1px solid #e5eee8;border-radius:15px;background:#fff}
+.fx-converter>strong{display:block;margin-bottom:8px;color:#244b3e;font-size:13px}
+.fx-convert-row{display:grid;grid-template-columns:1fr 1.15fr;gap:8px}
+.fx-convert-row input,.fx-convert-row select{margin:0;min-width:0;padding:11px;font-size:13px}
+.fx-result{margin-top:10px;padding:11px;border-radius:11px;background:#f0f8f3;color:#087f6b;font-weight:bold;font-size:16px;line-height:1.6;overflow-wrap:anywhere}
+.fx-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:11px;font-size:10px;color:#81948a}
+.fx-foot a{color:#087f6b;font-weight:bold;text-decoration:none}
+.fx-disclaimer{margin-top:8px;color:#87968e;font-size:10px;line-height:1.6}
+@media(max-width:390px){.fx-section{padding:12px}.fx-card{padding:11px 9px}.fx-card strong{font-size:16px}.fx-heading h3{font-size:15px}.fx-convert-row{grid-template-columns:1fr}.fx-refresh{padding:8px;font-size:11px}}
+</style>
+<script>
+(function(){
+ const API='https://lirascope.syria-cloud.sy/api/v1/rates/latest?currencies=USD&lang=ar';
+ const KEY='souq_syria_usd_rates_v1',$=id=>document.getElementById(id);
+ let marketMid=null;
+ const fmt=n=>Number(n).toLocaleString('ar-SY',{maximumFractionDigits:2});
+ const usd=list=>Array.isArray(list)?list.find(x=>String(x.currency||'').toUpperCase()==='USD'):null;
+ function render(data,cached){
+  const official=usd(data.cbsRates),market=usd(data.marketRates)||usd(data.effectiveRates);
+  if(!official&&!market)throw new Error('No USD rates in response');
+  let om=Number(official?.mid||((Number(official?.buy)+Number(official?.sell))/2));
+  marketMid=Number(market?.mid||((Number(market?.buy)+Number(market?.sell))/2));
+  if(!Number.isFinite(marketMid)||marketMid<=0)marketMid=om;
+  if(!Number.isFinite(om)||om<=0)om=marketMid;
+  $('fxOfficialRate').textContent=official?fmt(om)+' ل.س':'غير متاح حالياً';
+  $('fxOfficialMeta').textContent=official?'شراء: '+fmt(official.buy)+' • مبيع: '+fmt(official.sell):'لا تتوفر بيانات رسمية';
+  $('fxMarketRate').textContent=market?fmt(marketMid)+' ل.س':'غير متاح حالياً';
+  $('fxMarketMeta').textContent=market?'شراء: '+fmt(market.buy)+' • مبيع: '+fmt(market.sell):'لا تتوفر بيانات السوق';
+  const stamp=market?.timestampUtc||official?.timestampUtc||data.timestampUtc,date=stamp?new Date(stamp):null;
+  $('fxUpdatedAt').textContent=(cached?'آخر بيانات محفوظة: ':'آخر تحديث من المصدر: ')+(date&&!isNaN(date)?date.toLocaleString('ar-SY'):'وقت التحديث غير محدد');
+  convert();
+ }
+ function convert(){
+  if(!marketMid||!Number.isFinite(marketMid))return;
+  const amount=Number($('fxAmount').value);
+  if(!Number.isFinite(amount)||amount<0){$('fxResult').textContent='أدخل مبلغاً صحيحاً.';return;}
+  $('fxResult').textContent=$('fxDirection').value==='USD_SYP'?fmt(amount)+' دولار = '+fmt(amount*marketMid)+' ليرة سورية جديدة':fmt(amount)+' ليرة سورية جديدة = '+fmt(amount/marketMid)+' دولار';
+ }
+ async function load(force){
+  const btn=$('fxRefresh');btn.disabled=true;btn.textContent='جارٍ التحديث...';
+  try{
+   let cache=null;try{cache=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
+   const today=new Date().toLocaleDateString('en-CA');
+   if(!force&&cache?.date===today&&cache.data){render(cache.data,true);return;}
+   const res=await fetch(API,{headers:{Accept:'application/json'},cache:'no-store'});
+   if(!res.ok)throw new Error('HTTP '+res.status);
+   const data=await res.json();render(data,false);
+   try{localStorage.setItem(KEY,JSON.stringify({date:today,data}));}catch(e){}
+  }catch(err){
+   console.warn('FX update failed',err);
+   let cache=null;try{cache=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
+   if(cache?.data){try{render(cache.data,true);$('fxUpdatedAt').textContent='تعذر التحديث؛ نعرض آخر سعر محفوظ.';}catch(e){$('fxUpdatedAt').textContent='تعذر عرض الأسعار.';}}
+   else{$('fxOfficialRate').textContent='غير متاح';$('fxMarketRate').textContent='غير متاح';$('fxUpdatedAt').textContent='تعذر جلب الأسعار حالياً. حاول لاحقاً.';$('fxResult').textContent='سعر التحويل غير متاح حالياً.';}
+  }finally{btn.disabled=false;btn.textContent='↻ تحديث';}
+ }
+ $('fxAmount').addEventListener('input',convert);$('fxDirection').addEventListener('change',convert);$('fxRefresh').addEventListener('click',()=>load(true));load(false);
+})();
+</script>
 </body>
 </html>
