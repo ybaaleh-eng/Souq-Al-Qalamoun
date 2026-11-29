@@ -69,6 +69,10 @@ h3{margin:20px 0 12px}
 .filters{display:flex;gap:8px;overflow:auto;margin:12px 0}
 .filters button{background:white;color:#34564d;white-space:nowrap}
 .filters button.active{background:#087f6b;color:white}
+.search-tools{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin:10px 0}
+.search-tools select{margin:0;min-width:0}
+.search-tools button{background:#e7f5f0;color:#087f6b;padding:10px 12px}
+@media(max-width:480px){.search-tools{grid-template-columns:1fr 1fr}.search-tools button{grid-column:1/-1}}
 .listings{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .item{background:white;border-radius:14px;overflow:hidden;border:1px solid #e5ece8;cursor:pointer;transition:transform .15s}
 .item:active{transform:scale(.98)}
@@ -250,6 +254,16 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
   <button data-filter="بيع">للبيع</button>
   <button data-filter="إيجار">للإيجار</button>
  </div>
+ <div class="search-tools">
+  <select id="listingSubtypeFilter" aria-label="تصفية حسب النوع"><option value="">كل الأنواع</option></select>
+  <select id="listingSort" aria-label="ترتيب الإعلانات">
+   <option value="newest">الأحدث أولاً</option>
+   <option value="priceAsc">السعر: من الأقل للأعلى</option>
+   <option value="priceDesc">السعر: من الأعلى للأقل</option>
+  </select>
+  <button type="button" id="clearSearchFilters">مسح الفلاتر</button>
+ </div>
+ <div id="searchResultsCount" class="muted" style="margin:8px 0 12px" aria-live="polite"></div>
  <div class="listings" id="listings">
   <div class="empty">⏳ جارٍ تحميل الإعلانات...</div>
  </div>
@@ -1022,6 +1036,26 @@ document.getElementById('area').onchange=render;
 document.getElementById('search').oninput=render;
 document.getElementById('minPrice').oninput=render;
 document.getElementById('maxPrice').oninput=render;
+document.getElementById('listingSubtypeFilter').onchange=render;
+document.getElementById('listingSort').onchange=render;
+document.getElementById('clearSearchFilters').onclick=()=>{
+ document.getElementById('search').value='';
+ document.getElementById('area').value='الكل';
+ document.getElementById('minPrice').value='';
+ document.getElementById('maxPrice').value='';
+ document.getElementById('listingSubtypeFilter').value='';
+ document.getElementById('listingSort').value='newest';
+ filter='الكل';
+ document.querySelectorAll('[data-filter]').forEach(button=>{
+  button.classList.toggle('active',button.dataset.filter==='الكل');
+ });
+ if(favoritesOnly){
+  favoritesOnly=false;
+  document.getElementById('favoritesOnly').classList.remove('active');
+  document.getElementById('favoritesOnly').textContent='❤️ عرض إعلاناتي المفضلة';
+ }
+ render();
+};
 document.getElementById('favoritesOnly').onclick=()=>{
  if(!currentUser){alert('سجّل الدخول أولاً لاستخدام المفضلة.');window.showSouqAuth();return;}
  favoritesOnly=!favoritesOnly;
@@ -1085,60 +1119,97 @@ function safe(v){
  })[c]);
 }
 
-/* عرض الإعلانات */
+/* تطبيع النص لتسهيل البحث بالعربية والأرقام */
+function normalizeSouqSearch(value){
+ return String(value??'')
+  .toLowerCase()
+  .replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+  .replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+  .replace(/[أإآ]/g,'ا')
+  .replace(/ى/g,'ي')
+  .replace(/[\u064B-\u065F\u0670ـ]/g,'')
+  .replace(/[^\p{L}\p{N}+]+/gu,' ')
+  .trim()
+  .replace(/\s+/g,' ');
+}
+
+function syncListingSubtypeFilter(){
+ const select=document.getElementById('listingSubtypeFilter');
+ if(!select)return;
+ const options=selected==='عقارات'?propertyTypes:selected==='سيارات'?vehicleTypes:[];
+ const signature=selected+'|'+options.join('|');
+ if(select.dataset.signature===signature)return;
+ const previous=select.value;
+ select.innerHTML='<option value="">كل الأنواع</option>';
+ options.forEach(value=>select.add(new Option(value,value)));
+ select.dataset.signature=signature;
+ if(options.includes(previous))select.value=previous;
+}
+
 function render(){
  const area=document.getElementById('area').value;
- const search=document.getElementById('search').value.trim().toLowerCase();
+ const searchWords=normalizeSouqSearch(document.getElementById('search').value).split(' ').filter(Boolean);
  const minValue=document.getElementById('minPrice').value;
  const maxValue=document.getElementById('maxPrice').value;
  const minPrice=minValue===''?null:Number(minValue);
  const maxPrice=maxValue===''?null:Number(maxValue);
-
+ const subtypeFilter=document.getElementById('listingSubtypeFilter')?.value||'';
+ const sort=document.getElementById('listingSort')?.value||'newest';
  const box=document.getElementById('listings');
+ const count=document.getElementById('searchResultsCount');
+ syncListingSubtypeFilter();
+
  if(!selected){
+  if(count)count.textContent='';
   box.innerHTML='<div class="empty">👆 اختار القسم من الأقسام بالأعلى حتى تشوف إعلاناته.</div>';
   return;
  }
 
- const results=ads.filter(a=>{
+ let results=ads.filter(a=>{
   const price=Number(a.price||0);
-  const text=[a.title,a.description,a.category,a.area,a.subtype,a.carMake,a.carModel,a.carYear].join(' ').toLowerCase();
+  const searchable=normalizeSouqSearch([
+   a.title,a.description,a.category,a.area,a.type,a.subtype,
+   a.carMake,a.carModel,a.carYear,a.phone
+  ].join(' '));
+  const matchesWords=searchWords.every(word=>searchable.includes(word));
   return a.category===selected&&
    (area==='الكل'||a.area===area)&&
    (filter==='الكل'||a.type===filter)&&
-   text.includes(search)&&
+   (!subtypeFilter||a.subtype===subtypeFilter)&&
+   matchesWords&&
    (minPrice===null||price>=minPrice)&&
    (maxPrice===null||price<=maxPrice)&&
    (!favoritesOnly||favoriteIds.has(a.id));
  });
 
+ results.sort((a,b)=>{
+  if(sort==='priceAsc')return Number(a.price||0)-Number(b.price||0);
+  if(sort==='priceDesc')return Number(b.price||0)-Number(a.price||0);
+  const at=a.createdAt?.toMillis?a.createdAt.toMillis():0;
+  const bt=b.createdAt?.toMillis?b.createdAt.toMillis():0;
+  return bt-at;
+ });
 
+ if(count)count.textContent='عدد الإعلانات المطابقة: '+results.length;
  if(!results.length){
-  box.innerHTML='<div class="empty">📢 لا توجد إعلانات مطابقة حالياً</div>';
+  box.innerHTML='<div class="empty">📢 ما لقينا إعلانات مطابقة. جرّب تغيّر كلمة البحث أو تمسح بعض الفلاتر.</div>';
   return;
  }
 
  box.innerHTML=results.map(a=>{
-  const emoji=a.category==='سيارات'?'🚗':
-              a.category==='عقارات'?'🏠':'📦';
-
+  const emoji=a.category==='سيارات'?'🚗':a.category==='عقارات'?'🏠':'📦';
   const photos=Array.isArray(a.images)?a.images:[];
-  const photo=photos.length?
-   `<img src="${safe(photos[0])}" alt="صورة الإعلان">`:emoji;
-
-  return `
-   <div class="item" data-open-ad="${safe(a.id)}" role="button" tabindex="0">
-    <button class="favorite-heart ${favoriteIds.has(a.id)?'active':''}" type="button" data-favorite="${safe(a.id)}" aria-label="إضافة للمفضلة">${favoriteIds.has(a.id)?'♥':'♡'}</button>
-    <div class="photo">${photo}</div>
-    <div class="info">
-     <strong>${safe(a.title)}</strong>
-     <div class="price">${Number(a.price||0).toLocaleString('ar')}</div>
-     <div class="muted">${safe(a.area)} • ${safe(a.type)}</div>
-     <div class="muted">${safe(a.category)}${a.subtype?' • '+safe(a.subtype):''}</div>
-     <div class="muted">${photos.length?'📷 '+photos.length+' صور':'لا توجد صور'}</div>
-     <div class="contact">👁️ اضغط لعرض تفاصيل الإعلان</div>
-    </div>
-   </div>`;
+  const photo=photos.length?'<img src="'+safe(photos[0])+'" alt="صورة الإعلان">':emoji;
+  return '<div class="item" data-open-ad="'+safe(a.id)+'" role="button" tabindex="0">'+
+   '<button class="favorite-heart '+(favoriteIds.has(a.id)?'active':'')+'" type="button" data-favorite="'+safe(a.id)+'" aria-label="إضافة للمفضلة">'+(favoriteIds.has(a.id)?'♥':'♡')+'</button>'+
+   '<div class="photo">'+photo+'</div><div class="info">'+
+   '<strong>'+safe(a.title)+'</strong>'+
+   '<div class="price">'+Number(a.price||0).toLocaleString('ar')+'</div>'+
+   '<div class="muted">'+safe(a.area)+' • '+safe(a.type)+'</div>'+
+   '<div class="muted">'+safe(a.category)+(a.subtype?' • '+safe(a.subtype):'')+'</div>'+
+   (a.category==='سيارات'?'<div class="muted">🚘 '+safe(a.carMake||'')+' • '+safe(a.carModel||'')+' • '+safe(a.carYear||'')+'</div>':'')+
+   '<div class="muted">'+(photos.length?'📷 '+photos.length+' صور':'لا توجد صور')+'</div>'+
+   '<div class="contact">👁️ اضغط لعرض تفاصيل الإعلان</div></div></div>';
  }).join('');
 }
 
