@@ -6,6 +6,6 @@
 <path d="M105 156h302l28 275H77z" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="4"/>
 <path d="M100 284l75-76 46 36 62-81 60 69 39-30 65 78" fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M94 315q162-76 324 0" fill="none" stroke="url(#gold)" stroke-width="16" stroke-linecap="round"/>
-<text x="256" y="365" font-size="55" font-weight="bold" text-anchor="middle" fill="#fff" font-family="Arial,Tahoma,sans-serif">سوق</text>
-<text x="256" y="414" font-size="48" font-weight="bold" text-anchor="middle" fill="#ffd33d" font-family="Arial,Tahoma,sans-serif">القلمون</text>
+<text x="256" y="365" font-size="55" font-weight="bold" text-anchor="middle" fill="#fff" font-family="Arial,Tahoma,sans-serif">أسواق</text>
+<text x="256" y="414" font-size="48" font-weight="bold" text-anchor="middle" fill="#ffd33d" font-family="Arial,Tahoma,sans-serif">سوريا</text>
 </svg>
