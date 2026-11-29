@@ -1425,7 +1425,7 @@ function render(){
  syncListingSubtypeFilter();
  const subtypeFilter=document.getElementById('listingSubtypeFilter')?.value||'';
 
- if(!selected){
+ if(!selected&&!favoritesOnly){
   if(count)count.textContent='';
   box.innerHTML='<div class="empty">👆 اختار القسم من الأقسام بالأعلى حتى تشوف إعلاناته.</div>';
   return;
@@ -1438,7 +1438,7 @@ function render(){
    a.carMake,a.carModel,a.carYear,a.phone
   ].join(' '));
   const matchesWords=searchWords.every(word=>searchable.includes(word));
-  return a.category===selected&&
+  return (!selected||a.category===selected)&&
    (area==='الكل'||inferredGovernorate(a)===area)&&(!city||a.area===city)&&
    (filter==='الكل'||a.type===filter)&&
    (!subtypeFilter||a.subtype===subtypeFilter)&&
