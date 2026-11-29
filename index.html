@@ -52,6 +52,10 @@ input,select,textarea{width:100%;padding:13px;border:1px solid #dce5e1;border-ra
 .item{position:relative}
 .favorite-heart{position:absolute;top:9px;left:9px;z-index:2;background:#fff;color:#a52b42;border-radius:50%;width:39px;height:39px;padding:0;font-size:21px;box-shadow:0 2px 8px #0002}
 .favorite-heart.active{background:#a52b42;color:#fff}
+.notification-badge{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#c62828;color:#fff;font-size:11px;margin-right:4px}
+.notification-row{background:#f7faf8;border:1px solid #e4ece7;border-radius:12px;padding:12px;margin:9px 0;line-height:1.7}
+.notification-row.unread{background:#eaf7f1;border-color:#a8d9c4}
+.notification-row small{display:block;color:#81918a;margin-top:5px}
 label{font-size:14px;font-weight:bold}
 .search{margin-top:18px}
 .search input{border:0}
@@ -190,6 +194,7 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
    <button class="add" id="openAd">＋ أضف إعلان</button>
    <br>
    <button class="myBtn hidden" id="openMyAds">📋 إعلاناتي</button>
+   <button class="myBtn hidden" id="openNotifications">🔔 الإشعارات <span id="notificationBadge" class="notification-badge hidden">0</span></button>
    <button class="adminBtn hidden" id="openAdmin">⚙️ لوحة الإدارة</button>
   </div>
  </div>
@@ -362,8 +367,19 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
  </div>
 </div>
 
+<!-- الإشعارات داخل التطبيق -->
+<div class="modal" id="notificationsModal">
+ <div class="modalbox">
+  <button class="close" id="closeNotifications">✕ إغلاق</button>
+  <h3>🔔 إشعاراتك</h3>
+  <div class="notice">تظهر هنا التحديثات المتعلقة بحسابك وإعلاناتك أثناء استخدام التطبيق.</div>
+  <div id="notificationsList"><div class="empty">جارٍ تحميل الإشعارات...</div></div>
+  <button class="secondary" id="markAllNotificationsRead">✓ تحديد الكل كمقروء</button>
+ </div>
+</div>
+
 <!-- لوحة الإدارة -->
-<div class="modal" id="adminModal">
+<div class="modal" id="adminModal>
  <div class="modalbox">
   <button class="close" id="closeAdmin">✕ إغلاق</button>
   <h3>⚙️ لوحة إدارة سوق القلمون</h3>
@@ -391,6 +407,7 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
  const adModal=document.getElementById('adModal');
  const adminModal=document.getElementById('adminModal');
  const myAdsModal=document.getElementById('myAdsModal');
+ const notificationsModal=document.getElementById('notificationsModal');
  const panels=['loginPanel','registerPanel'];
 
  function showPanel(id){
@@ -409,6 +426,8 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
  document.getElementById('closeAd').onclick=()=>adModal.style.display='none';
  document.getElementById('closeAdmin').onclick=()=>adminModal.style.display='none';
  document.getElementById('closeMyAds').onclick=()=>myAdsModal.style.display='none';
+ document.getElementById('openNotifications').onclick=()=>{notificationsModal.style.display='block';};
+ document.getElementById('closeNotifications').onclick=()=>notificationsModal.style.display='none';
 
  document.getElementById('openAd').onclick=()=>window.openSouqAd();
  document.getElementById('floatingAd').onclick=()=>window.openSouqAd();
@@ -465,6 +484,7 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
   if(e.target===adModal)adModal.style.display='none';
   if(e.target===adminModal)adminModal.style.display='none';
   if(e.target===myAdsModal)myAdsModal.style.display='none';
+  if(e.target===notificationsModal)notificationsModal.style.display='none';
  });
 })();
 </script>
@@ -520,6 +540,8 @@ let usersCountUnsubscribe=null;
 let favoriteIds=new Set();
 let favoritesUnsubscribe=null;
 let favoritesOnly=false;
+let notificationsUnsubscribe=null;
+let notificationsCache=[];
 
 const ADMIN_EMAIL="ybaaleh@gmail.com";
 
@@ -627,6 +649,49 @@ async function ensureUserRecord(user){
  }
 }
 
+async function createSouqNotification(userId,title,body,type='info',adId=''){
+ if(!userId)return;
+ try{
+  await addDoc(collection(db,'users',userId,'notifications'),{
+   title:String(title||'إشعار جديد'),body:String(body||''),type:String(type||'info'),
+   adId:String(adId||''),read:false,createdAt:serverTimestamp()
+  });
+ }catch(error){console.warn('تعذر حفظ إشعار سوق القلمون:',error);}
+}
+
+function renderSouqNotifications(){
+ const list=document.getElementById('notificationsList');
+ const badge=document.getElementById('notificationBadge');
+ const unread=notificationsCache.filter(n=>!n.read).length;
+ badge.textContent=unread>99?'99+':String(unread);
+ badge.classList.toggle('hidden',unread===0);
+ if(!notificationsCache.length){list.innerHTML='<div class="empty">🔕 ما عندك إشعارات حالياً.</div>';return;}
+ const sorted=notificationsCache.slice().sort((a,b)=>{
+  const at=a.createdAt?.toMillis?a.createdAt.toMillis():0;
+  const bt=b.createdAt?.toMillis?b.createdAt.toMillis():0;
+  return bt-at;
+ });
+ list.innerHTML=sorted.map(n=>{
+  const date=n.createdAt?.toDate?n.createdAt.toDate().toLocaleString('ar-SY'):'الآن';
+  return `<div class="notification-row ${n.read?'':'unread'}"><strong>${safe(n.title)}</strong><div>${safe(n.body)}</div><small>${safe(date)} ${n.read?'• مقروء':'• جديد'}</small>${n.read?'':`<button class="secondary" style="width:auto;margin-top:8px" data-read-notification="${safe(n.id)}">تحديد كمقروء</button>`}</div>`;
+ }).join('');
+}
+
+function watchSouqNotifications(user){
+ if(notificationsUnsubscribe){notificationsUnsubscribe();notificationsUnsubscribe=null;}
+ notificationsCache=[];
+ const button=document.getElementById('openNotifications');
+ button.classList.toggle('hidden',!user);
+ if(!user){renderSouqNotifications();return;}
+ notificationsUnsubscribe=onSnapshot(collection(db,'users',user.uid,'notifications'),snap=>{
+  notificationsCache=snap.docs.map(d=>({id:d.id,...d.data()}));
+  renderSouqNotifications();
+ },error=>{
+  console.error('تعذر متابعة الإشعارات:',error);
+  document.getElementById('notificationsList').innerHTML='<div class="empty">تعذر تحميل الإشعارات. تحقق من قواعد Firestore.</div>';
+ });
+}
+
 document.getElementById('registerBtn').onclick=async function(){
  const email=document.getElementById('registerEmail').value.trim();
  const password=document.getElementById('registerPassword').value;
@@ -709,6 +774,7 @@ document.getElementById('adminLogout').onclick=async()=>{
 onAuthStateChanged(auth,async user=>{
  await refreshUser(user);
  watchFavorites(user);
+ watchSouqNotifications(user);
  if(!user){
   favoritesOnly=false;
   document.getElementById('favoritesOnly').classList.remove('active');
@@ -1152,12 +1218,10 @@ document.getElementById('adForm').addEventListener('submit',async e=>{
    alert('تم حفظ تعديلات إعلانك بنجاح!');
 
   }else{
-   await addDoc(collection(db,'ads'),{
-    ...data,
-    uid:currentUser.uid,
-    status:'approved',
-    createdAt:serverTimestamp()
+   const publishedRef=await addDoc(collection(db,'ads'),{
+    ...data,uid:currentUser.uid,status:'approved',createdAt:serverTimestamp()
    });
+   await createSouqNotification(currentUser.uid,'تم نشر إعلانك بنجاح','إعلانك «'+data.title+'» أصبح ظاهراً في سوق القلمون.','published',publishedRef.id);
    alert('تم نشر إعلانك بنجاح!');
   }
 
@@ -1260,6 +1324,23 @@ document.getElementById('myAdsList').addEventListener('click',async e=>{
 
 document.getElementById('refreshMyAds').onclick=()=>window.loadMyAds();
 
+document.getElementById('notificationsList').addEventListener('click',async e=>{
+ const button=e.target.closest('[data-read-notification]');
+ if(!button||!currentUser)return;
+ button.disabled=true;
+ try{await updateDoc(doc(db,'users',currentUser.uid,'notifications',button.dataset.readNotification),{read:true});}
+ catch(error){console.error(error);alert('تعذر تحديث الإشعار. تحقق من قواعد Firestore.');button.disabled=false;}
+});
+
+document.getElementById('markAllNotificationsRead').onclick=async()=>{
+ if(!currentUser)return;
+ const unread=notificationsCache.filter(n=>!n.read);
+ const button=document.getElementById('markAllNotificationsRead');button.disabled=true;
+ try{for(const n of unread){await updateDoc(doc(db,'users',currentUser.uid,'notifications',n.id),{read:true});}}
+ catch(error){console.error(error);alert('تعذر تحديث كل الإشعارات.');}
+ finally{button.disabled=false;}
+};
+
 /* لوحة الإدارة */
 window.loadSouqAdmin=async function(){
  if(!window.souqIsAdmin)return;
@@ -1341,12 +1422,9 @@ document.getElementById('adminListings').addEventListener('click',async e=>{
    }
 
    await updateDoc(doc(db,'ads',id),{
-    title:title.trim(),
-    price:Number(price),
-    description:description.trim(),
-    phone:phone.trim(),
-    updatedAt:serverTimestamp()
+    title:title.trim(),price:Number(price),description:description.trim(),phone:phone.trim(),updatedAt:serverTimestamp()
    });
+   await createSouqNotification(a.uid,'تم تعديل إعلانك من الإدارة','تم تحديث بيانات إعلانك «'+title.trim()+'».','edited',id);
    alert('تم تعديل الإعلان.');
    await window.loadSouqAdmin();
    await loadAds();
@@ -1355,10 +1433,10 @@ document.getElementById('adminListings').addEventListener('click',async e=>{
   if(toggle){
    const id=toggle.dataset.toggle;
    const next=toggle.dataset.status==='approved'?'paused':'approved';
-   await updateDoc(doc(db,'ads',id),{
-    status:next,
-    updatedAt:serverTimestamp()
-   });
+   const targetSnap=await getDoc(doc(db,'ads',id));
+   const targetAd=targetSnap.exists()?targetSnap.data():null;
+   await updateDoc(doc(db,'ads',id),{status:next,updatedAt:serverTimestamp()});
+   if(targetAd?.uid)await createSouqNotification(targetAd.uid,next==='approved'?'تمت إعادة نشر إعلانك':'تم إيقاف إعلانك',next==='approved'?'أصبح إعلانك متاحاً للعرض من جديد.':'تم إيقاف ظهور إعلانك من قبل الإدارة.','status',id);
    alert(next==='approved'?'تم إعادة نشر الإعلان.':'تم إيقاف الإعلان.');
    await window.loadSouqAdmin();
    await loadAds();
@@ -1367,6 +1445,9 @@ document.getElementById('adminListings').addEventListener('click',async e=>{
   if(del){
    const id=del.dataset.delete;
    if(!confirm('هل أنت متأكد من حذف الإعلان نهائياً؟'))return;
+   const deletingSnap=await getDoc(doc(db,'ads',id));
+   const deletingAd=deletingSnap.exists()?deletingSnap.data():null;
+   if(deletingAd?.uid)await createSouqNotification(deletingAd.uid,'تم حذف إعلانك من الإدارة','تم حذف إعلانك «'+(deletingAd.title||'')+'» نهائياً من سوق القلمون.','deleted',id);
    await deleteDoc(doc(db,'ads',id));
    alert('تم حذف الإعلان.');
    await window.loadSouqAdmin();
