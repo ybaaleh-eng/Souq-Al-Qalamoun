@@ -1553,17 +1553,6 @@ window.openSouqDetails=function(id){
 
  const detailModal=document.getElementById('detailModal');
  detailModal.style.display='block';
-
- // إضافة خطوة في سجل التصفح حتى يغلق زر الرجوع تفاصيل الإعلان أولاً
- if(!window.souqDetailHistoryOpen){
-  history.pushState(
-   {...(history.state||{}),souqDetailModal:true},
-   '',
-   window.location.href
-  );
-  window.souqDetailHistoryOpen=true;
- }
-
  recordAdView(a.id);
 
  const shareButton=document.getElementById('shareAdButton');
@@ -1663,37 +1652,89 @@ document.getElementById('listings').addEventListener('keydown',e=>{
  window.openSouqDetails(card.dataset.openAd);
 });
 
-/* إغلاق تفاصيل الإعلان ودعم زر الرجوع في أندرويد */
-window.closeSouqDetails=function(fromHistory=false){
+/* إغلاق تفاصيل الإعلان؛ إدارة سجل الرجوع موحدة لكل نوافذ التطبيق */
+window.closeSouqDetails=function(){
  const modal=document.getElementById('detailModal');
- if(!modal||modal.style.display!=='block')return;
-
- modal.style.display='none';
-
- if(!fromHistory&&window.souqDetailHistoryOpen){
-  window.souqDetailHistoryOpen=false;
-  history.back();
- }else{
-  window.souqDetailHistoryOpen=false;
- }
+ if(modal)modal.style.display='none';
 };
 
-window.addEventListener('popstate',()=>{
- const modal=document.getElementById('detailModal');
- if(modal&&modal.style.display==='block'){
-  window.closeSouqDetails(true);
- }
-});
-
 document.getElementById('closeDetails').onclick=()=>{
- window.closeSouqDetails(false);
+ window.closeSouqDetails();
 };
 
 document.getElementById('detailModal').addEventListener('click',e=>{
  if(e.target.id==='detailModal'){
-  window.closeSouqDetails(false);
+  window.closeSouqDetails();
  }
 });
+
+/* زر الرجوع في أندرويد: إغلاق آخر نافذة مفتوحة، ثم الخروج من التطبيق */
+(function setupSouqBackNavigation(){
+ const modalIds=[
+  'authModal','adModal','detailModal','myAdsModal',
+  'accountModal','profileModal','notificationsModal',
+  'adminModal','wantedModal'
+ ];
+ const modalStack=[];
+ let handlingPopState=false;
+
+ function isVisible(id){
+  const el=document.getElementById(id);
+  return !!el&&getComputedStyle(el).display!=='none';
+ }
+
+ function syncModalHistory(){
+  if(handlingPopState)return;
+  const visible=modalIds.filter(isVisible);
+  const top=modalStack[modalStack.length-1];
+
+  if(top&&!visible.includes(top)){
+   const underlying=modalStack.slice(0,-1).reverse().find(isVisible);
+   if(underlying){
+    history.back();
+    return;
+   }
+   if(visible.length){
+    const replacement=visible[visible.length-1];
+    modalStack[modalStack.length-1]=replacement;
+    history.replaceState(
+     {...(history.state||{}),souqModalId:replacement},
+     '',
+     location.href
+    );
+    return;
+   }
+   history.back();
+   return;
+  }
+
+  const newlyVisible=visible.filter(id=>!modalStack.includes(id));
+  if(newlyVisible.length){
+   const id=newlyVisible[newlyVisible.length-1];
+   modalStack.push(id);
+   history.pushState(
+    {...(history.state||{}),souqModalId:id},
+    '',
+    location.href
+   );
+  }
+ }
+
+ const observer=new MutationObserver(syncModalHistory);
+ modalIds.forEach(id=>{
+  const el=document.getElementById(id);
+  if(el)observer.observe(el,{attributes:true,attributeFilter:['style','class']});
+ });
+
+ window.addEventListener('popstate',()=>{
+  if(!modalStack.length)return;
+  handlingPopState=true;
+  const id=modalStack.pop();
+  const el=document.getElementById(id);
+  if(el&&isVisible(id))el.style.display='none';
+  setTimeout(()=>{handlingPopState=false;},0);
+ });
+})();
 
 
 /* طلبات الشراء والاستئجار */
