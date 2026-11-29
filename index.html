@@ -10,8 +10,8 @@
 <link rel="manifest" href="/manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="سوق القلمون">
-<title>سوق القلمون</title>
+<meta name="apple-mobile-web-app-title" content="أسواق سوريا للبيع والشراء">
+<title>أسواق سوريا للبيع والشراء</title>
 
 <style>
 *{box-sizing:border-box}
@@ -183,7 +183,7 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
  .listings{grid-template-columns:repeat(3,1fr)}
 }
 
-/* واجهة سوق القلمون المطوّرة */
+/* واجهة أسواق سوريا للبيع والشراء المطوّرة */
 body{background:#f4f7f5;color:#173d33}
 header{background:linear-gradient(135deg,#064f3d 0%,#087f6b 58%,#11977b 100%);padding:20px 16px 24px;border-radius:0 0 28px 28px;box-shadow:0 10px 28px #063d3022}
 .top{max-width:950px;margin:0 auto 12px;align-items:flex-start}
@@ -344,8 +344,8 @@ footer{background:#edf4ef;border-radius:24px 24px 0 0;margin-top:20px;color:#718
 <header>
  <div class="top">
   <div>
-   <div class="logo">🛍️ سوق القلمون</div>
-   <div class="sub">سوق منطقتنا.. بيع واشتري بسهولة 🚀</div>
+   <div class="logo">🛍️ أسواق سوريا للبيع والشراء</div>
+   <div class="sub">منصة سوريا للبيع والشراء.. بيع واشتري بسهولة 🚀</div>
   </div>
   <div>
    <button class="account" id="openAuth">دخول / تسجيل</button>
@@ -368,19 +368,19 @@ footer{background:#edf4ef;border-radius:24px 24px 0 0;margin-top:20px;color:#718
  </div>
 </header>
 
-<section class="brand-hero" aria-label="سوق القلمون">
+<section class="brand-hero" aria-label="أسواق سوريا للبيع والشراء">
  <div class="brand-hero-copy">
-  <h2>سوق القلمون.. سوق منطقتنا</h2>
+  <h2>أسواق سوريا للبيع والشراء.. سوقك بكل المحافظات</h2>
   <p>عقارات، سيارات، منتجات وخدمات من الرحيبة ومعضمية القلمون وجيرود والقطيفة</p>
   <span class="hero-tag">انشر إعلانك ووصّل للمشتري مباشرة</span>
   <a class="brand-update-link" href="/update.html">⬇️ تحديث التطبيق</a>
  </div>
- <img src="/brand-icon.svg" alt="شعار سوق القلمون">
+ <img src="/brand-icon.svg" alt="شعار أسواق سوريا للبيع والشراء">
 </section>
 
 <section id="releaseUpdateNotice" class="release-update-notice" role="status" aria-live="polite">
  <div class="release-update-copy">
-  <strong>🎉 في تحديث جديد لسوق القلمون!</strong>
+  <strong>🎉 في تحديث جديد لأسواق سوريا للبيع والشراء!</strong>
   <div id="releaseUpdateText">يتوفر إصدار أحدث من التطبيق.</div>
  </div>
  <div class="release-update-actions">
@@ -427,7 +427,7 @@ footer{background:#edf4ef;border-radius:24px 24px 0 0;margin-top:20px;color:#718
 <button class="fab" id="floatingAd">＋ أضف إعلانك</button>
 
 <footer>
-سوق القلمون © 2026<br>
+أسواق سوريا للبيع والشراء © 2026<br>
 الرحيبة • معضمية القلمون • جيرود • القطيفة<br>
 <span style="display:inline-block;margin-top:9px;color:#087f6b;font-weight:bold">تصميم وتطوير م. ياسر بعله</span>
 </footer>
@@ -601,7 +601,7 @@ footer{background:#edf4ef;border-radius:24px 24px 0 0;margin-top:20px;color:#718
 <div class="modal" id="adminModal">
  <div class="modalbox">
   <button class="close" id="closeAdmin">✕ إغلاق</button>
-  <h3>⚙️ لوحة إدارة سوق القلمون</h3>
+  <h3>⚙️ لوحة إدارة أسواق سوريا للبيع والشراء</h3>
   <div class="success">أنت داخل لوحة الإدارة.</div>
   <div class="adminCard" id="adminUsersCard">
    <div style="display:flex;align-items:center;gap:12px">
@@ -1076,7 +1076,7 @@ async function createSouqNotification(userId,title,body,type='info',adId=''){
    title:String(title||'إشعار جديد'),body:String(body||''),type:String(type||'info'),
    adId:String(adId||''),read:false,createdAt:serverTimestamp()
   });
- }catch(error){console.warn('تعذر حفظ إشعار سوق القلمون:',error);}
+ }catch(error){console.warn('تعذر حفظ إشعار أسواق سوريا للبيع والشراء:',error);}
 }
 
 function renderSouqNotifications(){
@@ -1534,7 +1534,7 @@ window.openSouqDetails=function(id){
    <div class="detailLocation">📍 ${safe(formatAdLocation(a))}</div>
    <h2 class="detailTitle">${safe(a.title||'إعلان')}</h2>
    <div class="detailPrice">${Number(a.price||0).toLocaleString('ar')} <small>ل.س</small></div>
-   <div class="detailMetaLine">🕒 إعلان من سوق القلمون • <span id="detailViewCount">👁️ ${Number(a.views||0).toLocaleString('ar')} مشاهدة</span></div>
+   <div class="detailMetaLine">🕒 إعلان من أسواق سوريا للبيع والشراء • <span id="detailViewCount">👁️ ${Number(a.views||0).toLocaleString('ar')} مشاهدة</span></div>
   </section>
 
   <section class="detailSection">
@@ -1576,7 +1576,7 @@ window.openSouqDetails=function(id){
    shareUrl.hash='';
    shareUrl.searchParams.set('ad',a.id);
    const shareText=[
-    '🛍️ إعلان من سوق القلمون',
+    '🛍️ إعلان من أسواق سوريا للبيع والشراء',
     a.title||'إعلان',
     '💰 السعر: '+Number(a.price||0).toLocaleString('ar'),
     '📍 المنطقة: '+(a.area||'غير محددة'),
@@ -1794,9 +1794,9 @@ async function loadWantedRequests(){
    const kind=r.deal==='استئجار'?'مطلوب للاستئجار':'مطلوب للشراء';
    const budget=(r.minBudget||r.maxBudget)?'الميزانية: '+(r.minBudget?Number(r.minBudget).toLocaleString('ar'):'—')+' إلى '+(r.maxBudget?Number(r.maxBudget).toLocaleString('ar'):'—'):'الميزانية غير محددة';
    const digits=String(r.phone||'').replace(/[^0-9]/g,'');
-   const wa=digits?'https://wa.me/'+digits+'?text='+encodeURIComponent('مرحبا، شفت طلبك في سوق القلمون: '+(r.title||'')):'#';
+   const wa=digits?'https://wa.me/'+digits+'?text='+encodeURIComponent('مرحبا، شفت طلبك في أسواق سوريا للبيع والشراء: '+(r.title||'')):'#';
    const date=r.createdAt?.toDate?r.createdAt.toDate().toLocaleDateString('ar-SY'):'';
-   return '<article class="wanted-card"><div class="wanted-card-top"><span class="wanted-kind '+(r.deal==='استئجار'?'rent':'buy')+'">'+kind+'</span><span class="wanted-area">📍 '+safe(r.governorate==='ريف دمشق'?[r.governorate,r.area].filter(Boolean).join(' - '):(r.governorate||r.area||'غير محددة'))+'</span></div><h4>'+safe(r.title)+'</h4><div class="wanted-meta">'+safe(r.category)+' · '+budget+'</div><p>'+safe(r.description||'لا توجد تفاصيل إضافية.')+'</p><div class="wanted-card-bottom"><small>'+safe(r.displayName||'مستخدم سوق القلمون')+(date?' · '+safe(date):'')+'</small><div class="wanted-actions">'+(mine?'<button type="button" class="danger" data-wanted-delete="'+safe(r.id)+'">حذف طلبي</button>':'<a href="tel:'+safe(r.phone)+'">اتصال</a><a href="'+wa+'" target="_blank" rel="noopener">واتساب</a>')+'</div></div></article>';
+   return '<article class="wanted-card"><div class="wanted-card-top"><span class="wanted-kind '+(r.deal==='استئجار'?'rent':'buy')+'">'+kind+'</span><span class="wanted-area">📍 '+safe(r.governorate==='ريف دمشق'?[r.governorate,r.area].filter(Boolean).join(' - '):(r.governorate||r.area||'غير محددة'))+'</span></div><h4>'+safe(r.title)+'</h4><div class="wanted-meta">'+safe(r.category)+' · '+budget+'</div><p>'+safe(r.description||'لا توجد تفاصيل إضافية.')+'</p><div class="wanted-card-bottom"><small>'+safe(r.displayName||'مستخدم أسواق سوريا للبيع والشراء')+(date?' · '+safe(date):'')+'</small><div class="wanted-actions">'+(mine?'<button type="button" class="danger" data-wanted-delete="'+safe(r.id)+'">حذف طلبي</button>':'<a href="tel:'+safe(r.phone)+'">اتصال</a><a href="'+wa+'" target="_blank" rel="noopener">واتساب</a>')+'</div></div></article>';
   }).join('');
  }catch(error){
   console.error('Wanted requests load error:',error);
@@ -1824,12 +1824,12 @@ document.getElementById('wantedForm').addEventListener('submit',async e=>{
  try{
   await addDoc(collection(db,'wantedRequests'),{
    uid:currentUser.uid,
-   displayName:currentUser.displayName||'مستخدم سوق القلمون',
+   displayName:currentUser.displayName||'مستخدم أسواق سوريا للبيع والشراء',
    deal,category,governorate,area,title,minBudget,maxBudget,
    description:document.getElementById('wantedDescription').value.trim(),
    phone,status:'active',createdAt:serverTimestamp(),updatedAt:serverTimestamp()
   });
-  alert('تم نشر طلبك بنجاح، وأصبح ظاهراً للناس في سوق القلمون.');
+  alert('تم نشر طلبك بنجاح، وأصبح ظاهراً للناس في أسواق سوريا للبيع والشراء.');
   document.getElementById('wantedForm').reset();
    syncCityOptions(document.getElementById('wantedArea'),document.getElementById('wantedAreaWrap'),'');
    document.getElementById('wantedFormWrap')).classList.add('hidden');
@@ -2061,7 +2061,7 @@ document.getElementById('adForm').addEventListener('submit',async e=>{
    const publishedRef=await addDoc(collection(db,'ads'),{
     ...data,uid:currentUser.uid,status:'approved',views:0,createdAt:serverTimestamp()
    });
-   await createSouqNotification(currentUser.uid,'تم نشر إعلانك بنجاح','إعلانك «'+data.title+'» أصبح ظاهراً في سوق القلمون.','published',publishedRef.id);
+   await createSouqNotification(currentUser.uid,'تم نشر إعلانك بنجاح','إعلانك «'+data.title+'» أصبح ظاهراً في أسواق سوريا للبيع والشراء.','published',publishedRef.id);
    alert('تم نشر إعلانك بنجاح!');
   }
 
@@ -2156,11 +2156,11 @@ document.getElementById('myAdsList').addEventListener('click',async e=>{
    await createSouqNotification(
     currentUser.uid,
     'تم حذف إعلانك بنجاح',
-    'تم حذف إعلانك نهائياً من سوق القلمون.',
+    'تم حذف إعلانك نهائياً من أسواق سوريا للبيع والشراء.',
     'deleted',
     id
    );
-   alert('تم حذف إعلانك نهائياً من سوق القلمون.');
+   alert('تم حذف إعلانك نهائياً من أسواق سوريا للبيع والشراء.');
   }catch(error){
    console.error(error);
    alert(error.message||'تعذر حذف الإعلان. تحقق من قواعد Firestore.');
@@ -2294,7 +2294,7 @@ document.getElementById('adminListings').addEventListener('click',async e=>{
    if(!confirm('هل أنت متأكد من حذف الإعلان نهائياً؟'))return;
    const deletingSnap=await getDoc(doc(db,'ads',id));
    const deletingAd=deletingSnap.exists()?deletingSnap.data():null;
-   if(deletingAd?.uid)await createSouqNotification(deletingAd.uid,'تم حذف إعلانك من الإدارة','تم حذف إعلانك «'+(deletingAd.title||'')+'» نهائياً من سوق القلمون.','deleted',id);
+   if(deletingAd?.uid)await createSouqNotification(deletingAd.uid,'تم حذف إعلانك من الإدارة','تم حذف إعلانك «'+(deletingAd.title||'')+'» نهائياً من أسواق سوريا للبيع والشراء.','deleted',id);
    await deleteDoc(doc(db,'ads',id));
    alert('تم حذف الإعلان.');
    await window.loadSouqAdmin();
@@ -2449,7 +2449,7 @@ if("serviceWorker" in navigator){
    textBox.textContent='الإصدار '+(update.version||('1.0.'+latest))+' — '+(update.notes||'يتوفر إصدار أحدث. حدّث التطبيق للاستفادة من التحسينات الجديدة.');
    link.href=update.downloadUrl;
    notice.classList.add('show');
-  }catch(error){console.warn('تعذر التحقق من تحديث سوق القلمون:',error);}
+  }catch(error){console.warn('تعذر التحقق من تحديث أسواق سوريا للبيع والشراء:',error);}
  }
  checkForUpdate();
  window.addEventListener('souqNativeAppInfoReady',checkForUpdate);
