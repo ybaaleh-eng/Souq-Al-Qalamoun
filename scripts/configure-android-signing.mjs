@@ -51,12 +51,12 @@ await writeFile(gradlePath, gradle);
 
 let manifest = await readFile(manifestPath, "utf8");
 const appIdMeta = '<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-5562726453479424~8866737540" />';
-const appIdPattern = /<meta-data\\s+android:name=["']com\\.google\\.android\\.gms\\.ads\\.APPLICATION_ID["']\\s+android:value=["'][^"']*["']\\s*\\/?>/;
+const appIdPattern = /<meta-data\b(?=[^>]*\bandroid:name=["']com\.google\.android\.gms\.ads\.APPLICATION_ID["'])[^>]*\/?>/;
 if (appIdPattern.test(manifest)) {
   manifest = manifest.replace(appIdPattern, appIdMeta);
 } else {
   if (!manifest.includes("</application>")) throw new Error("Could not locate application tag in AndroidManifest.xml.");
-  manifest = manifest.replace("</application>", "        " + appIdMeta + "\\n    </application>");
+  manifest = manifest.replace("</application>", "        " + appIdMeta + "\n    </application>");
 }
 await writeFile(manifestPath, manifest);
 console.log("Release signing, build version " + buildNumber + ", and Souq Al Qalamoun AdMob app ID configured.");
