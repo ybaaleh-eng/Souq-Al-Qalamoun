@@ -316,6 +316,15 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
     <select id="categorySubtype"></select>
    </div>
 
+   <div id="carDetailsWrap" class="hidden">
+    <label>ماركة السيارة</label>
+    <input id="carMake" maxlength="50" placeholder="مثلاً: تويوتا، كيا، هيونداي">
+    <label>موديل السيارة</label>
+    <input id="carModel" maxlength="60" placeholder="مثلاً: كورولا، سيراتو، إلنترا">
+    <label>سنة الصنع</label>
+    <input id="carYear" type="number" min="1950" max="2026" inputmode="numeric" placeholder="مثلاً: 2018">
+   </div>
+
    <label>نوع الإعلان</label>
    <select id="type" required>
     <option value="بيع">بيع</option>
@@ -1027,7 +1036,17 @@ categorySelect.onchange=()=>{
  const subtypeWrap=document.getElementById('categorySubtypeWrap');
  const subtypeLabel=document.getElementById('categorySubtypeLabel');
  const subtype=document.getElementById('categorySubtype');
+ const carDetailsWrap=document.getElementById('carDetailsWrap');
+ const carMake=document.getElementById('carMake');
+ const carModel=document.getElementById('carModel');
+ const carYear=document.getElementById('carYear');
  const category=categorySelect.value;
+ const isCar=category==='سيارات';
+ carDetailsWrap.classList.toggle('hidden',!isCar);
+ carMake.required=isCar;
+ carModel.required=isCar;
+ carYear.required=isCar;
+ carYear.max=String(new Date().getFullYear());
  type.innerHTML='';
  const options=category==='عقارات'?['بيع','إيجار']:['بيع'];
  options.forEach(x=>{
@@ -1081,7 +1100,7 @@ function render(){
 
  const results=ads.filter(a=>{
   const price=Number(a.price||0);
-  const text=[a.title,a.description,a.category,a.area,a.subtype].join(' ').toLowerCase();
+  const text=[a.title,a.description,a.category,a.area,a.subtype,a.carMake,a.carModel,a.carYear].join(' ').toLowerCase();
   return a.category===selected&&
    (area==='الكل'||a.area===area)&&
    (filter==='الكل'||a.type===filter)&&
@@ -1184,6 +1203,7 @@ window.openSouqDetails=function(id){
    <strong>🏷️ نوع الإعلان:</strong> ${safe(a.type||'غير محدد')}
   </div>
   ${a.subtype?'<div class="detailRow"><strong>🔖 النوع:</strong> '+safe(a.subtype)+'</div>':''}
+  ${a.category==='سيارات'?'<div class="detailRow"><strong>🚘 الماركة:</strong> '+safe(a.carMake||'غير محددة')+'</div><div class="detailRow"><strong>🚗 الموديل:</strong> '+safe(a.carModel||'غير محدد')+'</div><div class="detailRow"><strong>📅 سنة الصنع:</strong> '+safe(a.carYear||'غير محددة')+'</div>':''}
 
   <div class="detailRow">
    <strong>📝 الوصف الكامل:</strong>
@@ -1399,6 +1419,9 @@ window.editMyAd=async function(id){
   categorySelect.dispatchEvent(new Event('change'));
   document.getElementById('type').value=a.type||'بيع';
   document.getElementById('categorySubtype').value=a.subtype||'';
+  document.getElementById('carMake').value=a.carMake||'';
+  document.getElementById('carModel').value=a.carModel||'';
+  document.getElementById('carYear').value=a.carYear||'';
 
   document.getElementById('adArea').value=a.area||'';
   document.getElementById('price').value=a.price||0;
@@ -1459,8 +1482,13 @@ document.getElementById('adForm').addEventListener('submit',async e=>{
  try{
   const category=document.getElementById('category').value;
   const type=document.getElementById('type').value;
+  const carMake=document.getElementById('carMake').value.trim();
+  const carModel=document.getElementById('carModel').value.trim();
+  const carYear=document.getElementById('carYear').value;
 
   if(!category)throw new Error('اختر القسم أولاً.');
+  if(category==='سيارات'&&(!carMake||!carModel||!carYear))throw new Error('يرجى إدخال ماركة السيارة وموديلها وسنة صنعها.');
+  if(category==='سيارات'&&(Number(carYear)<1950||Number(carYear)>new Date().getFullYear()))throw new Error('سنة الصنع غير صحيحة.');
 
   const newImages=await uploadImages(document.getElementById('images').files);
   const images=[...editingOldImages,...newImages];
@@ -1472,6 +1500,9 @@ document.getElementById('adForm').addEventListener('submit',async e=>{
    category,
    type,
    subtype:document.getElementById('categorySubtype').value||'',
+   carMake:category==='سيارات'?carMake:'',
+   carModel:category==='سيارات'?carModel:'',
+   carYear:category==='سيارات'?Number(carYear):null,
    area:document.getElementById('adArea').value,
    price:Number(document.getElementById('price').value),
    description:document.getElementById('description').value.trim(),
