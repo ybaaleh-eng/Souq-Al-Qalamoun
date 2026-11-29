@@ -49,6 +49,7 @@ workflows:
           cd android
           chmod +x gradlew
           ./gradlew assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk ../Souq-Al-Qalamoun.apk
 
     artifacts:
-      - android/app/build/outputs/apk/release/*.apk
+      - Souq-Al-Qalamoun.apk
