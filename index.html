@@ -1668,80 +1668,65 @@ document.getElementById('detailModal').addEventListener('click',e=>{
  }
 });
 
-/* زر الرجوع في أندرويد: إغلاق آخر نافذة مفتوحة، ثم الخروج من التطبيق */
+/* إدارة زر الرجوع: النافذة المفتوحة تُغلق أولاً، والصفحة الرئيسية تترك الرجوع للنظام */
 (function setupSouqBackNavigation(){
  const modalIds=[
   'authModal','adModal','detailModal','myAdsModal',
   'accountModal','profileModal','notificationsModal',
   'adminModal','wantedModal'
  ];
- const modalStack=[];
- let handlingPopState=false;
+ let modalStateActive=false;
+ let ignoreNextPop=false;
 
- function isVisible(id){
-  const el=document.getElementById(id);
-  return !!el&&getComputedStyle(el).display!=='none';
+ function visibleModals(){
+  return modalIds.filter(id=>{
+   const el=document.getElementById(id);
+   return !!el&&getComputedStyle(el).display!=='none';
+  });
  }
 
- function syncModalHistory(){
-  if(handlingPopState)return;
-  const visible=modalIds.filter(isVisible);
-  const top=modalStack[modalStack.length-1];
-
-  if(top&&!visible.includes(top)){
-   const underlying=modalStack.slice(0,-1).reverse().find(isVisible);
-   if(underlying){
-    history.back();
-    return;
-   }
-   if(visible.length){
-    const replacement=visible[visible.length-1];
-    modalStack[modalStack.length-1]=replacement;
-    history.replaceState(
-     {...(history.state||{}),souqModalId:replacement},
-     '',
-     location.href
-    );
-    return;
-   }
-   history.back();
-   return;
-  }
-
-  const newlyVisible=visible.filter(id=>!modalStack.includes(id));
-  if(newlyVisible.length){
-   const id=newlyVisible[newlyVisible.length-1];
-   modalStack.push(id);
+ function trackModalVisibility(){
+  const visible=visibleModals();
+  if(visible.length&&!modalStateActive){
    history.pushState(
-    {...(history.state||{}),souqModalId:id},
+    {...(history.state||{}),souqModalState:true},
     '',
     location.href
    );
+   modalStateActive=true;
+  }else if(!visible.length&&modalStateActive){
+   modalStateActive=false;
+   ignoreNextPop=true;
+   history.back();
   }
  }
 
- const observer=new MutationObserver(syncModalHistory);
+ const observer=new MutationObserver(trackModalVisibility);
  modalIds.forEach(id=>{
   const el=document.getElementById(id);
   if(el)observer.observe(el,{attributes:true,attributeFilter:['style','class']});
  });
 
  window.addEventListener('popstate',()=>{
-  if(!modalStack.length)return;
-  handlingPopState=true;
-  const id=modalStack.pop();
+  if(ignoreNextPop){
+   ignoreNextPop=false;
+   return;
+  }
+  const visible=visibleModals();
+  if(!visible.length){
+   modalStateActive=false;
+   return; // الصفحة الرئيسية: لا نمنع الرجوع الطبيعي والخروج من التطبيق.
+  }
+  const id=visible[visible.length-1];
   const el=document.getElementById(id);
-  if(el&&isVisible(id))el.style.display='none';
-  setTimeout(()=>{handlingPopState=false;},0);
+  if(el)el.style.display='none';
+  modalStateActive=false;
  });
 
- // يستدعيها زر الرجوع الأصلي في أندرويد: true إذا أغلق نافذة، وfalse إذا لا توجد نافذة.
  window.souqHandleNativeBack=function(){
-  const visible=modalIds.filter(isVisible);
+  const visible=visibleModals();
   if(!visible.length)return false;
-  let id=[...modalStack].reverse().find(isVisible);
-  if(!id)id=visible[visible.length-1];
-  const el=document.getElementById(id);
+  const el=document.getElementById(visible[visible.length-1]);
   if(el)el.style.display='none';
   return true;
  };
