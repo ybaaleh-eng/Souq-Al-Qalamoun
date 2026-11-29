@@ -311,6 +311,11 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
     <option value="">اختر القسم</option>
    </select>
 
+   <div id="categorySubtypeWrap" class="hidden">
+    <label id="categorySubtypeLabel">نوع العقار</label>
+    <select id="categorySubtype"></select>
+   </div>
+
    <label>نوع الإعلان</label>
    <select id="type" required>
     <option value="بيع">بيع</option>
@@ -578,7 +583,7 @@ const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
 let currentUser=null;
 let ads=[];
 let myAds=[];
-let selected='الكل';
+let selected='';
 let filter='الكل';
 let editingAdId=null;
 let editingOldImages=[];
@@ -1014,16 +1019,43 @@ document.getElementById('favoritesOnly').onclick=()=>{
  render();
 };
 
+const propertyTypes=['أرض','شقة','دار / منزل','بيت عربي','فيلا','محل تجاري','مكتب','مستودع','مزرعة','بناء كامل','شاليه','أخرى'];
+const vehicleTypes=['سيدان','هاتشباك','SUV / دفع رباعي','كروس أوفر','بيك أب','فان','ميني باص','باص','شاحنة','سيارة رياضية','سيارة كهربائية','أخرى'];
+
 categorySelect.onchange=()=>{
  const type=document.getElementById('type');
+ const subtypeWrap=document.getElementById('categorySubtypeWrap');
+ const subtypeLabel=document.getElementById('categorySubtypeLabel');
+ const subtype=document.getElementById('categorySubtype');
+ const category=categorySelect.value;
  type.innerHTML='';
- const options=categorySelect.value==='عقارات'?['بيع','إيجار']:['بيع'];
+ const options=category==='عقارات'?['بيع','إيجار']:['بيع'];
  options.forEach(x=>{
   const op=document.createElement('option');
   op.value=x;
   op.textContent=x;
   type.appendChild(op);
  });
+
+ let subtypeOptions=[];
+ if(category==='عقارات'){
+  subtypeLabel.textContent='نوع العقار';
+  subtypeOptions=propertyTypes;
+ }else if(category==='سيارات'){
+  subtypeLabel.textContent='فئة السيارة';
+  subtypeOptions=vehicleTypes;
+ }
+ subtype.innerHTML='';
+ if(subtypeOptions.length){
+  subtypeWrap.classList.remove('hidden');
+  subtype.required=true;
+  subtype.add(new Option('اختر النوع',''));
+  subtypeOptions.forEach(x=>subtype.add(new Option(x,x)));
+ }else{
+  subtypeWrap.classList.add('hidden');
+  subtype.required=false;
+  subtype.add(new Option('غير محدد',''));
+ }
 };
 
 function safe(v){
@@ -1041,10 +1073,16 @@ function render(){
  const minPrice=minValue===''?null:Number(minValue);
  const maxPrice=maxValue===''?null:Number(maxValue);
 
+ const box=document.getElementById('listings');
+ if(!selected){
+  box.innerHTML='<div class="empty">👆 اختار القسم من الأقسام بالأعلى حتى تشوف إعلاناته.</div>';
+  return;
+ }
+
  const results=ads.filter(a=>{
   const price=Number(a.price||0);
-  const text=[a.title,a.description,a.category,a.area].join(' ').toLowerCase();
-  return (selected==='الكل'||a.category===selected)&&
+  const text=[a.title,a.description,a.category,a.area,a.subtype].join(' ').toLowerCase();
+  return a.category===selected&&
    (area==='الكل'||a.area===area)&&
    (filter==='الكل'||a.type===filter)&&
    text.includes(search)&&
@@ -1076,7 +1114,7 @@ function render(){
      <strong>${safe(a.title)}</strong>
      <div class="price">${Number(a.price||0).toLocaleString('ar')}</div>
      <div class="muted">${safe(a.area)} • ${safe(a.type)}</div>
-     <div class="muted">${safe(a.category)}</div>
+     <div class="muted">${safe(a.category)}${a.subtype?' • '+safe(a.subtype):''}</div>
      <div class="muted">${photos.length?'📷 '+photos.length+' صور':'لا توجد صور'}</div>
      <div class="contact">👁️ اضغط لعرض تفاصيل الإعلان</div>
     </div>
@@ -1146,6 +1184,7 @@ window.openSouqDetails=function(id){
   <div class="detailRow">
    <strong>🏷️ نوع الإعلان:</strong> ${safe(a.type||'غير محدد')}
   </div>
+  ${a.subtype?'<div class="detailRow"><strong>🔖 النوع:</strong> '+safe(a.subtype)+'</div>':''}
 
   <div class="detailRow">
    <strong>📝 الوصف الكامل:</strong>
@@ -1359,6 +1398,7 @@ window.editMyAd=async function(id){
 
   categorySelect.dispatchEvent(new Event('change'));
   document.getElementById('type').value=a.type||'بيع';
+  document.getElementById('categorySubtype').value=a.subtype||'';
 
   document.getElementById('adArea').value=a.area||'';
   document.getElementById('price').value=a.price||0;
@@ -1431,6 +1471,7 @@ document.getElementById('adForm').addEventListener('submit',async e=>{
    title:document.getElementById('title').value.trim(),
    category,
    type,
+   subtype:document.getElementById('categorySubtype').value||'',
    area:document.getElementById('adArea').value,
    price:Number(document.getElementById('price').value),
    description:document.getElementById('description').value.trim(),
