@@ -8,8 +8,8 @@ workflows:
     environment:
       node: 22.14.0
       java: 17
-      vars:
-        PACKAGE_NAME: "com.souqalqalamo​un.app"
+      android_signing:
+        - SOUQ_RELEASE
 
     scripts:
       - name: Prepare web application
