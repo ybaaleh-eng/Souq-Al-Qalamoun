@@ -907,18 +907,19 @@ document.getElementById('detailModal').addEventListener('click',e=>{
  }
 });
 
-/* تحميل الإعلانات */
-async function loadAds(){
+/* متابعة الإعلانات المنشورة مباشرة من Firestore */
+let publicAdsUnsubscribe=null;
+function loadAds(){
  const box=document.getElementById('listings');
- try{
-  const q=query(collection(db,'ads'),where('status','==','approved'));
-  const snap=await getDocs(q);
+ if(publicAdsUnsubscribe)return;
+ const q=query(collection(db,'ads'),where('status','==','approved'));
+ publicAdsUnsubscribe=onSnapshot(q,snap=>{
   ads=snap.docs.map(d=>({id:d.id,...d.data()}));
   render();
- }catch(error){
+ },error=>{
   console.error(error);
   box.innerHTML='<div class="empty">تعذر تحميل الإعلانات. تحقق من قواعد Firestore.</div>';
- }
+ });
 }
 
 /* رفع الصور */
@@ -1111,36 +1112,30 @@ document.getElementById('adForm').addEventListener('submit',async e=>{
  }
 });
 
-/* تحميل إعلانات المستخدم الحالي فقط */
-window.loadMyAds=async function(){
+/* متابعة إعلانات المستخدم الحالي مباشرة */
+let myAdsUnsubscribe=null;
+window.loadMyAds=function(){
  const box=document.getElementById('myAdsList');
-
  if(!currentUser){
   box.innerHTML='<div class="empty">يرجى تسجيل الدخول.</div>';
   return;
  }
-
+ if(myAdsUnsubscribe){
+  myAdsUnsubscribe();
+  myAdsUnsubscribe=null;
+ }
  box.innerHTML='<div class="empty">⏳ جارٍ تحميل إعلاناتك...</div>';
-
- try{
-  const q=query(
-   collection(db,'ads'),
-   where('uid','==',currentUser.uid)
-  );
-
-  const snap=await getDocs(q);
+ const q=query(collection(db,'ads'),where('uid','==',currentUser.uid));
+ myAdsUnsubscribe=onSnapshot(q,snap=>{
   myAds=snap.docs.map(d=>({id:d.id,...d.data()}));
-
   if(!myAds.length){
    box.innerHTML='<div class="empty">📢 لم تنشر أي إعلان حتى الآن.</div>';
    return;
   }
-
   box.innerHTML=myAds.map(a=>{
    const photo=Array.isArray(a.images)&&a.images.length?
     `<img src="${safe(a.images[0])}" style="width:85px;height:75px;object-fit:cover;border-radius:9px">`:
     '<div style="font-size:35px">📦</div>';
-
    return `
    <div class="adminCard">
     <div style="display:flex;gap:10px;align-items:center">
@@ -1154,20 +1149,46 @@ window.loadMyAds=async function(){
     </div>
     <div class="adminActions">
      <button class="secondary" data-my-edit="${safe(a.id)}">✏️ تعديل الإعلان</button>
+     <button class="danger" data-my-delete="${safe(a.id)}">🗑️ حذف إعلاني</button>
     </div>
    </div>`;
   }).join('');
-
- }catch(error){
+ },error=>{
   console.error(error);
   box.innerHTML='<div class="empty">تعذر تحميل إعلاناتك. تحقق من قواعد Firestore.</div>';
- }
+ });
 };
 
-document.getElementById('myAdsList').addEventListener('click',e=>{
- const btn=e.target.closest('[data-my-edit]');
- if(!btn)return;
- window.editMyAd(btn.dataset.myEdit);
+document.getElementById('myAdsList').addEventListener('click',async e=>{
+ const edit=e.target.closest('[data-my-edit]');
+ const del=e.target.closest('[data-my-delete]');
+ if(edit){
+  window.editMyAd(edit.dataset.myEdit);
+  return;
+ }
+ if(del){
+  const id=del.dataset.myDelete;
+  if(!currentUser)return;
+  if(!confirm('هل تريد حذف إعلانك نهائياً؟ لا يمكن التراجع عن الحذف.'))return;
+  del.disabled=true;
+  try{
+   const adRef=doc(db,'ads',id);
+   const adSnap=await getDoc(adRef);
+   if(!adSnap.exists()){
+    alert('الإعلان محذوف مسبقاً.');
+    return;
+   }
+   if(adSnap.data().uid!==currentUser.uid){
+    throw new Error('لا يمكنك حذف إعلان لا يخص حسابك.');
+   }
+   await deleteDoc(adRef);
+   alert('تم حذف إعلانك نهائياً من سوق القلمون.');
+  }catch(error){
+   console.error(error);
+   alert(error.message||'تعذر حذف الإعلان. تحقق من قواعد Firestore.');
+   del.disabled=false;
+  }
+ }
 });
 
 document.getElementById('refreshMyAds').onclick=()=>window.loadMyAds();
