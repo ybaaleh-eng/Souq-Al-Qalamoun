@@ -1,6 +1,6 @@
 {
-  "latestBuild": 0,
-  "version": "v.1.0.0",
-  "notes": "اضغط لتنزيل ملف APK المنشور على GitHub. هذه آخر نسخة مرفوعة حالياً ضمن الإصدارات.",
-  "downloadUrl": "https://github.com/ybaaleh-eng/Souq-Al-Qalamoun/releases/download/v.1.0.0/app-release.4.apk"
+  "latestBuild": 101,
+  "version": "1.0.1",
+  "notes": "إصدار جديد من سوق القلمون.",
+  "downloadUrl": "https://github.com/ybaaleh-eng/Souq-Al-Qalamoun/releases/download/v1.0.1/Souq-Al-Qalamoun.apk"
 }
