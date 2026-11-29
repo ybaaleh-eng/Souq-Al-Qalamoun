@@ -44,6 +44,14 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .adminBtn{background:#183c34;color:white;margin-top:8px}
 .myBtn{background:#e7f5f0;color:#087f6b;margin-top:8px}
 input,select,textarea{width:100%;padding:13px;border:1px solid #dce5e1;border-radius:10px;font-size:15px;margin:6px 0 12px;background:white}
+.advanced-search{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.advanced-search label{display:block;color:#49645b;font-size:12px}
+.advanced-search input{margin:5px 0}
+.favorite-toggle{background:#fff0f0;color:#a52b42;width:100%;margin:6px 0 12px}
+.favorite-toggle.active{background:#a52b42;color:#fff}
+.item{position:relative}
+.favorite-heart{position:absolute;top:9px;left:9px;z-index:2;background:#fff;color:#a52b42;border-radius:50%;width:39px;height:39px;padding:0;font-size:21px;box-shadow:0 2px 8px #0002}
+.favorite-heart.active{background:#a52b42;color:#fff}
 label{font-size:14px;font-weight:bold}
 .search{margin-top:18px}
 .search input{border:0}
@@ -187,6 +195,11 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
  </div>
  <div class="search">
   <input id="search" placeholder="ابحث عن عقار أو سيارة أو أي منتج...">
+  <div class="advanced-search">
+   <div><label for="minPrice">أقل سعر</label><input id="minPrice" type="number" min="0" placeholder="من"></div>
+   <div><label for="maxPrice">أعلى سعر</label><input id="maxPrice" type="number" min="0" placeholder="إلى"></div>
+  </div>
+  <button id="favoritesOnly" class="favorite-toggle">❤️ عرض إعلاناتي المفضلة</button>
  </div>
 </header>
 
@@ -504,6 +517,9 @@ let editingAdId=null;
 let editingOldImages=[];
 let detailPhotos=[];
 let usersCountUnsubscribe=null;
+let favoriteIds=new Set();
+let favoritesUnsubscribe=null;
+let favoritesOnly=false;
 
 const ADMIN_EMAIL="ybaaleh@gmail.com";
 
@@ -692,6 +708,12 @@ document.getElementById('adminLogout').onclick=async()=>{
 
 onAuthStateChanged(auth,async user=>{
  await refreshUser(user);
+ watchFavorites(user);
+ if(!user){
+  favoritesOnly=false;
+  document.getElementById('favoritesOnly').classList.remove('active');
+  document.getElementById('favoritesOnly').textContent='❤️ عرض إعلاناتي المفضلة';
+ }
  if(user){
   try{
    await ensureUserRecord(user);
@@ -712,6 +734,15 @@ document.querySelectorAll('[data-filter]').forEach(btn=>{
 
 document.getElementById('area').onchange=render;
 document.getElementById('search').oninput=render;
+document.getElementById('minPrice').oninput=render;
+document.getElementById('maxPrice').oninput=render;
+document.getElementById('favoritesOnly').onclick=()=>{
+ if(!currentUser){alert('سجّل الدخول أولاً لاستخدام المفضلة.');window.showSouqAuth();return;}
+ favoritesOnly=!favoritesOnly;
+ document.getElementById('favoritesOnly').classList.toggle('active',favoritesOnly);
+ document.getElementById('favoritesOnly').textContent=favoritesOnly?'💚 عرض كل الإعلانات':'❤️ عرض إعلاناتي المفضلة';
+ render();
+};
 
 categorySelect.onchange=()=>{
  const type=document.getElementById('type');
@@ -735,13 +766,22 @@ function safe(v){
 function render(){
  const area=document.getElementById('area').value;
  const search=document.getElementById('search').value.trim().toLowerCase();
+ const minValue=document.getElementById('minPrice').value;
+ const maxValue=document.getElementById('maxPrice').value;
+ const minPrice=minValue===''?null:Number(minValue);
+ const maxPrice=maxValue===''?null:Number(maxValue);
 
- const results=ads.filter(a=>
-  (selected==='الكل'||a.category===selected)&&
-  (area==='الكل'||a.area===area)&&
-  (filter==='الكل'||a.type===filter)&&
-  String(a.title||'').toLowerCase().includes(search)
- );
+ const results=ads.filter(a=>{
+  const price=Number(a.price||0);
+  const text=[a.title,a.description,a.category,a.area].join(' ').toLowerCase();
+  return (selected==='الكل'||a.category===selected)&&
+   (area==='الكل'||a.area===area)&&
+   (filter==='الكل'||a.type===filter)&&
+   text.includes(search)&&
+   (minPrice===null||price>=minPrice)&&
+   (maxPrice===null||price<=maxPrice)&&
+   (!favoritesOnly||favoriteIds.has(a.id));
+ });
 
  const box=document.getElementById('listings');
 
@@ -760,6 +800,7 @@ function render(){
 
   return `
    <div class="item" data-open-ad="${safe(a.id)}" role="button" tabindex="0">
+    <button class="favorite-heart ${favoriteIds.has(a.id)?'active':''}" type="button" data-favorite="${safe(a.id)}" aria-label="إضافة للمفضلة">${favoriteIds.has(a.id)?'♥':'♡'}</button>
     <div class="photo">${photo}</div>
     <div class="info">
      <strong>${safe(a.title)}</strong>
@@ -875,15 +916,41 @@ document.getElementById('detailContent').addEventListener('click',e=>{
  thumb.classList.add('active');
 });
 
-/* الضغط على بطاقة الإعلان */
-document.getElementById('listings').addEventListener('click',e=>{
+/* حفظ وإزالة الإعلان من المفضلة */
+document.getElementById('listings').addEventListener('click',async e=>{
+ const fav=e.target.closest('[data-favorite]');
+ if(fav){
+  e.stopPropagation();
+  if(!currentUser){alert('سجّل الدخول أولاً لحفظ الإعلانات في المفضلة.');window.showSouqAuth();return;}
+  const id=fav.dataset.favorite;
+  fav.disabled=true;
+  try{
+   const ref=doc(db,'users',currentUser.uid,'favorites',id);
+   if(favoriteIds.has(id))await deleteDoc(ref);
+   else await setDoc(ref,{adId:id,createdAt:serverTimestamp()});
+  }catch(error){console.error(error);alert('تعذر تحديث المفضلة. تحقق من قواعد Firestore.');}
+  finally{fav.disabled=false;}
+  return;
+ }
  if(e.target.closest('a'))return;
-
  const card=e.target.closest('[data-open-ad]');
  if(!card)return;
-
  window.openSouqDetails(card.dataset.openAd);
 });
+
+/* مزامنة المفضلة من حساب المستخدم */
+function watchFavorites(user){
+ if(favoritesUnsubscribe){favoritesUnsubscribe();favoritesUnsubscribe=null;}
+ favoriteIds=new Set();
+ if(!user){render();return;}
+ const q=query(collection(db,'users',user.uid,'favorites'));
+ favoritesUnsubscribe=onSnapshot(q,snap=>{
+  favoriteIds=new Set(snap.docs.map(d=>d.id));
+  render();
+ },error=>{
+  console.error('تعذر تحميل المفضلة:',error);
+ });
+}
 
 /* دعم فتح الإعلان بلوحة المفاتيح */
 document.getElementById('listings').addEventListener('keydown',e=>{
