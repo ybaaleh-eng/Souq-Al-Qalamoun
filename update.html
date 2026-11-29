@@ -18,10 +18,10 @@ small{display:block;color:#80918a;line-height:1.8;margin-top:16px}.back{backgrou
 <main class="card">
 <img src="/brand-icon.svg" alt="شعار سوق القلمون">
 <h1>تحديث سوق القلمون</h1>
-<p>عم نفحص إذا في إصدار أحدث من التطبيق.</p>
-<div id="status" class="status">⏳ جارٍ التحقق من وجود تحديث...</div>
-<a id="download" href="#" hidden>تحميل التحديث الآن</a>
-<small>بعد تنزيل الملف افتحه واضغط «تحديث» دون حذف التطبيق القديم. لازم تكون النسخة الجديدة موقّعة بنفس مفتاح التطبيق الحالي.</small>
+<p>عم نجهّز تنزيل أحدث نسخة من التطبيق.</p>
+<div id="status" class="status">⏳ جارٍ التحقق من وجود التحديث...</div>
+<a id="download" href="#" hidden>تحميل سوق القلمون الآن</a>
+<small>بعد اكتمال التنزيل افتح ملف Souq-Al-Qalamoun.apk واضغط «تحديث» دون حذف التطبيق القديم. يجب أن تكون النسخة موقّعة بنفس مفتاح التطبيق الحالي.</small>
 <a class="back" href="/">العودة إلى السوق</a>
 </main>
 <script>
@@ -33,9 +33,12 @@ small{display:block;color:#80918a;line-height:1.8;margin-top:16px}.back{backgrou
   if(!response.ok)throw new Error('تعذر الوصول إلى بيانات التحديث.');
   const data=await response.json();
   if(!data.downloadUrl)throw new Error('رابط تنزيل التحديث غير متوفر حالياً.');
-  status.textContent='🎉 '+(data.version||'يتوفر إصدار للتنزيل')+(data.notes?' — '+data.notes:'')+'.';
+  status.textContent='🎉 الإصدار '+(data.version||'الجديد')+' — جارٍ بدء تنزيل سوق القلمون.';
   button.href=data.downloadUrl;
   button.hidden=false;
+  button.textContent='إعادة تحميل سوق القلمون';
+  // Start the APK download directly; keep the button as a manual fallback.
+  window.location.href=data.downloadUrl;
  }catch(error){
   status.textContent=error.message||'تعذر التحقق من التحديث. تأكد من اتصال الإنترنت.';
  }
