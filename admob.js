@@ -50,15 +50,15 @@ import {
 
     await AdMob.initialize();
 
-    // Official Google Android test banner. Keep this during verification.
+    // Souq Al Qalamoun production banner unit.
     await AdMob.showBanner({
-      adId: "ca-app-pub-3940256099942544/6300978111",
+      adId: "ca-app-pub-5562726453479424/2572471131",
       adSize: BannerAdSize.BANNER,
       position: BannerAdPosition.BOTTOM_CENTER,
       margin: 0
     });
 
-    console.log("Souq AdMob test banner request completed.");
+    console.log("Souq AdMob banner request completed.");
   } catch (error) {
     console.error("Souq AdMob could not start:", error);
   }
