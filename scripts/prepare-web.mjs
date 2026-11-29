@@ -4,7 +4,7 @@ import { build } from "esbuild";
 await rm("www", { recursive: true, force: true });
 await mkdir("www", { recursive: true });
 
-for (const file of ["index.html", "manifest.json", "sw.js"]) {
+for (const file of ["index.html", "manifest.json", "sw.js", "update.html", "brand-icon.svg"]) {
   await copyFile(file, `www/${file}`);
 }
 
