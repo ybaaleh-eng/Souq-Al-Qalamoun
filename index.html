@@ -1091,7 +1091,6 @@ function render(){
    (!favoritesOnly||favoriteIds.has(a.id));
  });
 
- const box=document.getElementById('listings');
 
  if(!results.length){
   box.innerHTML='<div class="empty">📢 لا توجد إعلانات مطابقة حالياً</div>';
@@ -1360,6 +1359,7 @@ window.resetSouqAdForm=function(){
  editingAdId=null;
  editingOldImages=[];
  document.getElementById('adForm').reset();
+ categorySelect.dispatchEvent(new Event('change'));
  document.getElementById('adFormHeading').textContent='📝 أضف إعلانك';
  document.getElementById('submitAd').textContent='نشر الإعلان';
  document.getElementById('cancelEdit').classList.add('hidden');
