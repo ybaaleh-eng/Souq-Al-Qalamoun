@@ -390,7 +390,7 @@ footer{background:#edf4ef;border-radius:24px 24px 0 0;margin-top:20px;color:#718
 </section>
 
 <main>
- <h3>📍 اختر منطقتك</h3>
+ <h3>📍 اختر المحافظة</h3>
  <select id="area"><option value="الكل">كل المحافظات</option><option>دمشق</option><option>ريف دمشق</option><option>حلب</option><option>حمص</option><option>حماة</option><option>اللاذقية</option><option>طرطوس</option><option>إدلب</option><option>درعا</option><option>السويداء</option><option>القنيطرة</option><option>دير الزور</option><option>الرقة</option><option>الحسكة</option></select>
  <select id="areaCity" class="hidden" aria-label="مدينة ريف دمشق"><option value="">كل مدن ريف دمشق</option></select>
 
@@ -1230,7 +1230,7 @@ function formatAdLocation(ad){
 function syncCityOptions(select,wrap,governorate,selected=''){
  const show=governorate==='ريف دمشق';
  wrap.classList.toggle('hidden',!show);
- select.innerHTML='<option value="">'+(show?'اختر المدينة أو المنطقة':'كل مدن ريف دمشق')+'</option>';
+ select.innerHTML='<option value="">'+(select.id==='areaCity'?'كل مدن ريف دمشق':'اختر المدينة أو المنطقة')+'</option>';
  if(show)rifDimashqCities.forEach(city=>select.add(new Option(city,city)));
  select.value=show?selected:'';
  select.required=show;
