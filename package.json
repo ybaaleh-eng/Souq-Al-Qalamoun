@@ -2,7 +2,7 @@
   "name": "souq-al-qalamoun",
   "version": "1.0.0",
   "private": true,
-  "description": "Souq Al Qalamoun Android app built with Capacitor",
+  "description": "Aswaq Syria buying and selling Android app built with Capacitor",
   "scripts": {
     "build": "node scripts/prepare-web.mjs",
     "android:prepare": "cap add android && cap sync android"
