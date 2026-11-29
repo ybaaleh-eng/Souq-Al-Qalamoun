@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "souq-al-qalamoun-online-v2";
+const CACHE_NAME = "souq-al-qalamoun-online-v3";
 
 self.addEventListener("install", event => {
   self.skipWaiting();
