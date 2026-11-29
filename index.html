@@ -182,6 +182,87 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
  .categories{grid-template-columns:repeat(5,1fr)}
  .listings{grid-template-columns:repeat(3,1fr)}
 }
+
+/* واجهة سوق القلمون المطوّرة */
+body{background:#f4f7f5;color:#173d33}
+header{background:linear-gradient(135deg,#064f3d 0%,#087f6b 58%,#11977b 100%);padding:20px 16px 24px;border-radius:0 0 28px 28px;box-shadow:0 10px 28px #063d3022}
+.top{max-width:950px;margin:0 auto 12px;align-items:flex-start}
+.logo{font-size:27px;letter-spacing:-.5px;text-shadow:0 2px 8px #003b2c55}
+.sub{color:#d7f5e9;font-size:13px}
+.top>div:last-child{display:flex;justify-content:flex-end;gap:7px;flex-wrap:wrap;max-width:54%}
+.top button{padding:10px 12px;border-radius:13px;box-shadow:0 3px 10px #003b2c22}
+.account{background:#fff;color:#086b57}
+.add{background:#ffd15b;color:#493400}
+.adminBtn{margin-top:0}
+.myBtn{margin-top:0}
+.search{max-width:950px;margin:18px auto 0;background:#ffffff18;border:1px solid #ffffff30;padding:12px;border-radius:19px;backdrop-filter:blur(8px)}
+.search input{border:0!important;border-radius:13px!important;padding:15px 16px!important;box-shadow:0 3px 12px #003b2c16}
+.advanced-search{gap:10px}
+.advanced-search label{color:#e6fff4}
+.advanced-search input{border-radius:11px}
+.favorite-toggle{margin:4px 0 0;border-radius:12px}
+.brand-hero{max-width:950px;margin:16px auto 0;padding:23px 22px;border-radius:25px;background:radial-gradient(circle at 8% 12%,#ffffff24 0 9%,transparent 9.5%),linear-gradient(120deg,#064c39,#087f6b 60%,#13a080);box-shadow:0 12px 30px #075b4025;min-height:158px}
+.brand-hero h2{font-size:25px;line-height:1.4}
+.brand-hero p{max-width:570px;font-size:14px}
+.brand-hero .hero-tag{background:#ffdb73;color:#3b4d2d;box-shadow:0 4px 12px #002b1c22}
+.brand-hero img{width:120px;height:120px}
+main{padding:18px 16px 95px}
+main h3{font-size:18px;color:#174b3d;margin:24px 2px 13px;display:flex;align-items:center;gap:8px}
+#area{border:1px solid #dce9e2;border-radius:14px;box-shadow:0 3px 12px #173d3308;padding:14px;background:#fff}
+.categories{gap:11px}
+.cat{border:1px solid #e3ece7;border-radius:18px;padding:16px 6px 14px;box-shadow:0 4px 14px #174b3d08;transition:transform .18s,border-color .18s,box-shadow .18s;min-height:94px}
+.cat:active{transform:scale(.96)}
+.cat .emoji{width:48px;height:48px;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;border-radius:15px;background:#eaf6f0;font-size:26px}
+.cat strong{color:#254b40;font-size:13px}
+.cat.active{border:2px solid #0b8b70;background:linear-gradient(180deg,#f1fbf6,#e5f6ee);box-shadow:0 6px 18px #087f6b20}
+.filters{padding:3px 0 7px;gap:9px}
+.filters button{border:1px solid #e2ebe6;border-radius:22px;padding:10px 17px;box-shadow:0 2px 8px #173d3308}
+.filters button.active{background:#087f6b;border-color:#087f6b;box-shadow:0 4px 12px #087f6b30}
+.search-tools select{border-radius:12px;border-color:#e0e9e4}
+.search-tools button{border-radius:12px}
+#searchResultsCount{font-weight:bold;color:#648077}
+.listings{gap:13px}
+.item{border:1px solid #e7eee9;border-radius:18px;box-shadow:0 5px 18px #183d3210;overflow:hidden}
+.item:active{transform:scale(.985)}
+.photo{height:164px;background:linear-gradient(135deg,#e6f2eb,#f3f7f4)}
+.photo img{transition:transform .25s}
+.item:hover .photo img{transform:scale(1.035)}
+.info{padding:12px 13px 14px}
+.info strong{line-height:1.55;color:#24483e}
+.price{font-size:18px;color:#087f6b;margin:9px 0}
+.muted{color:#81948c}
+.contact{border-radius:12px}
+.fab{bottom:18px;left:16px;border-radius:30px;padding:15px 21px;background:linear-gradient(135deg,#087f6b,#0b9a7a);box-shadow:0 8px 22px #075b4045;border:2px solid #ffffff55}
+footer{background:#edf4ef;border-radius:24px 24px 0 0;margin-top:20px;color:#71877d}
+@media(max-width:600px){
+ header{padding:17px 13px 21px}
+ .top{gap:12px;align-items:center}
+ .logo{font-size:22px}
+ .sub{font-size:12px}
+ .top>div:last-child{max-width:58%;gap:6px}
+ .top button{font-size:12px;padding:9px 10px}
+ .brand-hero{margin:13px 12px 0;padding:17px 15px;min-height:145px}
+ .brand-hero h2{font-size:20px}
+ .brand-hero p{font-size:12px;line-height:1.65}
+ .brand-hero img{width:82px;height:82px}
+ .brand-hero .hero-tag{font-size:11px;padding:7px 9px}
+ main{padding:14px 12px 90px}
+ main h3{font-size:16px;margin-top:21px}
+ .categories{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .cat{padding:12px 4px;min-height:88px;border-radius:15px}
+ .cat .emoji{width:42px;height:42px;border-radius:13px;font-size:23px}
+ .cat strong{font-size:12px}
+ .listings{gap:9px}
+ .photo{height:135px}
+ .info{padding:10px}
+ .price{font-size:16px}
+}
+@media(min-width:650px){
+ .brand-hero{padding:26px 28px}
+ .categories{grid-template-columns:repeat(5,1fr)}
+ .listings{grid-template-columns:repeat(3,1fr)}
+}
+
 </style>
 </head>
 
