@@ -1,4 +1,3 @@
-
 workflows:
   souq-al-qalamoun:
     name: Souq Al Qalamoun Android Release
@@ -7,21 +6,33 @@ workflows:
 
     environment:
       node: 22.14.0
-      java: 17
+      java: 21
       android_signing:
         - SOUQ_RELEASE
 
     scripts:
+      - name: Install dependencies
+        script: |
+          set -e
+          npm install --no-audit --no-fund
+
       - name: Prepare web application
         script: |
           set -e
-          mkdir -p www
-          cp index.html www/index.html
-          cp manifest.json www/manifest.json
-          cp sw.js www/sw.js
-          cp admob.js www/admob.js
+          npm run build
 
-      - name: Build Android APK
+      - name: Generate Android project
+        script: |
+          set -e
+          npx cap add android
+          npx cap sync android
+
+      - name: Configure permanent release signing
+        script: |
+          set -e
+          node scripts/configure-android-signing.mjs
+
+      - name: Build signed Android APK
         script: |
           set -e
           cd android
