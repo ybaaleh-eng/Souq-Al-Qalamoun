@@ -194,7 +194,7 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
    <button class="add" id="openAd">＋ أضف إعلان</button>
    <br>
    <button class="myBtn hidden" id="openMyAds">📋 إعلاناتي</button>
-   <button class="myBtn hidden" id="openProfile">👤 صورتي الشخصية</button>
+   <button class="myBtn" id="openProfile">👤 صورتي الشخصية</button>
    <button class="myBtn hidden" id="openNotifications">🔔 الإشعارات <span id="notificationBadge" class="notification-badge hidden">0</span></button>
    <button class="adminBtn hidden" id="openAdmin">⚙️ لوحة الإدارة</button>
   </div>
@@ -659,7 +659,7 @@ async function refreshUser(user){
  document.getElementById('openMyAds').classList.toggle(
   'hidden',!user
  );
- document.getElementById('openProfile').classList.toggle('hidden',!user);
+ // زر الصورة ظاهر دائماً؛ عند الضغط يطلب تسجيل الدخول إذا لم يكن المستخدم مسجلاً.
 }
 
 async function ensureUserRecord(user){
