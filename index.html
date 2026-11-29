@@ -1832,7 +1832,7 @@ document.getElementById('wantedForm').addEventListener('submit',async e=>{
   alert('تم نشر طلبك بنجاح، وأصبح ظاهراً للناس في أسواق سوريا للبيع والشراء.');
   document.getElementById('wantedForm').reset();
    syncCityOptions(document.getElementById('wantedArea'),document.getElementById('wantedAreaWrap'),'');
-   document.getElementById('wantedFormWrap')).classList.add('hidden');
+   document.getElementById('wantedFormWrap').classList.add('hidden');
   syncWantedDeal();
   await loadWantedRequests();
  }catch(error){
