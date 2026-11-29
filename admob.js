@@ -1,5 +1,6 @@
 // Souq Al Qalamoun native AdMob banner for Capacitor 7.
 // This file is bundled by esbuild during the Codemagic Android build.
+import { App } from "@capacitor/app";
 import {
   AdMob,
   AdmobConsentStatus,
@@ -9,6 +10,19 @@ import {
 
 (async function startSouqAdMob() {
   const capacitor = window.Capacitor;
+  if (
+    capacitor &&
+    typeof capacitor.isNativePlatform === "function" &&
+    capacitor.isNativePlatform()
+  ) {
+    try {
+      window.souqNativeAppInfo = await App.getInfo();
+      window.dispatchEvent(new Event("souqNativeAppInfoReady"));
+    } catch (error) {
+      console.warn("Souq app version could not be read:", error);
+    }
+  }
+
   if (
     !capacitor ||
     typeof capacitor.isNativePlatform !== "function" ||
