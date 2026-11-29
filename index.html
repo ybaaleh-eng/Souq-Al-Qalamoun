@@ -194,6 +194,7 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
    <button class="add" id="openAd">＋ أضف إعلان</button>
    <br>
    <button class="myBtn hidden" id="openMyAds">📋 إعلاناتي</button>
+   <button class="myBtn hidden" id="openProfile">👤 صورتي الشخصية</button>
    <button class="myBtn hidden" id="openNotifications">🔔 الإشعارات <span id="notificationBadge" class="notification-badge hidden">0</span></button>
    <button class="adminBtn hidden" id="openAdmin">⚙️ لوحة الإدارة</button>
   </div>
@@ -367,6 +368,25 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
  </div>
 </div>
 
+<!-- الملف الشخصي -->
+<div class="modal" id="profileModal">
+ <div class="modalbox">
+  <button class="close" id="closeProfile">✕ إغلاق</button>
+  <h3>👤 صورتي الشخصية</h3>
+  <div class="notice">إضافة الصورة اختيارية، ويمكنك تغييرها أو حذفها بأي وقت.</div>
+  <div style="text-align:center;margin:18px 0">
+   <img id="profilePhotoPreview" alt="صورتك الشخصية" src="" style="width:116px;height:116px;border-radius:50%;object-fit:cover;background:#e7f5f0;border:3px solid #dce5e1;display:none;margin:auto">
+   <div id="profilePhotoPlaceholder" style="width:116px;height:116px;border-radius:50%;background:#e7f5f0;color:#087f6b;display:flex;align-items:center;justify-content:center;font-size:48px;margin:auto">👤</div>
+  </div>
+  <label>اختر صورة من جهازك</label>
+  <input id="profilePhotoFile" type="file" accept="image/jpeg,image/png,image/webp">
+  <div class="muted">JPG أو PNG أو WEBP، وبحجم أقصى 5 ميغابايت.</div>
+  <button class="primary" id="saveProfilePhoto">حفظ الصورة</button>
+  <button class="secondary" id="removeProfilePhoto">حذف الصورة الشخصية</button>
+  <div id="profileMessage" class="muted"></div>
+ </div>
+</div>
+
 <!-- الإشعارات داخل التطبيق -->
 <div class="modal" id="notificationsModal">
  <div class="modalbox">
@@ -433,6 +453,83 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
  document.getElementById('floatingAd').onclick=()=>window.openSouqAd();
  document.getElementById('openAdmin').onclick=()=>window.openSouqAdmin();
  document.getElementById('openMyAds').onclick=()=>window.openSouqMyAds();
+ document.getElementById('openProfile').onclick=()=>window.openSouqProfile();
+ document.getElementById('closeProfile').onclick=()=>document.getElementById('profileModal').style.display='none';
+
+ window.openSouqProfile=async function(){
+  if(!currentUser){alert('يرجى تسجيل الدخول أولاً.');window.showSouqAuth();return;}
+  const modal=document.getElementById('profileModal');
+  const preview=document.getElementById('profilePhotoPreview');
+  const placeholder=document.getElementById('profilePhotoPlaceholder');
+  const file=document.getElementById('profilePhotoFile');
+  document.getElementById('profileMessage').textContent='جارٍ تحميل بيانات حسابك...';
+  file.value='';
+  try{
+   const snap=await getDoc(doc(db,'users',currentUser.uid));
+   const photo=snap.exists()?(snap.data().photoURL||''):'';
+   preview.src=photo;
+   preview.style.display=photo?'block':'none';
+   placeholder.style.display=photo?'none':'flex';
+   document.getElementById('profileMessage').textContent='';
+  }catch(error){
+   document.getElementById('profileMessage').textContent='تعذر تحميل الصورة الحالية.';
+  }
+  modal.style.display='block';
+ };
+
+ document.getElementById('profilePhotoFile').onchange=function(){
+  const file=this.files&&this.files[0];
+  if(!file)return;
+  const preview=document.getElementById('profilePhotoPreview');
+  const placeholder=document.getElementById('profilePhotoPlaceholder');
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){
+   alert('اختر صورة JPG أو PNG أو WEBP.');
+   this.value='';return;
+  }
+  if(file.size>5*1024*1024){
+   alert('حجم الصورة يجب ألا يتجاوز 5 ميغابايت.');
+   this.value='';return;
+  }
+  preview.src=URL.createObjectURL(file);
+  preview.style.display='block';
+  placeholder.style.display='none';
+ };
+
+ document.getElementById('saveProfilePhoto').onclick=async function(){
+  if(!currentUser)return;
+  const file=document.getElementById('profilePhotoFile').files[0];
+  if(!file){alert('اختر صورة أولاً.');return;}
+  this.disabled=true;
+  document.getElementById('profileMessage').textContent='جارٍ رفع الصورة...';
+  try{
+   const ext=file.type==='image/jpeg'?'jpg':file.type==='image/png'?'png':'webp';
+   const path=currentUser.uid+'/profile-'+Date.now()+'.'+ext;
+   const {error}=await supabase.storage.from('ads-images').upload(path,file,{contentType:file.type,upsert:false});
+   if(error)throw new Error('فشل رفع الصورة: '+error.message);
+   const {data}=supabase.storage.from('ads-images').getPublicUrl(path);
+   await setDoc(doc(db,'users',currentUser.uid),{photoURL:data.publicUrl,photoUpdatedAt:serverTimestamp()},{merge:true});
+   document.getElementById('profileMessage').textContent='تم حفظ صورتك الشخصية بنجاح.';
+   document.getElementById('profilePhotoFile').value='';
+  }catch(error){
+   console.error(error);
+   document.getElementById('profileMessage').textContent='تعذر حفظ الصورة: '+(error.message||'خطأ غير معروف');
+  }finally{this.disabled=false;}
+ };
+
+ document.getElementById('removeProfilePhoto').onclick=async function(){
+  if(!currentUser)return;
+  if(!confirm('هل تريد حذف صورتك الشخصية؟'))return;
+  this.disabled=true;
+  try{
+   await setDoc(doc(db,'users',currentUser.uid),{photoURL:'',photoUpdatedAt:serverTimestamp()},{merge:true});
+   document.getElementById('profilePhotoPreview').style.display='none';
+   document.getElementById('profilePhotoPlaceholder').style.display='flex';
+   document.getElementById('profileMessage').textContent='تم حذف صورتك الشخصية.';
+   document.getElementById('profilePhotoFile').value='';
+  }catch(error){
+   document.getElementById('profileMessage').textContent='تعذر حذف الصورة: '+(error.message||'');
+  }finally{this.disabled=false;}
+ };
 
  window.showSouqMessage=function(t){
   document.getElementById('authMessage').textContent=t;
@@ -485,6 +582,7 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
   if(e.target===adminModal)adminModal.style.display='none';
   if(e.target===myAdsModal)myAdsModal.style.display='none';
   if(e.target===notificationsModal)notificationsModal.style.display='none';
+  if(e.target===document.getElementById('profileModal'))document.getElementById('profileModal').style.display='none';
  });
 })();
 </script>
@@ -634,6 +732,7 @@ async function refreshUser(user){
  document.getElementById('openMyAds').classList.toggle(
   'hidden',!user
  );
+ document.getElementById('openProfile').classList.toggle('hidden',!user);
 }
 
 async function ensureUserRecord(user){
