@@ -26,6 +26,7 @@ workflows:
           set -e
           npx cap add android
           npx cap sync android
+          node scripts/configure-admob-android.mjs
 
       - name: Configure Android SDK path
         script: |
