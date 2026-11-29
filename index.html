@@ -1153,11 +1153,11 @@ function render(){
  const maxValue=document.getElementById('maxPrice').value;
  const minPrice=minValue===''?null:Number(minValue);
  const maxPrice=maxValue===''?null:Number(maxValue);
- const subtypeFilter=document.getElementById('listingSubtypeFilter')?.value||'';
  const sort=document.getElementById('listingSort')?.value||'newest';
  const box=document.getElementById('listings');
  const count=document.getElementById('searchResultsCount');
  syncListingSubtypeFilter();
+ const subtypeFilter=document.getElementById('listingSubtypeFilter')?.value||'';
 
  if(!selected){
   if(count)count.textContent='';
