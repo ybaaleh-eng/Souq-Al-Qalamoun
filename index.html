@@ -197,7 +197,7 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
    <button class="danger hidden" id="logoutBtn">تسجيل الخروج</button>
    <button class="myBtn hidden" id="openMyAds">إعلاناتي</button>
    <button class="myBtn hidden" id="openProfile">صورتي الشخصية</button>
-   <button class="myBtn hidden" id="openNotifications">الإشعارات</button>
+   <button class="myBtn hidden" id="openNotifications">🔔 الإشعارات <span id="notificationBadge" class="notification-badge hidden">0</span></button>
   </div>
  </div>
  <div class="search">
@@ -881,8 +881,10 @@ function renderSouqNotifications(){
  const list=document.getElementById('notificationsList');
  const badge=document.getElementById('notificationBadge');
  const unread=notificationsCache.filter(n=>!n.read).length;
- badge.textContent=unread>99?'99+':String(unread);
- badge.classList.toggle('hidden',unread===0);
+ if(badge){
+  badge.textContent=unread>99?'99+':String(unread);
+  badge.classList.toggle('hidden',unread===0);
+ }
  if(!notificationsCache.length){list.innerHTML='<div class="empty">🔕 ما عندك إشعارات حالياً.</div>';return;}
  const sorted=notificationsCache.slice().sort((a,b)=>{
   const at=a.createdAt?.toMillis?a.createdAt.toMillis():0;
