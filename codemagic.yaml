@@ -32,6 +32,11 @@ workflows:
           set -e
           echo "sdk.dir=$ANDROID_SDK_ROOT" > android/local.properties
 
+      - name: Generate branded Android launcher icon
+        script: |
+          set -e
+          node scripts/prepare-android-icon.mjs
+
       - name: Configure permanent release signing
         script: |
           set -e
