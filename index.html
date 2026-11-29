@@ -159,6 +159,7 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
   </div>
   <div>
    <button class="account" id="openAuth">دخول / تسجيل</button>
+   <button class="danger hidden" id="logoutBtn">تسجيل الخروج</button>
    <button class="add" id="openAd">＋ أضف إعلان</button>
    <br>
    <button class="myBtn hidden" id="openMyAds">📋 إعلاناتي</button>
@@ -214,7 +215,7 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
    <input id="loginPassword" type="password" placeholder="كلمة المرور">
    <button class="primary" id="loginBtn">تسجيل الدخول</button>
    <button class="secondary" id="showRegister">إنشاء حساب جديد</button>
-   <button class="secondary" id="showPhone">دخول برقم الهاتف</button>
+   <button class="secondary" id="forgotPasswordBtn">نسيت كلمة المرور؟</button>
   </section>
 
   <section id="registerPanel" class="panel">
@@ -229,20 +230,6 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
    <button class="secondary" id="showLogin">العودة للدخول</button>
   </section>
 
-  <section id="phonePanel" class="panel">
-   <h3>📱 الدخول برقم الهاتف</h3>
-   <div class="notice">اكتب الرقم بالصيغة الدولية، مثلاً: +9639XXXXXXXX</div>
-   <label>رقم الهاتف</label>
-   <input id="phoneNumber" type="tel" placeholder="+9639XXXXXXXX" dir="ltr">
-   <div id="recaptcha-container"></div>
-   <button class="primary" id="sendCodeBtn">إرسال رمز التحقق SMS</button>
-   <div id="otpArea" class="hidden">
-    <label>رمز التحقق</label>
-    <input id="phoneCode" inputmode="numeric">
-    <button class="primary" id="verifyCodeBtn">تأكيد الرمز والدخول</button>
-   </div>
-   <button class="secondary" id="backEmail">العودة للدخول بالإيميل</button>
-  </section>
   <div id="authMessage" class="muted"></div>
  </div>
 </div>
@@ -350,7 +337,7 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
  const adModal=document.getElementById('adModal');
  const adminModal=document.getElementById('adminModal');
  const myAdsModal=document.getElementById('myAdsModal');
- const panels=['loginPanel','registerPanel','phonePanel'];
+ const panels=['loginPanel','registerPanel'];
 
  function showPanel(id){
   panels.forEach(p=>document.getElementById(p).classList.toggle('active',p===id));
@@ -364,8 +351,6 @@ footer{text-align:center;padding:25px;color:#80918a;font-size:12px}
  document.getElementById('closeAuth').onclick=()=>authModal.style.display='none';
  document.getElementById('showRegister').onclick=()=>showPanel('registerPanel');
  document.getElementById('showLogin').onclick=()=>showPanel('loginPanel');
- document.getElementById('showPhone').onclick=()=>showPanel('phonePanel');
- document.getElementById('backEmail').onclick=()=>showPanel('loginPanel');
 
  document.getElementById('closeAd').onclick=()=>adModal.style.display='none';
  document.getElementById('closeAdmin').onclick=()=>adminModal.style.display='none';
@@ -437,8 +422,7 @@ from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import {
  getAuth,createUserWithEmailAndPassword,
  signInWithEmailAndPassword,onAuthStateChanged,
- signOut,RecaptchaVerifier,
- signInWithPhoneNumber
+ sendPasswordResetEmail,signOut
 }
 from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
@@ -475,8 +459,6 @@ let ads=[];
 let myAds=[];
 let selected='الكل';
 let filter='الكل';
-let confirmationResult=null;
-let recaptcha=null;
 let editingAdId=null;
 let editingOldImages=[];
 let detailPhotos=[];
@@ -564,6 +546,7 @@ async function refreshUser(user){
  window.souqVerified=isVerified(user);
 
  document.getElementById('openAuth').textContent=user?'حسابي ✓':'دخول / تسجيل';
+ document.getElementById('logoutBtn').classList.toggle('hidden',!user);
 
  document.getElementById('openAdmin').classList.toggle(
   'hidden',!window.souqIsAdmin
@@ -630,38 +613,29 @@ document.getElementById('loginBtn').onclick=async()=>{
  }catch(error){showError(error);}
 };
 
-document.getElementById('sendCodeBtn').onclick=async function(){
- const phone=document.getElementById('phoneNumber').value.trim();
- if(!/^\+[1-9]\d{7,14}$/.test(phone)){
-  window.showSouqMessage('اكتب الرقم بالصيغة الدولية.');
+document.getElementById('forgotPasswordBtn').onclick=async()=>{
+ const email=document.getElementById('loginEmail').value.trim();
+ if(!email){
+  window.showSouqMessage('اكتب بريدك الإلكتروني أولاً، ثم اضغط نسيت كلمة المرور.');
   return;
  }
- this.disabled=true;
  try{
-  if(recaptcha){recaptcha.clear();recaptcha=null;}
-  recaptcha=new RecaptchaVerifier(auth,'recaptcha-container',{size:'normal'});
-  await recaptcha.render();
-  confirmationResult=await signInWithPhoneNumber(auth,phone,recaptcha);
-  document.getElementById('otpArea').classList.remove('hidden');
-  window.showSouqMessage('تم إرسال رمز التحقق.');
+  await sendPasswordResetEmail(auth,email);
+  window.showSouqMessage('إذا كان البريد مسجلاً، ستصلك رسالة فيها رابط إعادة تعيين كلمة المرور.');
  }catch(error){
   showError(error);
-  if(recaptcha){recaptcha.clear();recaptcha=null;}
- }finally{this.disabled=false;}
+ }
 };
 
-document.getElementById('verifyCodeBtn').onclick=async()=>{
- const code=document.getElementById('phoneCode').value.trim();
- if(!confirmationResult||!code){
-  window.showSouqMessage('أدخل رمز التحقق.');
-  return;
- }
+document.getElementById('logoutBtn').onclick=async()=>{
  try{
-  const result=await confirmationResult.confirm(code);
-  await refreshUser(result.user);
-  document.getElementById('authModal').style.display='none';
-  alert('تم تسجيل الدخول بنجاح.');
- }catch(error){showError(error);}
+  await signOut(auth);
+  document.getElementById('adminModal').style.display='none';
+  document.getElementById('myAdsModal').style.display='none';
+  alert('تم تسجيل الخروج بنجاح.');
+ }catch(error){
+  showError(error);
+ }
 };
 
 document.getElementById('adminLogout').onclick=async()=>{
