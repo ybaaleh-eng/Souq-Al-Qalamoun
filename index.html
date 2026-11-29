@@ -421,6 +421,11 @@ footer{background:#edf4ef;border-radius:24px 24px 0 0;margin-top:20px;color:#718
  <div class="listings" id="listings">
   <div class="empty">⏳ جارٍ تحميل الإعلانات...</div>
  </div>
+
+ <section class="wanted-banner">
+  <div><strong>📣 عم تدور على شي؟</strong><small>انشر طلبك وخلي أصحاب العروض يتواصلوا معك</small></div>
+  <button type="button" id="openWantedRequests">طلبات الشراء والاستئجار</button>
+ </section>
 </main>
 
 <button class="fab" id="floatingAd">＋ أضف إعلانك</button>
@@ -623,6 +628,42 @@ footer{background:#edf4ef;border-radius:24px 24px 0 0;margin-top:20px;color:#718
  </div>
 </div>
 
+
+<!-- طلبات الشراء والاستئجار -->
+<div class="modal" id="wantedModal">
+ <div class="modalbox wanted-modalbox">
+  <button class="close" id="closeWanted">✕ إغلاق</button>
+  <h3>📣 طلبات الشراء والاستئجار</h3>
+  <div class="notice">اعرض الشي اللي عم تدور عليه، وخلي أصحاب العروض المناسبة يتواصلوا معك مباشرة.</div>
+  <button class="primary" id="showWantedForm">＋ أضف طلب جديد</button>
+  <div id="wantedFormWrap" class="hidden">
+   <form id="wantedForm" class="wanted-form">
+    <label>شو نوع الطلب؟</label>
+    <select id="wantedDeal" required><option value="شراء">مطلوب للشراء</option><option value="استئجار">مطلوب للاستئجار</option></select>
+    <label>القسم المطلوب</label>
+    <select id="wantedCategory" required></select>
+    <label>المنطقة</label>
+    <select id="wantedArea" required>
+     <option value="">اختر المنطقة</option><option>الرحيبة</option><option>معضمية القلمون</option><option>جيرود</option><option>القطيفة</option>
+    </select>
+    <label>عنوان الطلب</label>
+    <input id="wantedTitle" maxlength="90" required placeholder="مثلاً: مطلوب شقة غرفتين في الرحيبة">
+    <div class="wanted-budget">
+     <div><label>أقل ميزانية (اختياري)</label><input id="wantedMin" type="number" min="0" placeholder="من"></div>
+     <div><label>أعلى ميزانية (اختياري)</label><input id="wantedMax" type="number" min="0" placeholder="إلى"></div>
+    </div>
+    <label>تفاصيل الطلب</label>
+    <textarea id="wantedDescription" rows="3" maxlength="700" placeholder="اكتب المواصفات أو التفاصيل المطلوبة..."></textarea>
+    <label>رقم الهاتف أو واتساب</label>
+    <input id="wantedPhone" type="tel" maxlength="25" required placeholder="رقم التواصل">
+    <button class="primary" id="publishWanted" type="submit">نشر الطلب</button>
+    <button class="secondary" id="cancelWantedForm" type="button">إلغاء</button>
+   </form>
+  </div>
+  <div class="wanted-list-heading"><strong>الطلبات المنشورة</strong><button class="secondary" id="refreshWanted" type="button">🔄 تحديث</button></div>
+  <div id="wantedRequestsList"><div class="empty">اضغط تحديث لعرض الطلبات.</div></div>
+ </div>
+</div>
 <script>
 (function(){
  const authModal=document.getElementById('authModal');
@@ -1598,6 +1639,113 @@ document.getElementById('detailModal').addEventListener('click',e=>{
  }
 });
 
+
+/* طلبات الشراء والاستئجار */
+const wantedModal=document.getElementById('wantedModal');
+const wantedCategory=document.getElementById('wantedCategory');
+categories.forEach(c=>wantedCategory.add(new Option(c[1],c[1])));
+function syncWantedDeal(){
+ const rent=document.getElementById('wantedDeal').value==='استئجار';
+ const realEstate= wantedCategory.value==='عقارات';
+ if(rent&&!realEstate)wantedCategory.value='عقارات';
+ Array.from(wantedCategory.options).forEach(o=>{
+  if(o.value)o.disabled=rent&&o.value!=='عقارات';
+ });
+}
+document.getElementById('wantedDeal').addEventListener('change',syncWantedDeal);
+wantedCategory.addEventListener('change',syncWantedDeal);
+function openWantedRequests(){
+ wantedModal.style.display='block';
+ document.getElementById('wantedFormWrap').classList.add('hidden');
+ document.getElementById('wantedForm').reset();
+ syncWantedDeal();
+ loadWantedRequests();
+}
+document.getElementById('openWantedRequests').onclick=openWantedRequests;
+document.getElementById('closeWanted').onclick=()=>wantedModal.style.display='none';
+document.getElementById('showWantedForm').onclick=()=>{
+ if(!currentUser){alert('سجّل الدخول أولاً حتى تتمكن من نشر طلب.');window.showSouqAuth();return;}
+ document.getElementById('wantedFormWrap').classList.remove('hidden');
+ document.getElementById('wantedForm').scrollIntoView({behavior:'smooth',block:'start'});
+};
+document.getElementById('cancelWantedForm').onclick=()=>{
+ document.getElementById('wantedFormWrap').classList.add('hidden');
+ document.getElementById('wantedForm').reset();
+ syncWantedDeal();
+};
+document.getElementById('refreshWanted').onclick=loadWantedRequests;
+async function loadWantedRequests(){
+ const box=document.getElementById('wantedRequestsList');
+ box.innerHTML='<div class="empty">⏳ جارٍ تحميل الطلبات...</div>';
+ try{
+  const snap=await getDocs(collection(db,'wantedRequests'));
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()}))
+   .filter(x=>x.status!=='closed'&&x.status!=='deleted')
+   .sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  if(!rows.length){box.innerHTML='<div class="empty">ما في طلبات منشورة حالياً. كن أول شخص ينشر طلبه!</div>';return;}
+  box.innerHTML=rows.map(r=>{
+   const mine=currentUser&&r.uid===currentUser.uid;
+   const kind=r.deal==='استئجار'?'مطلوب للاستئجار':'مطلوب للشراء';
+   const budget=(r.minBudget||r.maxBudget)?'الميزانية: '+(r.minBudget?Number(r.minBudget).toLocaleString('ar'):'—')+' إلى '+(r.maxBudget?Number(r.maxBudget).toLocaleString('ar'):'—'):'الميزانية غير محددة';
+   const digits=String(r.phone||'').replace(/[^0-9]/g,'');
+   const wa=digits?'https://wa.me/'+digits+'?text='+encodeURIComponent('مرحبا، شفت طلبك في سوق القلمون: '+(r.title||'')):'#';
+   const date=r.createdAt?.toDate?r.createdAt.toDate().toLocaleDateString('ar-SY'):'';
+   return '<article class="wanted-card"><div class="wanted-card-top"><span class="wanted-kind '+(r.deal==='استئجار'?'rent':'buy')+'">'+kind+'</span><span class="wanted-area">📍 '+safe(r.area)+'</span></div><h4>'+safe(r.title)+'</h4><div class="wanted-meta">'+safe(r.category)+' · '+budget+'</div><p>'+safe(r.description||'لا توجد تفاصيل إضافية.')+'</p><div class="wanted-card-bottom"><small>'+safe(r.displayName||'مستخدم سوق القلمون')+(date?' · '+safe(date):'')+'</small><div class="wanted-actions">'+(mine?'<button type="button" class="danger" data-wanted-delete="'+safe(r.id)+'">حذف طلبي</button>':'<a href="tel:'+safe(r.phone)+'">اتصال</a><a href="'+wa+'" target="_blank" rel="noopener">واتساب</a>')+'</div></div></article>';
+  }).join('');
+ }catch(error){
+  console.error('Wanted requests load error:',error);
+  box.innerHTML='<div class="empty">تعذر تحميل الطلبات. قد تحتاج قواعد Firestore إلى السماح بقراءة مجموعة wantedRequests.</div>';
+ }
+}
+document.getElementById('wantedForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!currentUser){alert('سجّل الدخول أولاً.');window.showSouqAuth();return;}
+ const deal=document.getElementById('wantedDeal').value;
+ const category=wantedCategory.value;
+ const area=document.getElementById('wantedArea').value;
+ const title=document.getElementById('wantedTitle').value.trim();
+ const minRaw=document.getElementById('wantedMin').value;
+ const maxRaw=document.getElementById('wantedMax').value;
+ const minBudget=minRaw===''?null:Number(minRaw);
+ const maxBudget=maxRaw===''?null:Number(maxRaw);
+ const phone=document.getElementById('wantedPhone').value.trim();
+ if(deal==='استئجار'&&category!=='عقارات'){alert('طلبات الاستئجار متاحة للعقارات فقط.');return;}
+ if(minBudget!==null&&minBudget<0||maxBudget!==null&&maxBudget<0||minBudget!==null&&maxBudget!==null&&maxBudget<minBudget){alert('تأكد من صحة حدود الميزانية.');return;}
+ const btn=document.getElementById('publishWanted');
+ btn.disabled=true;btn.textContent='جارٍ نشر الطلب...';
+ try{
+  await addDoc(collection(db,'wantedRequests'),{
+   uid:currentUser.uid,
+   displayName:currentUser.displayName||'مستخدم سوق القلمون',
+   deal,category,area,title,minBudget,maxBudget,
+   description:document.getElementById('wantedDescription').value.trim(),
+   phone,status:'active',createdAt:serverTimestamp(),updatedAt:serverTimestamp()
+  });
+  alert('تم نشر طلبك بنجاح، وأصبح ظاهراً للناس في سوق القلمون.');
+  document.getElementById('wantedForm').reset();
+  document.getElementById('wantedFormWrap').classList.add('hidden');
+  syncWantedDeal();
+  await loadWantedRequests();
+ }catch(error){
+  console.error('Wanted request publish error:',error);
+  alert(error.code==='permission-denied'?'قواعد Firestore لا تسمح بنشر الطلبات بعد. يلزم إضافة قاعدة wantedRequests.':'تعذر نشر الطلب: '+(error.message||'خطأ غير معروف'));
+ }finally{btn.disabled=false;btn.textContent='نشر الطلب';}
+});
+document.getElementById('wantedRequestsList').addEventListener('click',async e=>{
+ const btn=e.target.closest('[data-wanted-delete]');
+ if(!btn||!currentUser)return;
+ if(!confirm('هل تريد حذف طلبك نهائياً؟'))return;
+ btn.disabled=true;
+ try{
+  const ref=doc(db,'wantedRequests',btn.dataset.wantedDelete);
+  const snap=await getDoc(ref);
+  if(!snap.exists()||snap.data().uid!==currentUser.uid)throw new Error('لا يمكنك حذف هذا الطلب.');
+  await deleteDoc(ref);
+  await loadWantedRequests();
+ }catch(error){alert('تعذر حذف الطلب: '+(error.message||''));btn.disabled=false;}
+});
+wantedModal.addEventListener('click',e=>{if(e.target===wantedModal)wantedModal.style.display='none';});
+
 /* متابعة الإعلانات المنشورة مباشرة من Firestore */
 let publicAdsUnsubscribe=null;
 function loadAds(){
@@ -2209,6 +2357,32 @@ if("serviceWorker" in navigator){
  window.addEventListener('focus',checkForRelease);
 })();
 </script>
+
+
+<style>
+.wanted-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 8px;padding:16px;border:1px solid #d8ebe0;border-radius:18px;background:linear-gradient(115deg,#e9f7ef,#fff);box-shadow:0 5px 16px #174b3d0b}
+.wanted-banner strong{display:block;color:#15513e;font-size:15px}
+.wanted-banner small{display:block;color:#70867b;font-size:12px;margin-top:5px;line-height:1.6}
+.wanted-banner button{background:#087f6b;color:#fff;border-radius:12px;padding:12px 14px;white-space:nowrap}
+.wanted-modalbox{max-width:620px}
+.wanted-form{margin-top:14px;padding:14px;background:#f7faf8;border:1px solid #e4eee7;border-radius:16px}
+.wanted-budget{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.wanted-list-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 0 10px}
+.wanted-list-heading strong{color:#194b3b}
+.wanted-list-heading button{width:auto;margin:0;padding:8px 11px}
+.wanted-card{padding:14px;margin:11px 0;border:1px solid #e2ece5;border-radius:16px;background:#fff;box-shadow:0 4px 13px #153f2d0b}
+.wanted-card-top,.wanted-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.wanted-kind{padding:6px 10px;border-radius:18px;font-size:11px;font-weight:bold}
+.wanted-kind.buy{background:#e4f5ec;color:#08734f}
+.wanted-kind.rent{background:#fff2cf;color:#805b00}
+.wanted-area,.wanted-meta,.wanted-card small{font-size:11px;color:#778a80}
+.wanted-card h4{margin:11px 0 6px;color:#1b4537;font-size:16px}
+.wanted-card p{margin:9px 0 13px;color:#52695e;font-size:13px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.wanted-actions{display:flex;gap:7px;flex-wrap:wrap}
+.wanted-actions a,.wanted-actions button{display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;border-radius:10px;text-decoration:none;background:#e7f5f0;color:#087f6b;font-size:12px;font-weight:bold}
+.wanted-actions button{background:#fff0f0;color:#a52b42}
+@media(max-width:440px){.wanted-banner{align-items:flex-start;flex-direction:column}.wanted-banner button{width:100%}.wanted-budget{grid-template-columns:1fr}.wanted-card-bottom{align-items:flex-start;flex-direction:column}}
+</style>
 
 </body>
 </html>
