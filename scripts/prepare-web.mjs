@@ -1,0 +1,20 @@
+import { mkdir, copyFile, rm } from "node:fs/promises";
+import { build } from "esbuild";
+
+await rm("www", { recursive: true, force: true });
+await mkdir("www", { recursive: true });
+
+for (const file of ["index.html", "manifest.json", "sw.js"]) {
+  await copyFile(file, `www/${file}`);
+}
+
+await build({
+  entryPoints: ["admob.js"],
+  outfile: "www/admob.bundle.js",
+  bundle: true,
+  format: "esm",
+  platform: "browser",
+  target: ["es2020"]
+});
+
+console.log("Web files and AdMob bundle are ready in www/.");
