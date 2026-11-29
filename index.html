@@ -1406,7 +1406,7 @@ if("serviceWorker" in navigator){
  if(!notice || !textBox || !dismiss || !link) return;
 
  function releaseBuildNumber(body){
-  const match=String(body||'').match(/(?:Android\\s+build(?:\\s+number)?|Build(?:\\s+number)?)\\s*[:#]\\s*(\\d+)/i);
+  const match=String(body||'').match(/(?:Android\s+build(?:\s+number)?|Build(?:\s+number)?)\s*[:#]\s*(\d+)/i);
   return match ? Number(match[1]) : null;
  }
  async function waitForInstalledBuild(){
