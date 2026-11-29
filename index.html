@@ -400,7 +400,7 @@ footer{background:#edf4ef;border-radius:24px 24px 0 0;margin-top:20px;color:#718
    <article class="fx-card"><span>🏦 السعر الرسمي – المصرف المركزي</span><strong id="fxOfficialRate">جارٍ التحميل...</strong><small id="fxOfficialMeta">شراء / مبيع</small></article>
    <article class="fx-card market"><span>📊 سعر السوق</span><strong id="fxMarketRate">جارٍ التحميل...</strong><small id="fxMarketMeta">شراء / مبيع</small></article>
   </div>
-  <div class="fx-converter"><strong>🧮 حاسبة تحويل العملات</strong><div class="fx-convert-row"><input id="fxAmount" type="number" min="0" step="any" value="100" inputmode="decimal" aria-label="المبلغ المراد تحويله"><select id="fxDirection" aria-label="اتجاه التحويل"><option value="USD_SYP">دولار ← ليرة سورية</option><option value="SYP_USD">ليرة سورية ← دولار</option></select></div><div class="fx-result" id="fxResult" aria-live="polite">بانتظار سعر الصرف...</div></div>
+  <div class="fx-converter"><strong>🧮 حاسبة تحويل العملات</strong><div class="fx-convert-row"><input id="fxAmount" type="number" min="0" step="any" value="100" inputmode="decimal" aria-label="المبلغ المراد تحويله"><select id="fxDirection" aria-label="اتجاه التحويل"><option value="USD_SYP">من الدولار إلى الليرة</option><option value="SYP_USD">من الليرة إلى الدولار</option></select></div><div class="fx-result" id="fxResult" aria-live="polite">بانتظار سعر الصرف...</div></div>
   <div class="fx-foot"><span id="fxUpdatedAt">يتم جلب آخر سعر متاح...</span><a href="https://lirascope.syria-cloud.sy/ar/api-docs" target="_blank" rel="noopener">مصدر أسعار الصرف</a></div>
   <div class="fx-disclaimer">الأسعار إرشادية وقد تختلف حسب المنطقة والصراف. يرجى التأكد قبل إتمام أي عملية.</div>
  </section>
@@ -2564,7 +2564,7 @@ if("serviceWorker" in navigator){
   const btn=$('fxRefresh');btn.disabled=true;btn.textContent='جارٍ التحديث...';
   try{
    let cache=null;try{cache=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
-   const today=new Date().toLocaleDateString('en-CA');
+   const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
    if(!force&&cache?.date===today&&cache.data){render(cache.data,true);return;}
    const res=await fetch(API,{headers:{Accept:'application/json'},cache:'no-store'});
    if(!res.ok)throw new Error('HTTP '+res.status);
