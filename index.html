@@ -1441,7 +1441,7 @@ function render(){
    '<strong class="listing-title">'+safe(a.title)+'</strong>'+
    '<div class="listing-price-row"><div class="price">'+Number(a.price||0).toLocaleString('ar')+'</div><span class="listing-price-caption">'+(isRent?'سعر الإيجار':'السعر')+'</span></div>'+
    '<div class="listing-meta"><span>📍 '+safe(a.area)+'</span>'+(a.subtype?'<span>🏷️ '+safe(a.subtype)+'</span>':'')+carMeta+'</div>'+
-   '<div class="listing-open">👁️ عرض تفاصيل الإعلان</div><div class="listing-views" data-card-views="'+safe(a.id)+'">👁️ '+Number(a.views||0).toLocaleString('ar')+' مشاهدة</div></div></div>';
+   '<div class="listing-open">👁️ عرض تفاصيل الإعلان</div><div class="listing-views" data-card-views="'+safe(a.id)+'">👁️ ${Number(a.views||0).toLocaleString('ar')} مشاهدة</div></div></div>';
  }).join('');
 }
 
