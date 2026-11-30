@@ -41,6 +41,26 @@ section{padding:72px 0}.section-head{text-align:center;max-width:680px;margin:0 
 footer{background:#073e30;color:#d6e9df;padding:34px 0 24px;margin-top:30px}.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}.foot strong{font-size:18px;color:#fff}.foot small{color:#b7d0c3}
 @media(max-width:760px){.navlinks{display:none}.hero{grid-template-columns:1fr;padding:42px 25px 30px;text-align:center;min-height:0}.hero p{margin-left:auto;margin-right:auto}.hero-actions{justify-content:center}.hero-art{min-height:250px}.market-card{width:260px}.chip-one{right:5%}.chip-two{left:5%}.categories{grid-template-columns:repeat(3,1fr)}.features{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:14px 6px}.stat strong{font-size:17px}.stat span{font-size:10px}section{padding:54px 0}}
 @media(max-width:420px){.wrap{width:min(100% - 24px,1120px)}nav{height:66px}.brand{font-size:15px}.logo{width:39px;height:39px}.nav-cta{padding:10px 12px;font-size:12px}.hero{border-radius:22px;padding:34px 17px 25px}.hero p{font-size:14px}.btn{padding:11px 14px;font-size:13px}.categories{gap:8px}.category{padding:15px 5px}.category i{width:46px;height:46px;font-size:23px}.category b{font-size:12px}.cta{padding:32px 17px}.cta h2{font-size:24px}}
+
+/* إعلانات التطبيق المباشرة */
+.syria-flag{display:inline-block;width:25px;height:17px;vertical-align:-3px;border:1px solid #d7dfd9;border-radius:2px;overflow:hidden;position:relative;background:linear-gradient(to bottom,#159447 0 33.33%,#fff 33.33% 66.66%,#111 66.66% 100%)}
+.syria-flag:before{content:"★ ★ ★";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#e32636;font-size:6px;letter-spacing:0;white-space:pre;direction:ltr}
+.live-ads{padding:58px 0 24px}
+.live-ads-head{display:flex;align-items:end;justify-content:space-between;gap:14px;margin-bottom:18px}
+.live-ads-head h2{margin:5px 0;color:var(--ink);font-size:clamp(23px,3vw,32px)}
+.live-ads-head p{margin:0;color:var(--muted);font-size:13px}
+.live-status{font-size:11px;color:var(--green2);background:var(--mint);border-radius:20px;padding:7px 11px;white-space:nowrap}
+.live-ads-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.live-ad{background:#fff;border:1px solid #e5eee8;border-radius:17px;overflow:hidden;box-shadow:0 5px 16px #143d2c08;min-width:0}
+.live-ad-photo{height:155px;background:#edf4ef;display:grid;place-items:center;overflow:hidden;color:#7c9185;font-size:35px}
+.live-ad-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.live-ad-info{padding:12px}
+.live-ad-title{font-weight:800;font-size:14px;line-height:1.5;min-height:42px;color:var(--ink);overflow-wrap:anywhere}
+.live-ad-price{color:var(--green2);font-weight:900;font-size:17px;margin:7px 0}
+.live-ad-meta{color:var(--muted);font-size:11px;line-height:1.8;min-height:38px}
+.live-ad-link{display:block;text-align:center;background:var(--mint);color:var(--green);padding:9px;border-radius:10px;font-size:12px;font-weight:bold;margin-top:10px}
+.live-empty{grid-column:1/-1;background:#fff;border:1px dashed #cbded1;border-radius:16px;padding:25px;text-align:center;color:var(--muted);font-size:13px}
+@media(max-width:760px){.live-ads-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.live-ad-photo{height:135px}.live-ads-head{align-items:flex-start;flex-direction:column}}
 </style>
 </head>
 <body>
@@ -52,7 +72,7 @@ footer{background:#073e30;color:#d6e9df;padding:34px 0 24px;margin-top:30px}.foo
 </nav>
 <header class="hero">
  <div class="hero-copy">
-  <span class="eyebrow">🇸🇾 سوق إلكتروني سوري</span>
+  <span class="eyebrow"><span class="syria-flag" role="img" aria-label="علم سوريا الجديد"></span> سوق إلكتروني سوري</span>
   <h1>كل سوريا<br><span>بسوق واحد</span></h1>
   <p>بدك تبيع؟ تشتري؟ تلاقي عقار أو سيارة أو غرض مستعمل؟ أسواق سوريا بتجمع البائعين والمشترين بمكان واحد وبكل سهولة.</p>
   <div class="hero-actions"><a class="btn btn-primary" href="https://github.com/ybaaleh-eng/Souq-Al-Qalamoun/releases/tag/v.1.0.0" target="_blank" rel="noopener">⬇️ حمّل التطبيق للأندرويد</a><a class="btn btn-outline" href="../">افتح السوق الآن</a><a class="btn btn-outline" href="#categories">تصفّح الأقسام</a></div>
@@ -65,6 +85,10 @@ footer{background:#073e30;color:#d6e9df;padding:34px 0 24px;margin-top:30px}.foo
 </header>
 <section style="padding-bottom:30px">
  <div class="stats"><div class="stat"><strong>كل سوريا</strong><span>منصة واحدة لكل المحافظات</span></div><div class="stat"><strong>أقسام متنوعة</strong><span>كل احتياجاتك بمكان واحد</span></div><div class="stat"><strong>بسهولة</strong><span>انشر إعلانك وتواصل مباشرة</span></div></div>
+</section>
+<section class="live-ads" id="latestAds">
+ <div class="live-ads-head"><div><small style="color:var(--green2);font-weight:bold">من التطبيق مباشرة</small><h2>أحدث الإعلانات في سوريا</h2><p>كل إعلان منشور بالتطبيق بيظهر هون تلقائياً.</p></div><span class="live-status" id="liveAdsStatus">⏳ جارٍ الاتصال بالسوق...</span></div>
+ <div class="live-ads-grid" id="liveAdsGrid" aria-live="polite"><div class="live-empty">جارٍ تحميل أحدث الإعلانات...</div></div>
 </section>
 <section id="categories">
  <div class="section-head"><small>تصفّح السوق</small><h2>شو عم تدور عليه؟</h2><p>اختار القسم المناسب وبلّش دور على اللي بدك ياه.</p></div>
@@ -84,6 +108,7 @@ footer{background:#073e30;color:#d6e9df;padding:34px 0 24px;margin-top:30px}.foo
  <div class="cta"><h2>جاهز تبيع أو تشتري؟</h2><p>افتح أسواق سوريا، تصفّح الإعلانات أو انشر إعلانك وخلّي فرصتك توصل للناس.</p><div class="hero-actions" style="justify-content:center"><a class="btn btn-primary" href="https://github.com/ybaaleh-eng/Souq-Al-Qalamoun/releases/tag/v.1.0.0" target="_blank" rel="noopener">⬇️ تحميل تطبيق أندرويد</a><a class="btn btn-outline" style="background:#075b43;color:white;border-color:#075b43" href="../">افتح السوق الآن ←</a></div></div>
 </section>
 </div>
-<footer><div class="wrap foot"><div><strong>أسواق سوريا للبيع والشراء</strong><br><small>كل سوريا بسوق واحد 🇸🇾</small></div><small>© 2026 أسواق سوريا — جميع الحقوق محفوظة</small></div></footer>
+<footer><div class="wrap foot"><div><strong>أسواق سوريا للبيع والشراء</strong><br><small>كل سوريا بسوق واحد <span class="syria-flag" role="img" aria-label="علم سوريا الجديد"></span></small></div><small>© 2026 أسواق سوريا — جميع الحقوق محفوظة</small></div></footer>
+<script type="module" src="./ads.js"></script>
 </body>
 </html>
