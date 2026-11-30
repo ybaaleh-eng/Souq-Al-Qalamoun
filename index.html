@@ -1307,24 +1307,27 @@ function showChatListView(){
  document.getElementById('chatBackButton').style.display='none';
  document.getElementById('chatHeaderTitle').textContent='💬 محادثاتي';
 }
-function renderChatList(items){
+async function renderChatList(items){
  const box=document.getElementById('chatListPanel');
  const uid=currentUser?.uid;
  items=(items||[]).filter(item=>uid&&Array.isArray(item.data?.participants)&&item.data.participants.includes(uid));
  if(!items.length){box.innerHTML='<div class="chat-empty">ما عندك محادثات لسا. افتح أي إعلان واضغط «مراسلة صاحب الإعلان» لتبدأ أول محادثة.</div>';return;}
- box.innerHTML=items.map(item=>{
+ const rows=await Promise.all(items.map(async item=>{
   const d=item.data;
-  const otherUid=(d.participants||[]).find(id=>id!==currentUser?.uid)||'';
+  const otherUid=(d.participants||[]).find(id=>id!==uid)||'';
   let name=(d.participantNames&&d.participantNames[otherUid])||'مستخدم أسواق سوريا';
   if(name==='صاحب الإعلان'||name==='مستخدم أسواق سوريا'){
-   // الاسم الظاهر لصاحب الإعلان محفوظ في وثيقة الإعلان العامة.
-   name=d.ownerDisplayName||name;
+   try{
+    if(d.adId){const adSnap=await getDoc(doc(db,'ads',d.adId));if(adSnap.exists())name=(adSnap.data().ownerDisplayName||adSnap.data().displayName||'').trim()||name;}
+   }catch(error){console.warn('تعذر جلب اسم صاحب الإعلان:',error);}
   }
   const preview=d.lastMessage||('بخصوص الإعلان: '+(d.adTitle||'إعلان'));
   const photo=(d.participantPhotoURLs&&d.participantPhotoURLs[otherUid])||'';
   const avatar=photo?'<img src="'+safe(photo)+'" alt="">':'👤';
   return '<div class="chat-list-item" data-chat-open="'+safe(item.id)+'"><div class="chat-avatar">'+avatar+'</div><div class="chat-list-copy"><strong>'+safe(name)+'</strong><small>'+safe(preview)+'</small></div></div>';
- }).join('');
+ }));
+ if(currentUser?.uid!==uid)return;
+ box.innerHTML=rows.join('');
  box.querySelectorAll('[data-chat-open]').forEach(el=>el.onclick=()=>{
   const item=chatListCache.find(x=>x.id===el.dataset.chatOpen);
   if(item)openExistingChat(item.id,item.data);
