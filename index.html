@@ -973,6 +973,7 @@ document.getElementById('saveAccountDetails').onclick=async function(){
  try{
   // حفظ الاسم في Firebase Authentication وفي سجل المستخدم داخل Firestore.
   await updateProfile(currentUser,{displayName:name});
+  updateAccountButton(currentUser,document.getElementById('accountButtonPhoto').getAttribute('src')||'');
   await setDoc(doc(db,'users',currentUser.uid),{
    displayName:name,
    displayNameUpdatedAt:serverTimestamp()
