@@ -1080,7 +1080,8 @@ document.getElementById('saveProfilePhoto').onclick=async function(){
   profileStage='تحديث رمز الدخول وحفظ رابط الصورة في Firebase';
   await currentUser.getIdToken(true);
   await setDoc(doc(db,'users',currentUser.uid),{photoURL:publicUrl,photoUpdatedAt:serverTimestamp()},{merge:true});
-  document.getElementById('profileMessage').textContent='تم حفظ صورتك الشخصية بنجاح.';\n  updateAccountButton(currentUser,publicUrl);
+  document.getElementById('profileMessage').textContent='تم حفظ صورتك الشخصية بنجاح.';
+  updateAccountButton(currentUser,publicUrl);
   document.getElementById('profilePhotoFile').value='';
  }catch(error){
   console.error(error);
@@ -1096,7 +1097,8 @@ document.getElementById('removeProfilePhoto').onclick=async function(){
   await setDoc(doc(db,'users',currentUser.uid),{photoURL:'',photoUpdatedAt:serverTimestamp()},{merge:true});
   document.getElementById('profilePhotoPreview').style.display='none';
   document.getElementById('profilePhotoPlaceholder').style.display='flex';
-  document.getElementById('profileMessage').textContent='تم حذف صورتك الشخصية.';\n  updateAccountButton(currentUser,'');
+  document.getElementById('profileMessage').textContent='تم حذف صورتك الشخصية.';
+  updateAccountButton(currentUser,'');
   document.getElementById('profilePhotoFile').value='';
  }catch(error){
   document.getElementById('profileMessage').textContent='تعذر حذف الصورة: '+(error.message||'');
