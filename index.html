@@ -1057,16 +1057,19 @@ document.getElementById('saveProfilePhoto').onclick=async function(){
  if(!file){alert('اختر صورة أولاً.');return;}
  this.disabled=true;
  document.getElementById('profileMessage').textContent='جارٍ رفع الصورة...';
+ let profileStage='رفع الصورة إلى التخزين';
  try{
-  // استخدم نفس مسار ودالة رفع صور الإعلانات المجربة لتفادي اختلاف طلب الرفع.
+  // استخدم نفس مسار ودالة رفع صور الإعلانات المجربة.
   const uploadedUrls=await uploadImages([file]);
   const publicUrl=uploadedUrls[0];
+  profileStage='تحديث رمز الدخول وحفظ رابط الصورة في Firebase';
+  await currentUser.getIdToken(true);
   await setDoc(doc(db,'users',currentUser.uid),{photoURL:publicUrl,photoUpdatedAt:serverTimestamp()},{merge:true});
   document.getElementById('profileMessage').textContent='تم حفظ صورتك الشخصية بنجاح.';
   document.getElementById('profilePhotoFile').value='';
  }catch(error){
   console.error(error);
-  document.getElementById('profileMessage').textContent='تعذر حفظ الصورة: '+(error.message||'خطأ غير معروف');
+  document.getElementById('profileMessage').textContent='فشل عند مرحلة '+profileStage+': '+(error.message||'خطأ غير معروف');
  }finally{this.disabled=false;}
 };
 
