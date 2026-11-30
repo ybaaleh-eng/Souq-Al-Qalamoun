@@ -1378,10 +1378,14 @@ async function startSouqChat(ad){
    [ad.uid]:otherData.displayName||'مستخدم أسواق سوريا'
   };
   const photos={[currentUser.uid]:meData.photoURL||currentUser.photoURL||'', [ad.uid]:otherData.photoURL||''};
-  await setDoc(doc(db,'conversations',chatId),{
-   participants,participantNames:names,participantPhotoURLs:photos,adId:ad.id,adTitle:ad.title||'إعلان',
-   adPrice:formatAdPrice(ad),updatedAt:serverTimestamp()
-  },{merge:true});
+  const conversationRef=doc(db,'conversations',chatId);
+  const existingConversation=await getDoc(conversationRef);
+  if(!existingConversation.exists()){
+   await setDoc(conversationRef,{
+    participants,participantNames:names,participantPhotoURLs:photos,adId:ad.id,adTitle:ad.title||'إعلان',
+    adPrice:formatAdPrice(ad),updatedAt:serverTimestamp()
+   });
+  }
   document.getElementById('chatModal').style.display='block';
   await openExistingChat(chatId,{participants,participantNames:names,participantPhotoURLs:photos,adId:ad.id,adTitle:ad.title,adPrice:formatAdPrice(ad)});
  }catch(error){
