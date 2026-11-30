@@ -16,7 +16,7 @@ const app = initializeApp(firebaseConfig, "aswaq-syria-public-site");
 const db = getFirestore(app);
 const grid = document.getElementById("liveAdsGrid");
 const status = document.getElementById("liveAdsStatus");
-const appUrl = "../";
+const appUrl = "https://github.com/ybaaleh-eng/Souq-Al-Qalamoun/releases/tag/v.1.0.0";
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
