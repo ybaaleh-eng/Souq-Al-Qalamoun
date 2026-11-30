@@ -3,7 +3,7 @@ import { getFirestore, collection, query, where, onSnapshot } from "https://www.
 
 /* إعدادات Firebase العامة نفسها المستخدمة في التطبيق؛ هذا الملف للقراءة فقط. */
 const firebaseConfig = {
-  apiKey: "AIzaSyCul38-0jXq15lLkFnRahBzZ6y43QvfRibI",
+  apiKey: "AIzaSyCul38-0jXq15lKFnRahBzZ6y43QvfRibI",
   authDomain: "souq-al-qalamoun.firebaseapp.com",
   projectId: "souq-al-qalamoun",
   storageBucket: "souq-al-qalamoun.firebasestorage.app",
