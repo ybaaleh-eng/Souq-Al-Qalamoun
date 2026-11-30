@@ -40,7 +40,7 @@ header{background:#087f6b;color:white;padding:22px 16px;border-radius:0 0 22px 2
 .sub{font-size:13px;margin-top:6px}
 button{border:0;border-radius:11px;padding:12px 15px;font-weight:bold;font-size:14px;cursor:pointer}
 button:disabled{opacity:.55;cursor:not-allowed}
-.account{background:white;color:#087f6b}
+.account{background:white;color:#087f6b}.account-user-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;vertical-align:middle}.account-avatar{width:30px;height:30px;flex:0 0 30px;border-radius:50%;overflow:hidden;background:#e7f5f0;display:inline-flex;align-items:center;justify-content:center;color:#087f6b;font-size:19px}.account-avatar img{width:100%;height:100%;object-fit:cover;display:none}.account-avatar.has-photo img{display:block}.account-avatar.has-photo #accountButtonPlaceholder{display:none}#accountButtonName{max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .add{background:#ffca55;color:#493400}
 .adminBtn{background:#183c34;color:white;margin-top:8px}
 .myBtn{background:#e7f5f0;color:#087f6b;margin-top:8px}
@@ -349,7 +349,7 @@ footer{background:#edf4ef;border-radius:24px 24px 0 0;margin-top:20px;color:#718
    <div class="sub">منصة سوريا للبيع والشراء.. بيع واشتري بسهولة 🚀</div>
   </div>
   <div>
-   <button class="account" id="openAuth">دخول / تسجيل</button>
+   <button class="account account-user-button" id="openAuth"><span class="account-avatar" id="accountButtonAvatar" style="display:none"><img id="accountButtonPhoto" alt="" src=""><span id="accountButtonPlaceholder">👤</span></span><span id="accountButtonName">دخول / تسجيل</span></button>
    <button class="add" id="openAd">＋ أضف إعلان</button>
    <br>
    <button class="adminBtn hidden" id="openAdmin">⚙️ لوحة الإدارة</button>
@@ -891,7 +891,7 @@ function isAdminAccount(user){
  return !!(user&&user.email&&user.email.toLowerCase()===ADMIN_EMAIL);
 }
 
-async function refreshUser(user){
+function updateAccountButton(user,photoURL=""){\n const avatar=document.getElementById("accountButtonAvatar");\n const photo=document.getElementById("accountButtonPhoto");\n const name=document.getElementById("accountButtonName");\n if(!user){avatar.style.display="none";name.textContent="دخول / تسجيل";return;}\n const displayName=(user.displayName||"").trim()||((user.email||"").split("@")[0])||user.phoneNumber||"حسابي";\n name.textContent=displayName;\n avatar.style.display="inline-flex";\n photo.src=photoURL||"";\n avatar.classList.toggle("has-photo",!!photoURL);\n}\n\nasync function refreshUser(user){
  currentUser=user;
  window.souqCurrentUser=user;
 
@@ -905,7 +905,7 @@ async function refreshUser(user){
  window.souqIsAdmin=isAdminAccount(user);
  window.souqVerified=isVerified(user);
 
- document.getElementById('openAuth').textContent=user?'👤 حسابي':'دخول / تسجيل';
+ let accountPhotoURL='';\n if(user){try{const userDoc=await getDoc(doc(db,'users',user.uid));accountPhotoURL=userDoc.exists()?(userDoc.data().photoURL||''):'';}catch(error){console.warn('Could not load account avatar:',error);}}\n updateAccountButton(user,accountPhotoURL);
  document.getElementById('accountEmail').textContent=user?(user.email||user.phoneNumber||'حسابك الشخصي'):'حسابك الشخصي';
  document.getElementById('accountDisplayName').value=user?(user.displayName||''):'';
  document.getElementById('accountMessage').textContent='';
@@ -967,7 +967,7 @@ document.getElementById('saveAccountDetails').onclick=async function(){
   currentUser=auth.currentUser;
   window.souqCurrentUser=currentUser;
   document.getElementById('accountDisplayName').value=currentUser.displayName||name;
-  document.getElementById('accountMessage').textContent='تم حفظ اسمك وبيانات حسابك بنجاح.';
+  updateAccountButton(currentUser,document.getElementById('accountButtonPhoto').getAttribute('src')||'');\n  document.getElementById('accountMessage').textContent='تم حفظ اسمك وبيانات حسابك بنجاح.';
  }catch(error){
   console.error('Save account details error:',error);
   const message=error.code==='permission-denied'
@@ -1065,7 +1065,7 @@ document.getElementById('saveProfilePhoto').onclick=async function(){
   profileStage='تحديث رمز الدخول وحفظ رابط الصورة في Firebase';
   await currentUser.getIdToken(true);
   await setDoc(doc(db,'users',currentUser.uid),{photoURL:publicUrl,photoUpdatedAt:serverTimestamp()},{merge:true});
-  document.getElementById('profileMessage').textContent='تم حفظ صورتك الشخصية بنجاح.';
+  document.getElementById('profileMessage').textContent='تم حفظ صورتك الشخصية بنجاح.';\n  updateAccountButton(currentUser,publicUrl);
   document.getElementById('profilePhotoFile').value='';
  }catch(error){
   console.error(error);
@@ -1081,7 +1081,7 @@ document.getElementById('removeProfilePhoto').onclick=async function(){
   await setDoc(doc(db,'users',currentUser.uid),{photoURL:'',photoUpdatedAt:serverTimestamp()},{merge:true});
   document.getElementById('profilePhotoPreview').style.display='none';
   document.getElementById('profilePhotoPlaceholder').style.display='flex';
-  document.getElementById('profileMessage').textContent='تم حذف صورتك الشخصية.';
+  document.getElementById('profileMessage').textContent='تم حذف صورتك الشخصية.';\n  updateAccountButton(currentUser,'');
   document.getElementById('profilePhotoFile').value='';
  }catch(error){
   document.getElementById('profileMessage').textContent='تعذر حذف الصورة: '+(error.message||'');
