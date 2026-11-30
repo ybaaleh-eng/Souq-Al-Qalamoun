@@ -1276,6 +1276,7 @@ document.getElementById('adminLogout').onclick=async()=>{
 
 // ===== محادثات المستخدمين داخل التطبيق =====
 let chatListUnsubscribe=null;
+let chatListOwnerUid=null;
 let chatMessagesUnsubscribe=null;
 let activeChatId=null;
 let activeChatAd=null;
@@ -1283,6 +1284,11 @@ let chatListCache=[];
 
 function chatDisplayName(user){
  return user?.displayName || user?.email?.split('@')[0] || user?.phoneNumber || 'مستخدم أسواق سوريا';
+}
+function stopChatList(clearCache=true){
+ if(chatListUnsubscribe){chatListUnsubscribe();chatListUnsubscribe=null;}
+ chatListOwnerUid=null;
+ if(clearCache)chatListCache=[];
 }
 function stopChatMessages(){
  if(chatMessagesUnsubscribe){chatMessagesUnsubscribe();chatMessagesUnsubscribe=null;}
@@ -1303,6 +1309,8 @@ function showChatListView(){
 }
 function renderChatList(items){
  const box=document.getElementById('chatListPanel');
+ const uid=currentUser?.uid;
+ items=(items||[]).filter(item=>uid&&Array.isArray(item.data?.participants)&&item.data.participants.includes(uid));
  if(!items.length){box.innerHTML='<div class="chat-empty">ما عندك محادثات لسا. افتح أي إعلان واضغط «مراسلة صاحب الإعلان» لتبدأ أول محادثة.</div>';return;}
  box.innerHTML=items.map(item=>{
   const d=item.data;
@@ -1319,14 +1327,21 @@ function renderChatList(items){
  });
 }
 function watchChatList(){
- if(chatListUnsubscribe){chatListUnsubscribe();chatListUnsubscribe=null;}
+ stopChatList(true);
  if(!currentUser)return;
- const q=query(collection(db,'conversations'),where('participants','array-contains',currentUser.uid));
+ const uid=currentUser.uid;
+ chatListOwnerUid=uid;
+ const q=query(collection(db,'conversations'),where('participants','array-contains',uid));
  chatListUnsubscribe=onSnapshot(q,snap=>{
-  chatListCache=snap.docs.map(d=>({id:d.id,data:d.data()}));
+  // تجاهل أي تحديث متأخر تابع للحساب السابق بعد تبديل الحسابات.
+  if(!auth.currentUser||auth.currentUser.uid!==uid||currentUser?.uid!==uid||chatListOwnerUid!==uid)return;
+  chatListCache=snap.docs
+   .map(d=>({id:d.id,data:d.data()}))
+   .filter(item=>Array.isArray(item.data?.participants)&&item.data.participants.includes(uid));
   chatListCache.sort((a,b)=>(b.data.lastMessageAt?.toMillis?.()||0)-(a.data.lastMessageAt?.toMillis?.()||0));
   renderChatList(chatListCache);
  },error=>{
+  if(currentUser?.uid!==uid||chatListOwnerUid!==uid)return;
   console.error('Chat list error:',error);
   document.getElementById('chatListPanel').innerHTML='<div class="chat-empty">تعذر تحميل المحادثات. تأكد من نشر قواعد Firestore الخاصة بالمحادثات.</div>';
  });
@@ -1345,6 +1360,10 @@ function renderChatMessages(snap){
 }
 async function openExistingChat(chatId,data){
  if(!currentUser){window.showSouqAuth();return;}
+ if(!Array.isArray(data?.participants)||!data.participants.includes(currentUser.uid)){
+  alert('هذه المحادثة ليست مرتبطة بحسابك، لذلك لن يتم فتحها.');
+  return;
+ }
  stopChatMessages();
  activeChatId=chatId;
  activeChatAd={id:data.adId,title:data.adTitle||'إعلان',price:data.adPrice||''};
@@ -1430,8 +1449,15 @@ document.getElementById('detailContent').addEventListener('click',e=>{
 });
 
 onAuthStateChanged(auth,async user=>{
+ // افصل مستمعات الحساب السابق فوراً قبل أي عمليات غير متزامنة.
+ stopChatList(true);
+ stopChatMessages();
+ document.getElementById('chatListPanel').innerHTML='<div class="chat-empty">جارٍ تحميل محادثات الحساب...</div>';
+ document.getElementById('chatMessages').innerHTML='';
  await refreshUser(user);
- if(user)watchChatList();else{if(chatListUnsubscribe){chatListUnsubscribe();chatListUnsubscribe=null;}stopChatMessages();}
+ // قد يصل حدث دخول/خروج أحدث أثناء تحميل ملف الحساب.
+ if((auth.currentUser?.uid||null)!==(user?.uid||null))return;
+ if(user)watchChatList();
  watchFavorites(user);
  watchSouqNotifications(user);
  if(!user){
