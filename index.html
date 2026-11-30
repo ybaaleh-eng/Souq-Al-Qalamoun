@@ -1058,12 +1058,10 @@ document.getElementById('saveProfilePhoto').onclick=async function(){
  this.disabled=true;
  document.getElementById('profileMessage').textContent='جارٍ رفع الصورة...';
  try{
-  const ext=file.type==='image/jpeg'?'jpg':file.type==='image/png'?'png':'webp';
-  const path=currentUser.uid+'/profile-'+Date.now()+'.'+ext;
-  const {error}=await supabase.storage.from('ads-images').upload(path,file,{contentType:file.type,upsert:false});
-  if(error)throw new Error('فشل رفع الصورة: '+error.message);
-  const {data}=supabase.storage.from('ads-images').getPublicUrl(path);
-  await setDoc(doc(db,'users',currentUser.uid),{photoURL:data.publicUrl,photoUpdatedAt:serverTimestamp()},{merge:true});
+  // استخدم نفس مسار ودالة رفع صور الإعلانات المجربة لتفادي اختلاف طلب الرفع.
+  const uploadedUrls=await uploadImages([file]);
+  const publicUrl=uploadedUrls[0];
+  await setDoc(doc(db,'users',currentUser.uid),{photoURL:publicUrl,photoUpdatedAt:serverTimestamp()},{merge:true});
   document.getElementById('profileMessage').textContent='تم حفظ صورتك الشخصية بنجاح.';
   document.getElementById('profilePhotoFile').value='';
  }catch(error){
