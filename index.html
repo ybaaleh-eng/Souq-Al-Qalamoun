@@ -971,13 +971,8 @@ document.getElementById('saveAccountDetails').onclick=async function(){
  btn.disabled=true;
  document.getElementById('accountMessage').textContent='جارٍ حفظ التعديلات...';
  try{
-  // حفظ الاسم في Firebase Authentication وفي سجل المستخدم داخل Firestore.
+  // حفظ الاسم في Firebase Authentication فقط؛ لا حاجة لتعديله في Firestore.
   await updateProfile(currentUser,{displayName:name});
-  updateAccountButton(currentUser,document.getElementById('accountButtonPhoto').getAttribute('src')||'');
-  await setDoc(doc(db,'users',currentUser.uid),{
-   displayName:name,
-   displayNameUpdatedAt:serverTimestamp()
-  },{merge:true});
   await currentUser.reload().catch(()=>{});
   currentUser=auth.currentUser;
   window.souqCurrentUser=currentUser;
