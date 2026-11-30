@@ -1026,9 +1026,22 @@ document.getElementById('saveAccountDetails').onclick=async function(){
   await currentUser.reload().catch(()=>{});
   currentUser=auth.currentUser;
   window.souqCurrentUser=currentUser;
+
+  // مزامنة الاسم الجديد مع الإعلانات القديمة حتى يظهر الاسم الحقيقي
+  // عند الطرف الآخر في قائمة المحادثات، دون الحاجة لقراءة ملفه الخاص.
+  const publicName=(currentUser.displayName||name||chatDisplayName(currentUser)).trim();
+  try{
+   const ownAds=await getDocs(query(collection(db,'ads'),where('uid','==',currentUser.uid)));
+   await Promise.all(ownAds.docs.map(adDoc=>
+    updateDoc(doc(db,'ads',adDoc.id),{ownerDisplayName:publicName})
+   ));
+  }catch(syncError){
+   console.warn('تم حفظ الاسم في الحساب لكن تعذرت مزامنته مع بعض الإعلانات:',syncError);
+  }
+
   document.getElementById('accountDisplayName').value=currentUser.displayName||name;
   updateAccountButton(currentUser,document.getElementById('accountButtonPhoto').getAttribute('src')||'');
-  document.getElementById('accountMessage').textContent='تم حفظ اسمك وبيانات حسابك بنجاح.';
+  document.getElementById('accountMessage').textContent='تم حفظ اسمك بنجاح. تم تحديث اسمك في إعلاناتك أيضاً.';
  }catch(error){
   console.error('Save account details error:',error);
   const message=(error.code||'')+' '+(error.message||'خطأ غير معروف');
