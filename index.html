@@ -1369,15 +1369,14 @@ async function startSouqChat(ad){
  try{
   const participants=[currentUser.uid,ad.uid].sort();
   const chatId='chat_'+ad.id+'_'+participants.join('_');
+  // نقرأ ملف المستخدم الحالي فقط؛ قواعد الخصوصية لا تسمح بقراءة ملف الطرف الآخر.
   const meSnap=await getDoc(doc(db,'users',currentUser.uid));
-  const otherSnap=await getDoc(doc(db,'users',ad.uid));
   const meData=meSnap.exists()?meSnap.data():{};
-  const otherData=otherSnap.exists()?otherSnap.data():{};
   const names={
    [currentUser.uid]:meData.displayName||chatDisplayName(currentUser),
-   [ad.uid]:otherData.displayName||'مستخدم أسواق سوريا'
+   [ad.uid]:'صاحب الإعلان'
   };
-  const photos={[currentUser.uid]:meData.photoURL||currentUser.photoURL||'', [ad.uid]:otherData.photoURL||''};
+  const photos={[currentUser.uid]:meData.photoURL||currentUser.photoURL||'', [ad.uid]:''};
   const conversationRef=doc(db,'conversations',chatId);
   const existingConversation=await getDoc(conversationRef);
   if(!existingConversation.exists()){
