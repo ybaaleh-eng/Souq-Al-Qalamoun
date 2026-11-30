@@ -1315,7 +1315,11 @@ function renderChatList(items){
  box.innerHTML=items.map(item=>{
   const d=item.data;
   const otherUid=(d.participants||[]).find(id=>id!==currentUser?.uid)||'';
-  const name=(d.participantNames&&d.participantNames[otherUid])||'مستخدم أسواق سوريا';
+  let name=(d.participantNames&&d.participantNames[otherUid])||'مستخدم أسواق سوريا';
+  if(name==='صاحب الإعلان'||name==='مستخدم أسواق سوريا'){
+   // الاسم الظاهر لصاحب الإعلان محفوظ في وثيقة الإعلان العامة.
+   name=d.ownerDisplayName||name;
+  }
   const preview=d.lastMessage||('بخصوص الإعلان: '+(d.adTitle||'إعلان'));
   const photo=(d.participantPhotoURLs&&d.participantPhotoURLs[otherUid])||'';
   const avatar=photo?'<img src="'+safe(photo)+'" alt="">':'👤';
@@ -1368,7 +1372,12 @@ async function openExistingChat(chatId,data){
  activeChatId=chatId;
  activeChatAd={id:data.adId,title:data.adTitle||'إعلان',price:data.adPrice||''};
  const otherUid=(data.participants||[]).find(id=>id!==currentUser.uid)||'';
- const otherName=(data.participantNames&&data.participantNames[otherUid])||'مستخدم أسواق سوريا';
+ let otherName=(data.participantNames&&data.participantNames[otherUid])||'مستخدم أسواق سوريا';
+ if(otherName==='صاحب الإعلان'||otherName==='مستخدم أسواق سوريا'){
+  try{
+   if(data.adId){const adSnap=await getDoc(doc(db,'ads',data.adId));if(adSnap.exists())otherName=(adSnap.data().ownerDisplayName||adSnap.data().displayName||'').trim()||otherName;}
+  }catch(error){console.warn('تعذر جلب اسم صاحب الإعلان:',error);}
+ }
  document.getElementById('chatListPanel').style.display='none';
  document.getElementById('chatRoomPanel').style.display='flex';
  document.getElementById('chatBackButton').style.display='inline-block';
@@ -1392,8 +1401,8 @@ async function startSouqChat(ad){
   const meSnap=await getDoc(doc(db,'users',currentUser.uid));
   const meData=meSnap.exists()?meSnap.data():{};
   const names={
-   [currentUser.uid]:meData.displayName||chatDisplayName(currentUser),
-   [ad.uid]:'صاحب الإعلان'
+   [currentUser.uid]:meData.displayName||currentUser.displayName||chatDisplayName(currentUser),
+   [ad.uid]:(ad.ownerDisplayName||ad.displayName||'').trim()||'مستخدم أسواق سوريا'
   };
   const photos={[currentUser.uid]:meData.photoURL||currentUser.photoURL||'', [ad.uid]:''};
   const conversationRef=doc(db,'conversations',chatId);
@@ -2294,6 +2303,7 @@ document.getElementById('adForm').addEventListener('submit',async e=>{
   if(images.length>5)throw new Error('الحد الأقصى هو 5 صور بالمجموع.');
 
   const data={
+   ownerDisplayName:(currentUser.displayName||chatDisplayName(currentUser)||'').trim(),
    title:document.getElementById('title').value.trim(),
    category,
    type,
