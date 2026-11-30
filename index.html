@@ -806,17 +806,7 @@ const SUPABASE_KEY="sb_publishable_jOTrPzF9uJClqlf02fa5cQ_KPJB";
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
-const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{
- global:{
-  fetch:(input,init={})=>{
-   const headers=new Headers(init.headers||{});
-   if(headers.get('Authorization')===`Bearer ${SUPABASE_KEY}`){
-    headers.delete('Authorization');
-   }
-   return fetch(input,{...init,headers});
-  }
- }
-});
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let currentUser=null;
 let ads=[];
