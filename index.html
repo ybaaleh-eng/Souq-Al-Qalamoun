@@ -1418,10 +1418,9 @@ document.getElementById('chatComposeForm').addEventListener('submit',async e=>{
   alert('لم تُرسل الرسالة. تحقق من اتصال الإنترنت وقواعد Firestore.');
  }finally{btn.disabled=false;field.focus();}
 });
-document.getElementById('startChatButton')?.addEventListener('click',()=>{
- const adId=new URLSearchParams(location.search).get('ad');
- const openedId=window.currentSouqDetailAdId;
- const ad=ads.find(x=>x.id===openedId)||ads.find(x=>x.id===adId);
+document.getElementById('detailContent').addEventListener('click',e=>{
+ if(!e.target.closest('#startChatButton'))return;
+ const ad=ads.find(x=>x.id===window.currentSouqDetailAdId);
  if(ad)startSouqChat(ad);
 });
 
