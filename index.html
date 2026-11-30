@@ -814,7 +814,7 @@ footer{background:#edf4ef;border-radius:24px 24px 0 0;margin-top:20px;color:#718
   if(e.target===myAdsModal)myAdsModal.style.display='none';
   if(e.target===notificationsModal)notificationsModal.style.display='none';
   if(e.target===document.getElementById('profileModal'))document.getElementById('profileModal').style.display='none';
-  if(e.target===document.getElementById('chatModal'))closeSouqChat();
+
  });
 })();
 </script>
@@ -1309,7 +1309,9 @@ function renderChatList(items){
   const otherUid=(d.participants||[]).find(id=>id!==currentUser?.uid)||'';
   const name=(d.participantNames&&d.participantNames[otherUid])||'مستخدم أسواق سوريا';
   const preview=d.lastMessage||('بخصوص الإعلان: '+(d.adTitle||'إعلان'));
-  return '<div class="chat-list-item" data-chat-open="'+safe(item.id)+'"><div class="chat-avatar">👤</div><div class="chat-list-copy"><strong>'+safe(name)+'</strong><small>'+safe(preview)+'</small></div></div>';
+  const photo=(d.participantPhotoURLs&&d.participantPhotoURLs[otherUid])||'';
+  const avatar=photo?'<img src="'+safe(photo)+'" alt="">':'👤';
+  return '<div class="chat-list-item" data-chat-open="'+safe(item.id)+'"><div class="chat-avatar">'+avatar+'</div><div class="chat-list-copy"><strong>'+safe(name)+'</strong><small>'+safe(preview)+'</small></div></div>';
  }).join('');
  box.querySelectorAll('[data-chat-open]').forEach(el=>el.onclick=()=>{
   const item=chatListCache.find(x=>x.id===el.dataset.chatOpen);
@@ -1375,13 +1377,13 @@ async function startSouqChat(ad){
    [currentUser.uid]:meData.displayName||chatDisplayName(currentUser),
    [ad.uid]:otherData.displayName||'مستخدم أسواق سوريا'
   };
+  const photos={[currentUser.uid]:meData.photoURL||currentUser.photoURL||'', [ad.uid]:otherData.photoURL||''};
   await setDoc(doc(db,'conversations',chatId),{
-   participants,participantNames:names,adId:ad.id,adTitle:ad.title||'إعلان',
-   adPrice:formatAdPrice(ad),updatedAt:serverTimestamp(),
-   createdAt:serverTimestamp()
+   participants,participantNames:names,participantPhotoURLs:photos,adId:ad.id,adTitle:ad.title||'إعلان',
+   adPrice:formatAdPrice(ad),updatedAt:serverTimestamp()
   },{merge:true});
   document.getElementById('chatModal').style.display='block';
-  await openExistingChat(chatId,{participants,participantNames:names,adId:ad.id,adTitle:ad.title,adPrice:formatAdPrice(ad)});
+  await openExistingChat(chatId,{participants,participantNames:names,participantPhotoURLs:photos,adId:ad.id,adTitle:ad.title,adPrice:formatAdPrice(ad)});
  }catch(error){
   console.error('Start chat error:',error);
   alert('تعذر بدء المحادثة. غالباً تحتاج قواعد Firestore إلى السماح للمشاركين بإنشاء وقراءة المحادثات والرسائل.');
