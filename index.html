@@ -891,7 +891,19 @@ function isAdminAccount(user){
  return !!(user&&user.email&&user.email.toLowerCase()===ADMIN_EMAIL);
 }
 
-function updateAccountButton(user,photoURL=""){\n const avatar=document.getElementById("accountButtonAvatar");\n const photo=document.getElementById("accountButtonPhoto");\n const name=document.getElementById("accountButtonName");\n if(!user){avatar.style.display="none";name.textContent="دخول / تسجيل";return;}\n const displayName=(user.displayName||"").trim()||((user.email||"").split("@")[0])||user.phoneNumber||"حسابي";\n name.textContent=displayName;\n avatar.style.display="inline-flex";\n photo.src=photoURL||"";\n avatar.classList.toggle("has-photo",!!photoURL);\n}\n\nasync function refreshUser(user){
+function updateAccountButton(user,photoURL=""){
+ const avatar=document.getElementById("accountButtonAvatar");
+ const photo=document.getElementById("accountButtonPhoto");
+ const name=document.getElementById("accountButtonName");
+ if(!user){avatar.style.display="none";name.textContent="دخول / تسجيل";return;}
+ const displayName=(user.displayName||"").trim()||((user.email||"").split("@")[0])||user.phoneNumber||"حسابي";
+ name.textContent=displayName;
+ avatar.style.display="inline-flex";
+ photo.src=photoURL||"";
+ avatar.classList.toggle("has-photo",!!photoURL);
+}
+
+async function refreshUser(user){
  currentUser=user;
  window.souqCurrentUser=user;
 
@@ -905,7 +917,9 @@ function updateAccountButton(user,photoURL=""){\n const avatar=document.getEleme
  window.souqIsAdmin=isAdminAccount(user);
  window.souqVerified=isVerified(user);
 
- let accountPhotoURL='';\n if(user){try{const userDoc=await getDoc(doc(db,'users',user.uid));accountPhotoURL=userDoc.exists()?(userDoc.data().photoURL||''):'';}catch(error){console.warn('Could not load account avatar:',error);}}\n updateAccountButton(user,accountPhotoURL);
+ let accountPhotoURL='';
+ if(user){try{const userDoc=await getDoc(doc(db,'users',user.uid));accountPhotoURL=userDoc.exists()?(userDoc.data().photoURL||''):'';}catch(error){console.warn('Could not load account avatar:',error);}}
+ updateAccountButton(user,accountPhotoURL);
  document.getElementById('accountEmail').textContent=user?(user.email||user.phoneNumber||'حسابك الشخصي'):'حسابك الشخصي';
  document.getElementById('accountDisplayName').value=user?(user.displayName||''):'';
  document.getElementById('accountMessage').textContent='';
@@ -967,7 +981,8 @@ document.getElementById('saveAccountDetails').onclick=async function(){
   currentUser=auth.currentUser;
   window.souqCurrentUser=currentUser;
   document.getElementById('accountDisplayName').value=currentUser.displayName||name;
-  updateAccountButton(currentUser,document.getElementById('accountButtonPhoto').getAttribute('src')||'');\n  document.getElementById('accountMessage').textContent='تم حفظ اسمك وبيانات حسابك بنجاح.';
+  updateAccountButton(currentUser,document.getElementById('accountButtonPhoto').getAttribute('src')||'');
+  document.getElementById('accountMessage').textContent='تم حفظ اسمك وبيانات حسابك بنجاح.';
  }catch(error){
   console.error('Save account details error:',error);
   const message=error.code==='permission-denied'
