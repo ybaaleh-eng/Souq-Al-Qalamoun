@@ -337,6 +337,32 @@ footer{background:#edf4ef;border-radius:24px 24px 0 0;margin-top:20px;color:#718
 .listing-open{display:flex;justify-content:center;align-items:center;gap:5px;margin-top:10px;padding:10px;border-radius:11px;background:#eaf6ef;color:#087f6b;font-size:12px;font-weight:bold}
 @media(max-width:480px){.listings .photo{height:145px}.listings .info{padding:10px}.listing-title{font-size:13px;min-height:39px}.listings .price{font-size:16px}.listing-badge{font-size:9px;padding:5px 7px}}
 
+
+/* محادثات أسواق سوريا */
+.chat-fab{position:fixed;right:16px;bottom:88px;z-index:80;background:#fff;color:#087f6b;border:1px solid #cfe7da;border-radius:28px;padding:13px 17px;box-shadow:0 6px 20px #003b2c24;font-weight:800}
+.chat-modal{display:none;position:fixed;inset:0;z-index:500;background:#0009;overflow:auto;padding:10px}
+.chat-box{background:#f7faf8;border-radius:20px;max-width:620px;height:min(780px,94dvh);min-height:480px;margin:2vh auto;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 60px #001d1444}
+.chat-head{background:linear-gradient(135deg,#075b40,#087f6b);color:white;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.chat-head strong{font-size:17px}.chat-head button{background:#ffffff20;color:white;padding:8px 11px}
+.chat-list{padding:12px;overflow:auto;flex:1}
+.chat-list-item{display:flex;align-items:center;gap:11px;background:white;border:1px solid #e5eee8;border-radius:14px;padding:12px;margin-bottom:9px;cursor:pointer}
+.chat-avatar{width:43px;height:43px;flex:0 0 43px;border-radius:50%;background:#e4f3eb;color:#087f6b;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:bold;overflow:hidden}
+.chat-avatar img{width:100%;height:100%;object-fit:cover}
+.chat-list-copy{min-width:0;flex:1}.chat-list-copy strong{display:block;color:#20483c}.chat-list-copy small{display:block;color:#809188;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+.chat-room{display:none;flex:1;min-height:0;flex-direction:column}
+.chat-ad-strip{padding:9px 13px;background:#edf6f0;color:#47685a;font-size:12px;border-bottom:1px solid #e0ebe4}
+.chat-messages{padding:13px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:8px}
+.chat-bubble{max-width:82%;padding:10px 12px;border-radius:15px;background:white;color:#24463b;line-height:1.65;overflow-wrap:anywhere;box-shadow:0 2px 6px #153d3210}
+.chat-bubble.mine{align-self:flex-start;background:#dff3e7;border-bottom-right-radius:4px}
+.chat-bubble.theirs{align-self:flex-end;border-bottom-left-radius:4px}
+.chat-bubble small{display:block;color:#82948b;font-size:10px;margin-top:4px}
+.chat-compose{display:flex;gap:8px;padding:10px;background:white;border-top:1px solid #e6eee8;align-items:flex-end}
+.chat-compose textarea{margin:0;min-height:44px;max-height:110px;resize:vertical;flex:1}
+.chat-compose button{background:#087f6b;color:white;min-width:76px}
+.chat-empty{padding:25px;text-align:center;color:#82938b}
+#startChatButton{background:#075b40;color:#fff;border-radius:12px}
+@media(max-width:480px){.chat-modal{padding:0}.chat-box{height:100dvh;min-height:100dvh;max-width:none;margin:0;border-radius:0}.chat-fab{right:12px;bottom:83px}}
+
 </style>
 </head>
 
@@ -604,6 +630,29 @@ footer{background:#edf4ef;border-radius:24px 24px 0 0;margin-top:20px;color:#718
  </div>
 </div>
 
+<!-- المحادثات داخل التطبيق -->
+<div class="chat-modal" id="chatModal">
+ <div class="chat-box">
+  <div class="chat-head">
+   <div style="display:flex;align-items:center;gap:9px">
+    <button id="chatBackButton" type="button" style="display:none">‹ رجوع</button>
+    <strong id="chatHeaderTitle">💬 محادثاتي</strong>
+   </div>
+   <button id="closeChatModal" type="button">✕ إغلاق</button>
+  </div>
+  <div id="chatListPanel" class="chat-list"><div class="chat-empty">سجّل الدخول لعرض محادثاتك.</div></div>
+  <div id="chatRoomPanel" class="chat-room">
+   <div id="chatAdStrip" class="chat-ad-strip"></div>
+   <div id="chatMessages" class="chat-messages"><div class="chat-empty">جارٍ تحميل الرسائل...</div></div>
+   <form id="chatComposeForm" class="chat-compose">
+    <textarea id="chatMessageInput" rows="1" maxlength="2000" placeholder="اكتب رسالتك..." required></textarea>
+    <button id="chatSendButton" type="submit">إرسال</button>
+   </form>
+  </div>
+ </div>
+</div>
+<button class="chat-fab" id="openChatListButton" type="button">💬 المحادثات</button>
+
 <!-- الإشعارات داخل التطبيق -->
 <div class="modal" id="notificationsModal">
  <div class="modalbox">
@@ -765,6 +814,7 @@ footer{background:#edf4ef;border-radius:24px 24px 0 0;margin-top:20px;color:#718
   if(e.target===myAdsModal)myAdsModal.style.display='none';
   if(e.target===notificationsModal)notificationsModal.style.display='none';
   if(e.target===document.getElementById('profileModal'))document.getElementById('profileModal').style.display='none';
+  if(e.target===document.getElementById('chatModal'))closeSouqChat();
  });
 })();
 </script>
@@ -1223,8 +1273,161 @@ document.getElementById('adminLogout').onclick=async()=>{
  alert('تم تسجيل الخروج.');
 };
 
+
+// ===== محادثات المستخدمين داخل التطبيق =====
+let chatListUnsubscribe=null;
+let chatMessagesUnsubscribe=null;
+let activeChatId=null;
+let activeChatAd=null;
+let chatListCache=[];
+
+function chatDisplayName(user){
+ return user?.displayName || user?.email?.split('@')[0] || user?.phoneNumber || 'مستخدم أسواق سوريا';
+}
+function stopChatMessages(){
+ if(chatMessagesUnsubscribe){chatMessagesUnsubscribe();chatMessagesUnsubscribe=null;}
+ activeChatId=null;
+ activeChatAd=null;
+}
+function closeSouqChat(){
+ stopChatMessages();
+ if(chatListUnsubscribe){chatListUnsubscribe();chatListUnsubscribe=null;}
+ document.getElementById('chatModal').style.display='none';
+}
+function showChatListView(){
+ stopChatMessages();
+ document.getElementById('chatRoomPanel').style.display='none';
+ document.getElementById('chatListPanel').style.display='block';
+ document.getElementById('chatBackButton').style.display='none';
+ document.getElementById('chatHeaderTitle').textContent='💬 محادثاتي';
+}
+function renderChatList(items){
+ const box=document.getElementById('chatListPanel');
+ if(!items.length){box.innerHTML='<div class="chat-empty">ما عندك محادثات لسا. افتح أي إعلان واضغط «مراسلة صاحب الإعلان» لتبدأ أول محادثة.</div>';return;}
+ box.innerHTML=items.map(item=>{
+  const d=item.data;
+  const otherUid=(d.participants||[]).find(id=>id!==currentUser?.uid)||'';
+  const name=(d.participantNames&&d.participantNames[otherUid])||'مستخدم أسواق سوريا';
+  const preview=d.lastMessage||('بخصوص الإعلان: '+(d.adTitle||'إعلان'));
+  return '<div class="chat-list-item" data-chat-open="'+safe(item.id)+'"><div class="chat-avatar">👤</div><div class="chat-list-copy"><strong>'+safe(name)+'</strong><small>'+safe(preview)+'</small></div></div>';
+ }).join('');
+ box.querySelectorAll('[data-chat-open]').forEach(el=>el.onclick=()=>{
+  const item=chatListCache.find(x=>x.id===el.dataset.chatOpen);
+  if(item)openExistingChat(item.id,item.data);
+ });
+}
+function watchChatList(){
+ if(chatListUnsubscribe){chatListUnsubscribe();chatListUnsubscribe=null;}
+ if(!currentUser)return;
+ const q=query(collection(db,'conversations'),where('participants','array-contains',currentUser.uid));
+ chatListUnsubscribe=onSnapshot(q,snap=>{
+  chatListCache=snap.docs.map(d=>({id:d.id,data:d.data()}));
+  chatListCache.sort((a,b)=>(b.data.lastMessageAt?.toMillis?.()||0)-(a.data.lastMessageAt?.toMillis?.()||0));
+  renderChatList(chatListCache);
+ },error=>{
+  console.error('Chat list error:',error);
+  document.getElementById('chatListPanel').innerHTML='<div class="chat-empty">تعذر تحميل المحادثات. تأكد من نشر قواعد Firestore الخاصة بالمحادثات.</div>';
+ });
+}
+function renderChatMessages(snap){
+ const box=document.getElementById('chatMessages');
+ const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
+ rows.sort((a,b)=>(a.createdAt?.toMillis?.()||0)-(b.createdAt?.toMillis?.()||0));
+ if(!rows.length){box.innerHTML='<div class="chat-empty">ابدأ المحادثة برسالة لطيفة 👋</div>';return;}
+ box.innerHTML=rows.map(m=>{
+  const mine=m.senderId===currentUser?.uid;
+  const time=m.createdAt?.toDate?m.createdAt.toDate().toLocaleString('ar',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'}):'';
+  return '<div class="chat-bubble '+(mine?'mine':'theirs')+'">'+safe(m.text||'')+'<small>'+safe(time)+'</small></div>';
+ }).join('');
+ box.scrollTop=box.scrollHeight;
+}
+async function openExistingChat(chatId,data){
+ if(!currentUser){window.showSouqAuth();return;}
+ stopChatMessages();
+ activeChatId=chatId;
+ activeChatAd={id:data.adId,title:data.adTitle||'إعلان',price:data.adPrice||''};
+ const otherUid=(data.participants||[]).find(id=>id!==currentUser.uid)||'';
+ const otherName=(data.participantNames&&data.participantNames[otherUid])||'مستخدم أسواق سوريا';
+ document.getElementById('chatListPanel').style.display='none';
+ document.getElementById('chatRoomPanel').style.display='flex';
+ document.getElementById('chatBackButton').style.display='inline-block';
+ document.getElementById('chatHeaderTitle').textContent='💬 '+otherName;
+ document.getElementById('chatAdStrip').textContent='الإعلان: '+activeChatAd.title+(activeChatAd.price?' • '+activeChatAd.price:'');
+ document.getElementById('chatMessages').innerHTML='<div class="chat-empty">جارٍ تحميل الرسائل...</div>';
+ const messagesRef=collection(db,'conversations',chatId,'messages');
+ chatMessagesUnsubscribe=onSnapshot(messagesRef,renderChatMessages,error=>{
+  console.error('Messages listener:',error);
+  document.getElementById('chatMessages').innerHTML='<div class="chat-empty">تعذر تحميل الرسائل. تحقق من قواعد Firestore.</div>';
+ });
+}
+async function startSouqChat(ad){
+ if(!currentUser){alert('سجّل الدخول أولاً حتى تراسل صاحب الإعلان.');window.showSouqAuth();return;}
+ if(!ad?.uid){alert('هذا الإعلان لا يحتوي على بيانات حساب المعلن، لذلك لا يمكن بدء محادثة معه.');return;}
+ if(ad.uid===currentUser.uid){alert('هذا إعلانك أنت.');return;}
+ try{
+  const participants=[currentUser.uid,ad.uid].sort();
+  const chatId='chat_'+ad.id+'_'+participants.join('_');
+  const meSnap=await getDoc(doc(db,'users',currentUser.uid));
+  const otherSnap=await getDoc(doc(db,'users',ad.uid));
+  const meData=meSnap.exists()?meSnap.data():{};
+  const otherData=otherSnap.exists()?otherSnap.data():{};
+  const names={
+   [currentUser.uid]:meData.displayName||chatDisplayName(currentUser),
+   [ad.uid]:otherData.displayName||'مستخدم أسواق سوريا'
+  };
+  await setDoc(doc(db,'conversations',chatId),{
+   participants,participantNames:names,adId:ad.id,adTitle:ad.title||'إعلان',
+   adPrice:formatAdPrice(ad),updatedAt:serverTimestamp(),
+   createdAt:serverTimestamp()
+  },{merge:true});
+  document.getElementById('chatModal').style.display='block';
+  await openExistingChat(chatId,{participants,participantNames:names,adId:ad.id,adTitle:ad.title,adPrice:formatAdPrice(ad)});
+ }catch(error){
+  console.error('Start chat error:',error);
+  alert('تعذر بدء المحادثة. غالباً تحتاج قواعد Firestore إلى السماح للمشاركين بإنشاء وقراءة المحادثات والرسائل.');
+ }
+}
+window.openSouqChatForAd=startSouqChat;
+document.getElementById('openChatListButton').onclick=()=>{
+ if(!currentUser){window.showSouqAuth();return;}
+ document.getElementById('chatModal').style.display='block';
+ showChatListView();
+ watchChatList();
+};
+document.getElementById('closeChatModal').onclick=closeSouqChat;
+document.getElementById('chatBackButton').onclick=()=>{
+ showChatListView();
+ watchChatList();
+};
+document.getElementById('chatComposeForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const field=document.getElementById('chatMessageInput');
+ const textValue=field.value.trim();
+ if(!textValue||!activeChatId||!currentUser)return;
+ const btn=document.getElementById('chatSendButton');
+ btn.disabled=true;
+ try{
+  const convRef=doc(db,'conversations',activeChatId);
+  await addDoc(collection(db,'conversations',activeChatId,'messages'),{
+   text:textValue,senderId:currentUser.uid,senderName:chatDisplayName(currentUser),createdAt:serverTimestamp()
+  });
+  await updateDoc(convRef,{lastMessage:textValue,lastSenderId:currentUser.uid,lastMessageAt:serverTimestamp(),updatedAt:serverTimestamp()});
+  field.value='';
+ }catch(error){
+  console.error('Send chat message error:',error);
+  alert('لم تُرسل الرسالة. تحقق من اتصال الإنترنت وقواعد Firestore.');
+ }finally{btn.disabled=false;field.focus();}
+});
+document.getElementById('startChatButton')?.addEventListener('click',()=>{
+ const adId=new URLSearchParams(location.search).get('ad');
+ const openedId=window.currentSouqDetailAdId;
+ const ad=ads.find(x=>x.id===openedId)||ads.find(x=>x.id===adId);
+ if(ad)startSouqChat(ad);
+});
+
 onAuthStateChanged(auth,async user=>{
  await refreshUser(user);
+ if(user)watchChatList();else{if(chatListUnsubscribe){chatListUnsubscribe();chatListUnsubscribe=null;}stopChatMessages();}
  watchFavorites(user);
  watchSouqNotifications(user);
  if(!user){
@@ -1518,6 +1721,7 @@ function recordAdView(adId){
 /* فتح تفاصيل الإعلان */
 window.openSouqDetails=function(id){
  const a=ads.find(item=>item.id===id);
+ window.currentSouqDetailAdId=id;
 
  if(!a){
   alert('تعذر العثور على الإعلان. حدّث الصفحة وحاول مجدداً.');
@@ -1596,6 +1800,7 @@ window.openSouqDetails=function(id){
     ${callButton}
     ${whatsappButton}
    </div>
+   <button class="primary" type="button" id="startChatButton">💬 مراسلة صاحب الإعلان</button>
    <button class="primary" type="button" id="shareAdButton">📤 مشاركة الإعلان</button>
   </section>
  `;
