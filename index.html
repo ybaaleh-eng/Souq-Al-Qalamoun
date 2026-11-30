@@ -981,10 +981,8 @@ document.getElementById('saveAccountDetails').onclick=async function(){
   document.getElementById('accountMessage').textContent='تم حفظ اسمك وبيانات حسابك بنجاح.';
  }catch(error){
   console.error('Save account details error:',error);
-  const message=error.code==='permission-denied'
-   ?'تم تحديث الاسم في الحساب، لكن صلاحيات Firestore تمنع حفظه في ملف المستخدم. يلزم تعديل قواعد Firestore.'
-   :(error.message||'خطأ غير معروف');
-  document.getElementById('accountMessage').textContent='تعذر حفظ التعديلات: '+message;
+  const message=(error.code||'')+' '+(error.message||'خطأ غير معروف');
+  document.getElementById('accountMessage').textContent='تعذر حفظ الاسم في Firebase Authentication: '+message;
  }finally{
   btn.disabled=false;
  }
