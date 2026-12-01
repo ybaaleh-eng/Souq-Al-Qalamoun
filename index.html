@@ -424,10 +424,12 @@ footer{background:#edf4ef;border-radius:24px 24px 0 0;margin-top:20px;color:#718
  <section id="exchangeRatesSection" class="fx-section" aria-label="سعر صرف الدولار مقابل الليرة السورية">
   <div class="fx-heading"><div><span class="fx-kicker">تحديث يومي</span><h3>💱 سعر صرف الدولار مقابل الليرة السورية</h3><p>السعر الرسمي وسعر السوق بالليرة السورية الجديدة</p></div><button type="button" id="fxRefresh" class="fx-refresh">↻ تحديث</button></div>
   <div class="fx-cards">
-   <article class="fx-card"><span>🏦 السعر الرسمي – المصرف المركزي</span><strong id="fxOfficialRate">جارٍ التحميل...</strong><small id="fxOfficialMeta">شراء / مبيع</small></article>
-   <article class="fx-card market"><span>📊 سعر السوق</span><strong id="fxMarketRate">جارٍ التحميل...</strong><small id="fxMarketMeta">شراء / مبيع</small></article>
+   <article class="fx-card"><span>🏦 الدولار الرسمي – المصرف المركزي</span><strong id="fxOfficialRate">جارٍ التحميل...</strong><small id="fxOfficialMeta">شراء / مبيع</small></article>
+   <article class="fx-card market"><span>📊 الدولار في السوق</span><strong id="fxMarketRate">جارٍ التحميل...</strong><small id="fxMarketMeta">شراء / مبيع</small></article>
+   <article class="fx-card"><span>🇦🇪 الدرهم الإماراتي مقابل الليرة</span><strong id="fxAedRate">جارٍ التحميل...</strong><small id="fxAedMeta">شراء / مبيع</small></article>
+   <article class="fx-card"><span>🇸🇦 الريال السعودي مقابل الليرة</span><strong id="fxSarRate">جارٍ التحميل...</strong><small id="fxSarMeta">شراء / مبيع</small></article>
   </div>
-  <div class="fx-converter"><strong>🧮 حاسبة تحويل العملات</strong><div class="fx-convert-row"><input id="fxAmount" type="number" min="0" step="any" value="100" inputmode="decimal" aria-label="المبلغ المراد تحويله"><select id="fxDirection" aria-label="اتجاه التحويل"><option value="USD_SYP">من الدولار إلى الليرة</option><option value="SYP_USD">من الليرة إلى الدولار</option></select></div><div class="fx-result" id="fxResult" aria-live="polite">بانتظار سعر الصرف...</div></div>
+  <div class="fx-converter"><strong>🧮 حاسبة تحويل العملات</strong><div class="fx-convert-row"><input id="fxAmount" type="number" min="0" step="any" value="100" inputmode="decimal" aria-label="المبلغ المراد تحويله"><select id="fxCurrency" aria-label="العملة"><option value="USD">الدولار الأمريكي</option><option value="AED">الدرهم الإماراتي</option><option value="SAR">الريال السعودي</option></select><select id="fxDirection" aria-label="اتجاه التحويل"><option value="TO_SYP">من العملة إلى الليرة</option><option value="FROM_SYP">من الليرة إلى العملة</option></select></div><div class="fx-result" id="fxResult" aria-live="polite">بانتظار سعر الصرف...</div></div>
   <div class="fx-foot"><span id="fxUpdatedAt">يتم جلب آخر سعر متاح...</span><a href="https://liraty.com" target="_blank" rel="noopener">مصدر الأسعار: ليرتي</a></div>
   <div class="fx-disclaimer">الأسعار إرشادية وقد تختلف حسب المنطقة والصراف. يرجى التأكد قبل إتمام أي عملية.</div>
  </section>
@@ -2810,42 +2812,44 @@ if("serviceWorker" in navigator){
 .fx-converter>strong{display:block;margin-bottom:8px;color:#244b3e;font-size:13px}
 .fx-convert-row{display:grid;grid-template-columns:1fr 1.15fr;gap:8px}
 .fx-convert-row input,.fx-convert-row select{margin:0;min-width:0;padding:11px;font-size:13px}
-.fx-result{margin-top:10px;padding:11px;border-radius:11px;background:#f0f8f3;color:#087f6b;font-weight:bold;font-size:16px;line-height:1.6;overflow-wrap:anywhere}
-.fx-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:11px;font-size:10px;color:#81948a}
-.fx-foot a{color:#087f6b;font-weight:bold;text-decoration:none}
-.fx-disclaimer{margin-top:8px;color:#87968e;font-size:10px;line-height:1.6}
-@media(max-width:390px){.fx-section{padding:12px}.fx-card{padding:11px 9px}.fx-card strong{font-size:16px}.fx-heading h3{font-size:15px}.fx-convert-row{grid-template-columns:1fr}.fx-refresh{padding:8px;font-size:11px}}
-</style>
-<script>
-(function(){
+.fx-result{margin-top:10px;padding:11px;border-radius:11px;background:#f0f8f3;color:#087f6b;font-weight:bold;font-size:16px;line-height:1.6;ov(function(){
  const API='https://liraty.com/api/v1/latest?city=damascus';
- const KEY='souq_syria_usd_rates_v2',$=id=>document.getElementById(id);
- let marketMid=null;
+ const KEY='souq_syria_multi_currency_rates_v3',$=id=>document.getElementById(id);
+ const rates={};
  const fmt=n=>Number(n).toLocaleString('ar-SY',{maximumFractionDigits:2});
+ const avg=x=>(Number(x?.buy)+Number(x?.sell))/2;
  function render(data,cached){
+  const list=Array.isArray(data.rates)?data.rates:[];
+  const find=code=>list.find(x=>String(x.code||'').toUpperCase()===code);
   const official=data.official&&String(data.official.code||'').toUpperCase()==='USD'?data.official:null;
-  const market=(Array.isArray(data.rates)?data.rates:[]).find(x=>String(x.code||'').toUpperCase()==='USD')
-    ||(Array.isArray(data.usd_by_city)?data.usd_by_city.find(x=>String(x.city||'').toLowerCase()==='damascus'):null);
+  const market=find('USD')||(Array.isArray(data.usd_by_city)?data.usd_by_city.find(x=>String(x.city||'').toLowerCase()==='damascus'):null);
+  const aed=find('AED'),sar=find('SAR');
   if(!official&&!market)throw new Error('No USD rates in Liraty response');
-  const avg=x=>(Number(x?.buy)+Number(x?.sell))/2;
-  let officialMid=avg(official);
-  marketMid=avg(market);
-  if(!Number.isFinite(marketMid)||marketMid<=0)marketMid=officialMid;
-  if(!Number.isFinite(officialMid)||officialMid<=0)officialMid=marketMid;
-  if(!Number.isFinite(marketMid)||marketMid<=0)throw new Error('Invalid USD rate');
-  $('fxOfficialRate').textContent=official?fmt(officialMid)+' ل.س جديدة':'غير متاح حالياً';
+  rates.USD=avg(market)||avg(official);
+  rates.AED=avg(aed);
+  rates.SAR=avg(sar);
+  if(!Number.isFinite(rates.USD)||rates.USD<=0)throw new Error('Invalid USD rate');
+  $('fxOfficialRate').textContent=official?fmt(avg(official))+' ل.س جديدة':'غير متاح حالياً';
   $('fxOfficialMeta').textContent=official?'شراء: '+fmt(official.buy)+' • مبيع: '+fmt(official.sell):'لا تتوفر بيانات رسمية';
-  $('fxMarketRate').textContent=market?fmt(marketMid)+' ل.س جديدة':'غير متاح حالياً';
+  $('fxMarketRate').textContent=market?fmt(avg(market))+' ل.س جديدة':'غير متاح حالياً';
   $('fxMarketMeta').textContent=market?'شراء: '+fmt(market.buy)+' • مبيع: '+fmt(market.sell):'لا تتوفر بيانات السوق';
+  $('fxAedRate').textContent=aed?fmt(avg(aed))+' ل.س جديدة':'غير متاح حالياً';
+  $('fxAedMeta').textContent=aed?'شراء: '+fmt(aed.buy)+' • مبيع: '+fmt(aed.sell):'لا تتوفر بيانات الدرهم';
+  $('fxSarRate').textContent=sar?fmt(avg(sar))+' ل.س جديدة':'غير متاح حالياً';
+  $('fxSarMeta').textContent=sar?'شراء: '+fmt(sar.buy)+' • مبيع: '+fmt(sar.sell):'لا تتوفر بيانات الريال';
   const stamp=data.updated_at,date=stamp?new Date(stamp):null;
   $('fxUpdatedAt').textContent=(cached?'آخر بيانات محفوظة: ':'آخر تحديث من ليرتي: ')+(date&&!isNaN(date)?date.toLocaleString('ar-SY'):'وقت التحديث غير محدد');
   convert();
  }
  function convert(){
-  if(!marketMid||!Number.isFinite(marketMid))return;
+  const currency=$('fxCurrency').value,rate=rates[currency];
+  if(!Number.isFinite(rate)||rate<=0){$('fxResult').textContent='سعر هذه العملة غير متاح حالياً.';return;}
   const amount=Number($('fxAmount').value);
   if(!Number.isFinite(amount)||amount<0){$('fxResult').textContent='أدخل مبلغاً صحيحاً.';return;}
-  $('fxResult').textContent=$('fxDirection').value==='USD_SYP'?fmt(amount)+' دولار = '+fmt(amount*marketMid)+' ليرة سورية جديدة':fmt(amount)+' ليرة سورية جديدة = '+fmt(amount/marketMid)+' دولار';
+  const names={USD:'دولار',AED:'درهم إماراتي',SAR:'ريال سعودي'};
+  $('fxResult').textContent=$('fxDirection').value==='TO_SYP'
+   ?fmt(amount)+' '+names[currency]+' = '+fmt(amount*rate)+' ليرة سورية جديدة'
+   :fmt(amount)+' ليرة سورية جديدة = '+fmt(amount/rate)+' '+names[currency];
  }
  async function load(force){
   const btn=$('fxRefresh');btn.disabled=true;btn.textContent='جارٍ التحديث...';
@@ -2861,11 +2865,11 @@ if("serviceWorker" in navigator){
    console.warn('FX update failed',err);
    let cache=null;try{cache=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
    if(cache?.data){try{render(cache.data,true);$('fxUpdatedAt').textContent='تعذر التحديث؛ نعرض آخر سعر محفوظ.';}catch(e){$('fxUpdatedAt').textContent='تعذر عرض الأسعار.';}}
-   else{$('fxOfficialRate').textContent='غير متاح';$('fxMarketRate').textContent='غير متاح';$('fxUpdatedAt').textContent='تعذر جلب الأسعار حالياً. حاول لاحقاً.';$('fxResult').textContent='سعر التحويل غير متاح حالياً.';}
+   else{$('fxOfficialRate').textContent='غير متاح';$('fxMarketRate').textContent='غير متاح';$('fxAedRate').textContent='غير متاح';$('fxSarRate').textContent='غير متاح';$('fxUpdatedAt').textContent='تعذر جلب الأسعار حالياً. حاول لاحقاً.';$('fxResult').textContent='أسعار التحويل غير متاحة حالياً.';}
   }finally{btn.disabled=false;btn.textContent='↻ تحديث';}
  }
- $('fxAmount').addEventListener('input',convert);$('fxDirection').addEventListener('change',convert);$('fxRefresh').addEventListener('click',()=>load(true));load(false);
-})();
+ $('fxAmount').addEventListener('input',convert);$('fxCurrency').addEventListener('change',convert);$('fxDirection').addEventListener('change',convert);$('fxRefresh').addEventListener('click',()=>load(true));load(false);
+})(););
 </script>
 </body>
 </html>
