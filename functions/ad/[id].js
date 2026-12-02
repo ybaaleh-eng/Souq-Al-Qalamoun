@@ -81,15 +81,13 @@ export async function onRequestGet({ params }) {
     "category":category,
     ...(images.length ? {"image":images} : {}),
     "url":canonical,
-    ...(published ? {"releaseDate":published} : {}),
     ...(amount > 0 && Number.isFinite(amount) ? {
       "offers":{
         "@type":"Offer",
         "price":String(amount),
         "priceCurrency":currency,
         "availability":"https://schema.org/InStock",
-        "url":canonical,
-        "itemCondition":"https://schema.org/UsedCondition"
+        "url":canonical
       }
     } : {})
   };
