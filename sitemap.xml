@@ -1,8 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://aswaq-syria.pages.dev/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
+  <url><loc>https://aswaq-syria.pages.dev/</loc><lastmod>2026-12-02</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>
+  <url><loc>https://aswaq-syria.pages.dev/categories/real-estate.html</loc><lastmod>2026-12-02</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://aswaq-syria.pages.dev/categories/cars.html</loc><lastmod>2026-12-02</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://aswaq-syria.pages.dev/categories/furniture.html</loc><lastmod>2026-12-02</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aswaq-syria.pages.dev/categories/electronics.html</loc><lastmod>2026-12-02</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aswaq-syria.pages.dev/categories/clothing.html</loc><lastmod>2026-12-02</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://aswaq-syria.pages.dev/categories/tools.html</loc><lastmod>2026-12-02</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://aswaq-syria.pages.dev/categories/kids-toys.html</loc><lastmod>2026-12-02</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://aswaq-syria.pages.dev/categories/animals.html</loc><lastmod>2026-12-02</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://aswaq-syria.pages.dev/categories/bikes-vehicles.html</loc><lastmod>2026-12-02</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://aswaq-syria.pages.dev/categories/services.html</loc><lastmod>2026-12-02</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://aswaq-syria.pages.dev/update.html</loc><lastmod>2026-12-02</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
 </urlset>
