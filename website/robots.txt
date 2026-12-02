@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://aswaq-syria.pages.dev/sitemap.xml
+Sitemap: https://aswaq-syria.pages.dev/ads-sitemap.xml
