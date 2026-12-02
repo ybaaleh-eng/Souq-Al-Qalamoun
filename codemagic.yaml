@@ -43,13 +43,15 @@ workflows:
           set -e
           node scripts/configure-android-signing.mjs
 
-      - name: Build signed Android APK
+      - name: Build signed Android APK and Google Play AAB
         script: |
           set -e
           cd android
           chmod +x gradlew
-          ./gradlew assembleRelease
+          ./gradlew assembleRelease bundleRelease
           cp app/build/outputs/apk/release/app-release.apk ../Souq-Al-Qalamoun.apk
+          cp app/build/outputs/bundle/release/app-release.aab ../Souq-Al-Qalamoun.aab
 
     artifacts:
       - Souq-Al-Qalamoun.apk
+      - Souq-Al-Qalamoun.aab
