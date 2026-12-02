@@ -19,7 +19,7 @@ const modal = document.getElementById("adDetailModal");
 const detail = document.getElementById("adDetailContent");
 const searchInput = document.getElementById("siteAdSearch");
 let allAds = [];
-let activeCategory = "";
+let activeCategory = new URLSearchParams(window.location.search).get("category") || "";
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
