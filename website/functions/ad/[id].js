@@ -59,10 +59,10 @@ export async function onRequestGet({ params }) {
   const category = String(ad.category || "إعلانات مبوبة");
   const area = [ad.governorate,ad.area].filter(Boolean).join("، ") || "سوريا";
   const description = String(ad.description || ("إعلان " + category + " في " + area + " على منصة أسواق سوريا للبيع والشراء."))
-    .replace(/\\s+/g," ").trim().slice(0,5000);
+    .replace(/\s+/g," ").trim().slice(0,5000);
   const meta = description.length > 160 ? description.slice(0,157) + "..." : description;
   const images = Array.isArray(ad.images)
-    ? ad.images.filter(x => typeof x === "string" && /^https:\\/\\//i.test(x)).slice(0,8)
+    ? ad.images.filter(x => typeof x === "string" && /^https:\/\//i.test(x)).slice(0,8)
     : [];
   const image = images[0] || "";
   const canonical = `${BASE}/ad/${encodeURIComponent(id)}`;
