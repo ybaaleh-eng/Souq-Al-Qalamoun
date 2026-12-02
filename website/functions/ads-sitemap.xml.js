@@ -8,11 +8,12 @@ function value(v) {
   if ("integerValue" in v) return Number(v.integerValue);
   if ("doubleValue" in v) return Number(v.doubleValue);
 }
+function xmlEscape(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]));
+}
 
 export async function onRequestGet() {
   const endpoint = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents:runQuery`;
-  // Keep the approved-only filter in Firestore itself so public security rules
-  // can safely authorize the query without exposing pending/private listings.
   const query = {
     structuredQuery: {
       from: [{collectionId:"ads"}],
@@ -37,17 +38,13 @@ export async function onRequestGet() {
   } catch {
     return new Response("Sitemap unavailable (Firestore connection error)", {
       status:503,
-      headers:{"content-type":"text/plain; charset=utf-8"}
+      headers:{"content-type":"text/plain; charset=utf-8","Retry-After":"60"}
     });
   }
-
   if (!response.ok) {
     return new Response(`Sitemap unavailable (Firestore HTTP ${response.status})`, {
       status:503,
-      headers:{
-        "content-type":"text/plain; charset=utf-8",
-        "X-Sitemap-Firestore-Status":String(response.status)
-      }
+      headers:{"content-type":"text/plain; charset=utf-8","X-Sitemap-Firestore-Status":String(response.status),"Retry-After":"60"}
     });
   }
 
