@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#087f6b"><title>تحميل تطبيق أسواق سوريا</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:#193b34;font-family:Arial,Tahoma;min-height:100vh;display:grid;place-items:center;padding:20px}
+.card{width:min(100%,440px);background:#fff;border-radius:22px;padding:26px 22px;text-align:center;box-shadow:0 10px 35px #075b4018}
+.logo{width:82px;height:82px;border-radius:24px;background:#087f6b;color:#fff;display:grid;place-items:center;font-size:40px;margin:auto}
+h1{font-size:24px;margin:14px 0 8px;color:#087f6b}p{line-height:1.8;color:#60746d}
+a{display:block;width:100%;text-decoration:none;background:#087f6b;color:white;padding:15px;border-radius:13px;font-weight:bold;margin-top:18px}
+small{display:block;color:#80918a;line-height:1.8;margin-top:16px}.status{padding:12px;border-radius:12px;background:#f2f7f4;color:#48645a;line-height:1.8;margin-top:14px}
+</style>
+</head>
+<body><main class="card">
+<div class="logo">🛍️</div><h1>تحميل أسواق سوريا للبيع والشراء</h1>
+<p>نزّل التطبيق على جهازك وبلّش بيع وشراء من كل المحافظات السورية.</p>
+<div id="status" class="status">⏳ جارٍ تجهيز رابط التحميل...</div>
+<a id="download" href="https://github.com/ybaaleh-eng/Souq-Al-Qalamoun/releases/latest" target="_blank" rel="noopener">فتح صفحة إصدارات التطبيق</a>
+<small>بعد تنزيل ملف APK افتحه واضغط تثبيت. إذا كان التطبيق مثبتاً، حدّثه دون حذفه.</small>
+</main>
+<script>
+(async function(){
+ const status=document.getElementById('status'),button=document.getElementById('download');
+ try{
+  const url='https://raw.githubusercontent.com/ybaaleh-eng/Souq-Al-Qalamoun/main/update.json';
+  const response=await fetch(url,{cache:'no-store'});
+  if(!response.ok)throw new Error('تعذر جلب رابط التنزيل حالياً.');
+  const data=await response.json();
+  if(!data.downloadUrl)throw new Error('رابط التنزيل غير متوفر حالياً.');
+  status.textContent='الإصدار المتاح: '+(data.version||'الأحدث')+' — اضغط الزر لبدء التنزيل.';
+  button.href=data.downloadUrl;button.textContent='⬇️ تحميل التطبيق الآن';
+ }catch(error){status.textContent=error.message||'تعذر تجهيز رابط التحميل.';}
+})();
+</script></body></html>
