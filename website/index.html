@@ -79,6 +79,23 @@ footer{background:#073e30;color:#d6e9df;padding:34px 0 24px;margin-top:30px}.foo
 .ad-detail-description{white-space:pre-wrap;line-height:1.9;overflow-wrap:anywhere;background:#f7faf8;border-radius:12px;padding:13px}
 .ad-detail-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.ad-detail-actions a{flex:1;text-align:center;padding:12px;border-radius:11px;background:#e8f5ed;color:var(--green);font-weight:bold}
 @media(max-width:760px){.browse-tools{gap:6px}.browse-filter{padding:8px 10px}.ad-detail-box{padding:14px;margin:8px auto}.ad-detail-title{font-size:19px}}
+
+.fx-section{margin:34px 0 8px;padding:20px;border:1px solid #dcebe2;border-radius:20px;background:linear-gradient(145deg,#fff,#f0f8f3);box-shadow:0 7px 22px #174b3d0c}
+.fx-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+.fx-heading h2{margin:4px 0 3px;font-size:22px;color:#174b3d}.fx-heading p{margin:0;color:#758b81;font-size:12px}
+.fx-kicker{font-size:10px;font-weight:bold;color:#087f6b;background:#e2f3e9;border-radius:20px;padding:5px 9px}
+.fx-refresh{background:#e3f3e9;color:#087f6b;padding:9px 11px;white-space:nowrap;font-size:12px;border:0;border-radius:10px;cursor:pointer}
+.fx-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.fx-card{padding:13px 11px;border-radius:15px;background:#f0f5f2;border:1px solid #e0eae3;min-width:0}.fx-card.market{background:#e9f7ef;border-color:#cfe9d8}
+.fx-card span{display:block;font-size:11px;color:#536d61;line-height:1.5}.fx-card strong{display:block;margin:9px 0 5px;font-size:19px;color:#087f6b;overflow-wrap:anywhere}.fx-card small{font-size:10px;color:#71877d;line-height:1.6}
+.fx-converter{margin-top:12px;padding:13px;border:1px solid #e5eee8;border-radius:15px;background:#fff}.fx-converter>strong{display:block;margin-bottom:8px;color:#244b3e;font-size:13px}
+.fx-convert-row{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:8px}.fx-convert-row input,.fx-convert-row select{margin:0;min-width:0;padding:11px;border:1px solid #dce9e0;border-radius:10px;font:inherit;font-size:13px}
+.fx-result{margin-top:10px;padding:11px;border-radius:11px;background:#f0f8f3;color:#087f6b;font-weight:bold;font-size:16px;line-height:1.6;overflow-wrap:anywhere}
+.fx-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:11px;font-size:10px;color:#81948a}.fx-foot a{color:#087f6b;font-weight:bold;text-decoration:none}
+.fx-disclaimer{margin-top:8px;color:#87968e;font-size:10px;line-height:1.6}
+@media(max-width:760px){.fx-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.fx-section{padding:13px}.fx-card{padding:11px 9px}.fx-card strong{font-size:16px}.fx-heading h2{font-size:18px}.fx-convert-row{grid-template-columns:1fr 1fr}.fx-convert-row input{grid-column:1/-1}}
+
 </style>
 </head>
 <body>
@@ -86,14 +103,14 @@ footer{background:#073e30;color:#d6e9df;padding:34px 0 24px;margin-top:30px}.foo
 <nav>
  <a class="brand" href="#"><span class="logo">🛍️</span><span>أسواق سوريا<br><small style="font-size:10px;color:#789087;font-weight:500">للبيع والشراء</small></span></a>
  <div class="navlinks"><a href="#categories">الأقسام</a><a href="#about">عن المنصة</a><a href="#how">كيف تستخدمنا؟</a></div>
- <div style="display:flex;gap:8px;align-items:center"><a class="nav-cta" href="#latestAds">تحميل التطبيق</a><a class="nav-cta" href="#latestAds">افتح السوق ←</a></div>
+ <div style="display:flex;gap:8px;align-items:center"><a class="nav-cta" href="https://github.com/ybaaleh-eng/Souq-Al-Qalamoun/releases/latest" target="_blank" rel="noopener">تحميل التطبيق</a><a class="nav-cta" href="#latestAds">افتح السوق ←</a></div>
 </nav>
 <header class="hero">
  <div class="hero-copy">
   <span class="eyebrow"><span class="syria-flag" role="img" aria-label="علم سوريا الجديد"></span> سوق إلكتروني سوري</span>
   <h1>كل سوريا<br><span>بسوق واحد</span></h1>
   <p>بدك تبيع؟ تشتري؟ تلاقي عقار أو سيارة أو غرض مستعمل؟ أسواق سوريا بتجمع البائعين والمشترين بمكان واحد وبكل سهولة.</p>
-  <div class="hero-actions"><a class="btn btn-primary" href="#latestAds">⬇️ حمّل التطبيق للأندرويد</a><a class="btn btn-outline" href="#latestAds">افتح السوق الآن</a><a class="btn btn-outline" href="#categories">تصفّح الأقسام</a></div>
+  <div class="hero-actions"><a class="btn btn-primary" href="https://github.com/ybaaleh-eng/Souq-Al-Qalamoun/releases/latest" target="_blank" rel="noopener">⬇️ حمّل التطبيق للأندرويد</a><a class="btn btn-outline" href="#latestAds">افتح السوق الآن</a><a class="btn btn-outline" href="#categories">تصفّح الأقسام</a></div>
  </div>
  <div class="hero-art">
   <span class="float-chip chip-one">✨ بيع واشتري بسهولة</span>
@@ -103,6 +120,19 @@ footer{background:#073e30;color:#d6e9df;padding:34px 0 24px;margin-top:30px}.foo
 </header>
 <section style="padding-bottom:30px">
  <div class="stats"><div class="stat"><strong>كل سوريا</strong><span>منصة واحدة لكل المحافظات</span></div><div class="stat"><strong>أقسام متنوعة</strong><span>كل احتياجاتك بمكان واحد</span></div><div class="stat"><strong>بسهولة</strong><span>انشر إعلانك وتواصل مباشرة</span></div></div>
+</section>
+
+<section class="fx-section" id="exchangeRatesSection" aria-label="أسعار صرف العملات">
+ <div class="fx-heading"><div><span class="fx-kicker">تحديث يومي</span><h2>💱 أسعار الصرف والعملات</h2><p>السعر الرسمي وسعر السوق بالليرة السورية الجديدة</p></div><button type="button" id="fxRefresh" class="fx-refresh">↻ تحديث</button></div>
+ <div class="fx-cards">
+  <article class="fx-card"><span>🏦 الدولار الرسمي – المصرف المركزي</span><strong id="fxOfficialRate">جارٍ التحميل...</strong><small id="fxOfficialMeta">شراء / مبيع</small></article>
+  <article class="fx-card market"><span>📊 الدولار في السوق</span><strong id="fxMarketRate">جارٍ التحميل...</strong><small id="fxMarketMeta">شراء / مبيع</small></article>
+  <article class="fx-card"><span>🇦🇪 الدرهم الإماراتي مقابل الليرة</span><strong id="fxAedRate">جارٍ التحميل...</strong><small id="fxAedMeta">شراء / مبيع</small></article>
+  <article class="fx-card"><span>🇸🇦 الريال السعودي مقابل الليرة</span><strong id="fxSarRate">جارٍ التحميل...</strong><small id="fxSarMeta">شراء / مبيع</small></article>
+ </div>
+ <div class="fx-converter"><strong>🧮 حاسبة تحويل العملات</strong><div class="fx-convert-row"><input id="fxAmount" type="number" min="0" step="any" value="100" inputmode="decimal" aria-label="المبلغ المراد تحويله"><select id="fxCurrency" aria-label="العملة"><option value="USD">الدولار الأمريكي</option><option value="AED">الدرهم الإماراتي</option><option value="SAR">الريال السعودي</option></select><select id="fxDirection" aria-label="اتجاه التحويل"><option value="TO_SYP">من العملة إلى الليرة</option><option value="FROM_SYP">من الليرة إلى العملة</option></select></div><div class="fx-result" id="fxResult" aria-live="polite">بانتظار سعر الصرف...</div></div>
+ <div class="fx-foot"><span id="fxUpdatedAt">يتم جلب آخر سعر متاح...</span><a href="https://liraty.com" target="_blank" rel="noopener">مصدر الأسعار: ليرتي</a></div>
+ <div class="fx-disclaimer">الأسعار إرشادية وقد تختلف حسب المنطقة والصراف. يرجى التأكد قبل إتمام أي عملية.</div>
 </section>
 <section class="live-ads" id="latestAds">
  <div class="live-ads-head"><div><small style="color:var(--green2);font-weight:bold">من التطبيق مباشرة</small><h2>أحدث الإعلانات في سوريا</h2><p>كل إعلان منشور بالتطبيق بيظهر هون تلقائياً.</p></div><span class="live-status" id="liveAdsStatus">⏳ جارٍ الاتصال بالسوق...</span></div>
@@ -132,7 +162,7 @@ footer{background:#073e30;color:#d6e9df;padding:34px 0 24px;margin-top:30px}.foo
  </div>
 </section>
 <section id="how">
- <div class="cta"><h2>جاهز تبيع أو تشتري؟</h2><p>افتح أسواق سوريا، تصفّح الإعلانات أو انشر إعلانك وخلّي فرصتك توصل للناس.</p><div class="hero-actions" style="justify-content:center"><a class="btn btn-primary" href="#latestAds">⬇️ تحميل تطبيق أندرويد</a><a class="btn btn-outline" style="background:#075b43;color:white;border-color:#075b43" href="#latestAds">تصفّح الإعلانات ←</a></div></div>
+ <div class="cta"><h2>جاهز تبيع أو تشتري؟</h2><p>افتح أسواق سوريا، تصفّح الإعلانات أو انشر إعلانك وخلّي فرصتك توصل للناس.</p><div class="hero-actions" style="justify-content:center"><a class="btn btn-primary" href="https://github.com/ybaaleh-eng/Souq-Al-Qalamoun/releases/latest" target="_blank" rel="noopener">⬇️ تحميل تطبيق أندرويد</a><a class="btn btn-outline" style="background:#075b43;color:white;border-color:#075b43" href="#latestAds">تصفّح الإعلانات ←</a></div></div>
 </section>
 </div>
 
@@ -145,5 +175,48 @@ footer{background:#073e30;color:#d6e9df;padding:34px 0 24px;margin-top:30px}.foo
 
 <footer><div class="wrap foot"><div><strong>أسواق سوريا للبيع والشراء</strong><br><small>كل سوريا بسوق واحد <span class="syria-flag" role="img" aria-label="علم سوريا الجديد"></span></small></div><small>© 2026 أسواق سوريا — جميع الحقوق محفوظة</small></div></footer>
 <script type="module" src="./ads.js"></script>
+
+<script>
+(function(){
+ const API='https://liraty.com/api/v1/latest?city=damascus',KEY='souq_syria_multi_currency_rates_v3', $=id=>document.getElementById(id),rates={};
+ const fmt=n=>Number(n).toLocaleString('ar-SY',{maximumFractionDigits:2}),avg=x=>(Number(x?.buy)+Number(x?.sell))/2;
+ function render(data,cached){
+  const list=Array.isArray(data.rates)?data.rates:[],find=code=>list.find(x=>String(x.code||'').toUpperCase()===code);
+  const official=data.official&&String(data.official.code||'').toUpperCase()==='USD'?data.official:null;
+  const market=find('USD')||(Array.isArray(data.usd_by_city)?data.usd_by_city.find(x=>String(x.city||'').toLowerCase()==='damascus'):null);
+  const aed=find('AED'),sar=find('SAR');if(!official&&!market)throw new Error('No USD rates');
+  rates.USD=avg(market)||avg(official);rates.AED=avg(aed);rates.SAR=avg(sar);if(!Number.isFinite(rates.USD)||rates.USD<=0)throw new Error('Invalid USD rate');
+  $('fxOfficialRate').textContent=official?fmt(avg(official))+' ل.س جديدة':'غير متاح حالياً';
+  $('fxOfficialMeta').textContent=official?'شراء: '+fmt(official.buy)+' • مبيع: '+fmt(official.sell):'لا تتوفر بيانات رسمية';
+  $('fxMarketRate').textContent=market?fmt(avg(market))+' ل.س جديدة':'غير متاح حالياً';
+  $('fxMarketMeta').textContent=market?'شراء: '+fmt(market.buy)+' • مبيع: '+fmt(market.sell):'لا تتوفر بيانات السوق';
+  $('fxAedRate').textContent=aed?fmt(avg(aed))+' ل.س جديدة':'غير متاح حالياً';$('fxAedMeta').textContent=aed?'شراء: '+fmt(aed.buy)+' • مبيع: '+fmt(aed.sell):'لا تتوفر بيانات الدرهم';
+  $('fxSarRate').textContent=sar?fmt(avg(sar))+' ل.س جديدة':'غير متاح حالياً';$('fxSarMeta').textContent=sar?'شراء: '+fmt(sar.buy)+' • مبيع: '+fmt(sar.sell):'لا تتوفر بيانات الريال';
+  const stamp=data.updated_at,date=stamp?new Date(stamp):null;$('fxUpdatedAt').textContent=(cached?'آخر بيانات محفوظة: ':'آخر تحديث من ليرتي: ')+(date&&!isNaN(date)?date.toLocaleString('ar-SY'):'وقت التحديث غير محدد');convert();
+ }
+ function convert(){
+  const currency=$('fxCurrency').value,rate=rates[currency],amount=Number($('fxAmount').value);
+  if(!Number.isFinite(rate)||rate<=0){$('fxResult').textContent='سعر هذه العملة غير متاح حالياً.';return;}
+  if(!Number.isFinite(amount)||amount<0){$('fxResult').textContent='أدخل مبلغاً صحيحاً.';return;}
+  const names={USD:'دولار',AED:'درهم إماراتي',SAR:'ريال سعودي'};
+  $('fxResult').textContent=$('fxDirection').value==='TO_SYP'?fmt(amount)+' '+names[currency]+' = '+fmt(amount*rate)+' ليرة سورية جديدة':fmt(amount)+' ليرة سورية جديدة = '+fmt(amount/rate)+' '+names[currency];
+ }
+ async function load(force){
+  const btn=$('fxRefresh');btn.disabled=true;btn.textContent='جارٍ التحديث...';
+  try{
+   let cache=null;try{cache=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
+   const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+   if(!force&&cache?.date===today&&cache.data){render(cache.data,true);return;}
+   const res=await fetch(API,{headers:{Accept:'application/json'},cache:'no-store'});if(!res.ok)throw new Error('HTTP '+res.status);
+   const data=await res.json();render(data,false);try{localStorage.setItem(KEY,JSON.stringify({date:today,data}));}catch(e){}
+  }catch(err){
+   console.warn('FX update failed',err);let cache=null;try{cache=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
+   if(cache?.data){try{render(cache.data,true);$('fxUpdatedAt').textContent='تعذر التحديث؛ نعرض آخر سعر محفوظ.';}catch(e){$('fxUpdatedAt').textContent='تعذر عرض الأسعار.';}}
+   else{$('fxOfficialRate').textContent='غير متاح';$('fxMarketRate').textContent='غير متاح';$('fxAedRate').textContent='غير متاح';$('fxSarRate').textContent='غير متاح';$('fxUpdatedAt').textContent='تعذر جلب الأسعار حالياً. حاول لاحقاً.';$('fxResult').textContent='أسعار التحويل غير متاحة حالياً.';}
+  }finally{btn.disabled=false;btn.textContent='↻ تحديث';}
+ }
+ $('fxAmount').addEventListener('input',convert);$('fxCurrency').addEventListener('change',convert);$('fxDirection').addEventListener('change',convert);$('fxRefresh').addEventListener('click',()=>load(true));load(false);
+})();
+</script>
 </body>
 </html>
