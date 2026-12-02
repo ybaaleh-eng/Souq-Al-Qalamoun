@@ -54,7 +54,6 @@ export async function onRequestGet({ params }) {
   const canonical = `${BASE}/ad/${encodeURIComponent(id)}`;
   const phone = String(ad.phone || "").replace(/[^0-9+]/g,"");
   const whatsapp = phone.replace(/^00/,"").replace(/^0/,"963");
-  const created = dateIso(ad.createdAt);
   const schema = {
     "@context":"https://schema.org",
     "@type":"Product",
