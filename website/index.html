@@ -62,6 +62,23 @@ footer{background:#073e30;color:#d6e9df;padding:34px 0 24px;margin-top:30px}.foo
 .live-ad-link{display:block;text-align:center;background:var(--mint);color:var(--green);padding:9px;border-radius:10px;font-size:12px;font-weight:bold;margin-top:10px}
 .live-empty{grid-column:1/-1;background:#fff;border:1px dashed #cbded1;border-radius:16px;padding:25px;text-align:center;color:var(--muted);font-size:13px}
 @media(max-width:760px){.live-ads-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.live-ad-photo{height:135px}.live-ads-head{align-items:flex-start;flex-direction:column}}
+
+.browse-tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px;align-items:center}
+.browse-tools input{flex:1 1 230px;min-width:0;padding:12px 14px;border:1px solid #dce9e0;border-radius:12px;background:#fff;font:inherit;outline-color:var(--green2)}
+.browse-filter{border:1px solid #dce9e0;background:#fff;color:var(--green);border-radius:20px;padding:9px 13px;font:inherit;font-size:12px;cursor:pointer}
+.browse-filter.active{background:var(--green);color:#fff;border-color:var(--green)}
+.live-ad{cursor:pointer;transition:transform .18s,box-shadow .18s}.live-ad:hover{transform:translateY(-3px);box-shadow:0 10px 25px #143d2c18}
+.live-ad-link{cursor:pointer;border:0;width:100%;font:inherit}
+.ad-detail-modal{display:none;position:fixed;inset:0;z-index:500;background:#071d17b8;padding:16px;overflow:auto}
+.ad-detail-modal.open{display:block}
+.ad-detail-box{max-width:680px;margin:25px auto;background:#fff;border-radius:20px;padding:20px;box-shadow:0 20px 60px #0004}
+.ad-detail-close{display:block;margin-right:auto;border:0;border-radius:10px;background:#edf5ef;color:var(--green);padding:10px 14px;font:inherit;font-weight:bold;cursor:pointer}
+.ad-detail-title{font-size:22px;margin:14px 0 8px}.ad-detail-price{font-size:22px;color:var(--green2);font-weight:900;margin:8px 0}
+.ad-detail-main{width:100%;max-height:380px;object-fit:contain;background:#f0f5f1;border-radius:14px}
+.ad-detail-thumbs{display:flex;gap:8px;overflow:auto;margin:10px 0}.ad-detail-thumbs img{width:72px;height:65px;object-fit:cover;border-radius:9px;cursor:pointer}
+.ad-detail-description{white-space:pre-wrap;line-height:1.9;overflow-wrap:anywhere;background:#f7faf8;border-radius:12px;padding:13px}
+.ad-detail-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.ad-detail-actions a{flex:1;text-align:center;padding:12px;border-radius:11px;background:#e8f5ed;color:var(--green);font-weight:bold}
+@media(max-width:760px){.browse-tools{gap:6px}.browse-filter{padding:8px 10px}.ad-detail-box{padding:14px;margin:8px auto}.ad-detail-title{font-size:19px}}
 </style>
 </head>
 <body>
@@ -69,14 +86,14 @@ footer{background:#073e30;color:#d6e9df;padding:34px 0 24px;margin-top:30px}.foo
 <nav>
  <a class="brand" href="#"><span class="logo">🛍️</span><span>أسواق سوريا<br><small style="font-size:10px;color:#789087;font-weight:500">للبيع والشراء</small></span></a>
  <div class="navlinks"><a href="#categories">الأقسام</a><a href="#about">عن المنصة</a><a href="#how">كيف تستخدمنا؟</a></div>
- <div style="display:flex;gap:8px;align-items:center"><a class="nav-cta" href="https://github.com/ybaaleh-eng/Souq-Al-Qalamoun/releases/tag/v.1.0.0" target="_blank" rel="noopener">تحميل التطبيق</a><a class="nav-cta" href="https://github.com/ybaaleh-eng/Souq-Al-Qalamoun/releases/tag/v.1.0.0" target="_blank" rel="noopener">افتح السوق ←</a></div>
+ <div style="display:flex;gap:8px;align-items:center"><a class="nav-cta" href="#latestAds">تحميل التطبيق</a><a class="nav-cta" href="#latestAds">افتح السوق ←</a></div>
 </nav>
 <header class="hero">
  <div class="hero-copy">
   <span class="eyebrow"><span class="syria-flag" role="img" aria-label="علم سوريا الجديد"></span> سوق إلكتروني سوري</span>
   <h1>كل سوريا<br><span>بسوق واحد</span></h1>
   <p>بدك تبيع؟ تشتري؟ تلاقي عقار أو سيارة أو غرض مستعمل؟ أسواق سوريا بتجمع البائعين والمشترين بمكان واحد وبكل سهولة.</p>
-  <div class="hero-actions"><a class="btn btn-primary" href="https://github.com/ybaaleh-eng/Souq-Al-Qalamoun/releases/tag/v.1.0.0" target="_blank" rel="noopener">⬇️ حمّل التطبيق للأندرويد</a><a class="btn btn-outline" href="https://github.com/ybaaleh-eng/Souq-Al-Qalamoun/releases/tag/v.1.0.0" target="_blank" rel="noopener">افتح السوق الآن</a><a class="btn btn-outline" href="#categories">تصفّح الأقسام</a></div>
+  <div class="hero-actions"><a class="btn btn-primary" href="#latestAds">⬇️ حمّل التطبيق للأندرويد</a><a class="btn btn-outline" href="#latestAds">افتح السوق الآن</a><a class="btn btn-outline" href="#categories">تصفّح الأقسام</a></div>
  </div>
  <div class="hero-art">
   <span class="float-chip chip-one">✨ بيع واشتري بسهولة</span>
@@ -89,12 +106,21 @@ footer{background:#073e30;color:#d6e9df;padding:34px 0 24px;margin-top:30px}.foo
 </section>
 <section class="live-ads" id="latestAds">
  <div class="live-ads-head"><div><small style="color:var(--green2);font-weight:bold">من التطبيق مباشرة</small><h2>أحدث الإعلانات في سوريا</h2><p>كل إعلان منشور بالتطبيق بيظهر هون تلقائياً.</p></div><span class="live-status" id="liveAdsStatus">⏳ جارٍ الاتصال بالسوق...</span></div>
+ 
+ <div class="browse-tools">
+  <input id="siteAdSearch" type="search" placeholder="ابحث عن عقار أو سيارة أو أي إعلان..." aria-label="ابحث في الإعلانات">
+  <button type="button" class="browse-filter active" data-filter="">كل الإعلانات</button>
+  <button type="button" class="browse-filter" data-filter="عقارات">عقارات</button>
+  <button type="button" class="browse-filter" data-filter="سيارات">سيارات</button>
+  <button type="button" class="browse-filter" data-filter="إلكترونيات">إلكترونيات</button>
+  <button type="button" class="browse-filter" data-filter="أثاث وأدوات منزلية">أثاث ومنزل</button>
+ </div>
  <div class="live-ads-grid" id="liveAdsGrid" aria-live="polite"><div class="live-empty">جارٍ تحميل أحدث الإعلانات...</div></div>
 </section>
 <section id="categories">
  <div class="section-head"><small>تصفّح السوق</small><h2>شو عم تدور عليه؟</h2><p>اختار القسم المناسب وبلّش دور على اللي بدك ياه.</p></div>
  <div class="categories">
-  <a class="category" href="https://github.com/ybaaleh-eng/Souq-Al-Qalamoun/releases/tag/v.1.0.0" target="_blank" rel="noopener"><i>🏠</i><b>عقارات</b></a><a class="category" href="https://github.com/ybaaleh-eng/Souq-Al-Qalamoun/releases/tag/v.1.0.0" target="_blank" rel="noopener"><i>🚗</i><b>سيارات</b></a><a class="category" href="https://github.com/ybaaleh-eng/Souq-Al-Qalamoun/releases/tag/v.1.0.0" target="_blank" rel="noopener"><i>🛋️</i><b>أثاث ومنزل</b></a><a class="category" href="https://github.com/ybaaleh-eng/Souq-Al-Qalamoun/releases/tag/v.1.0.0" target="_blank" rel="noopener"><i>📱</i><b>إلكترونيات</b></a><a class="category" href="https://github.com/ybaaleh-eng/Souq-Al-Qalamoun/releases/tag/v.1.0.0" target="_blank" rel="noopener"><i>👕</i><b>ملابس وأحذية</b></a><a class="category" href="https://github.com/ybaaleh-eng/Souq-Al-Qalamoun/releases/tag/v.1.0.0" target="_blank" rel="noopener"><i>🧰</i><b>معدات وأدوات</b></a><a class="category" href="https://github.com/ybaaleh-eng/Souq-Al-Qalamoun/releases/tag/v.1.0.0" target="_blank" rel="noopener"><i>🧸</i><b>أطفال وألعاب</b></a><a class="category" href="https://github.com/ybaaleh-eng/Souq-Al-Qalamoun/releases/tag/v.1.0.0" target="_blank" rel="noopener"><i>🐾</i><b>حيوانات</b></a><a class="category" href="https://github.com/ybaaleh-eng/Souq-Al-Qalamoun/releases/tag/v.1.0.0" target="_blank" rel="noopener"><i>🚲</i><b>دراجات ومركبات</b></a><a class="category" href="https://github.com/ybaaleh-eng/Souq-Al-Qalamoun/releases/tag/v.1.0.0" target="_blank" rel="noopener"><i>🛠️</i><b>خدمات ومهن</b></a>
+  <a class="category" href="#latestAds" data-category="عقارات"><i>🏠</i><b>عقارات</b></a><a class="category" href="#latestAds" data-category="سيارات"><i>🚗</i><b>سيارات</b></a><a class="category" href="#latestAds" data-category="أثاث وأدوات منزلية"><i>🛋️</i><b>أثاث ومنزل</b></a><a class="category" href="#latestAds" data-category="إلكترونيات"><i>📱</i><b>إلكترونيات</b></a><a class="category" href="#latestAds" data-category="ملابس وأحذية"><i>👕</i><b>ملابس وأحذية</b></a><a class="category" href="#latestAds" data-category="معدات وأدوات"><i>🧰</i><b>معدات وأدوات</b></a><a class="category" href="#latestAds" data-category="أطفال وألعاب"><i>🧸</i><b>أطفال وألعاب</b></a><a class="category" href="#latestAds" data-category="حيوانات ومستلزماتها"><i>🐾</i><b>حيوانات</b></a><a class="category" href="#latestAds" data-category="دراجات ومركبات"><i>🚲</i><b>دراجات ومركبات</b></a><a class="category" href="#latestAds" data-category="خدمات ومهن"><i>🛠️</i><b>خدمات ومهن</b></a>
  </div>
 </section>
 <section id="about" style="background:#eef6f0;border-radius:28px;padding-left:24px;padding-right:24px">
@@ -106,9 +132,17 @@ footer{background:#073e30;color:#d6e9df;padding:34px 0 24px;margin-top:30px}.foo
  </div>
 </section>
 <section id="how">
- <div class="cta"><h2>جاهز تبيع أو تشتري؟</h2><p>افتح أسواق سوريا، تصفّح الإعلانات أو انشر إعلانك وخلّي فرصتك توصل للناس.</p><div class="hero-actions" style="justify-content:center"><a class="btn btn-primary" href="https://github.com/ybaaleh-eng/Souq-Al-Qalamoun/releases/tag/v.1.0.0" target="_blank" rel="noopener">⬇️ تحميل تطبيق أندرويد</a><a class="btn btn-outline" style="background:#075b43;color:white;border-color:#075b43" href="https://github.com/ybaaleh-eng/Souq-Al-Qalamoun/releases/tag/v.1.0.0" target="_blank" rel="noopener">افتح السوق الآن ←</a></div></div>
+ <div class="cta"><h2>جاهز تبيع أو تشتري؟</h2><p>افتح أسواق سوريا، تصفّح الإعلانات أو انشر إعلانك وخلّي فرصتك توصل للناس.</p><div class="hero-actions" style="justify-content:center"><a class="btn btn-primary" href="#latestAds">⬇️ تحميل تطبيق أندرويد</a><a class="btn btn-outline" style="background:#075b43;color:white;border-color:#075b43" href="#latestAds">تصفّح الإعلانات ←</a></div></div>
 </section>
 </div>
+
+<div class="ad-detail-modal" id="adDetailModal" aria-hidden="true">
+ <div class="ad-detail-box" role="dialog" aria-modal="true" aria-labelledby="adDetailTitle">
+  <button class="ad-detail-close" id="closeAdDetail" type="button">✕ إغلاق</button>
+  <div id="adDetailContent"></div>
+ </div>
+</div>
+
 <footer><div class="wrap foot"><div><strong>أسواق سوريا للبيع والشراء</strong><br><small>كل سوريا بسوق واحد <span class="syria-flag" role="img" aria-label="علم سوريا الجديد"></span></small></div><small>© 2026 أسواق سوريا — جميع الحقوق محفوظة</small></div></footer>
 <script type="module" src="./ads.js"></script>
 </body>
