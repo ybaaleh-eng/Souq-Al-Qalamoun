@@ -47,7 +47,7 @@ export async function onRequestGet({ params }) {
   const title = String(ad.title).trim();
   const category = String(ad.category || "إعلانات مبوبة");
   const area = [ad.governorate,ad.area].filter(Boolean).join("، ") || "سوريا";
-  const desc = String(ad.description || \`إعلان \${category} في \${area} على منصة أسواق سوريا للبيع والشراء.\`).replace(/\s+/g," ").slice(0,300);
+  const desc = String(ad.description || ("إعلان " + category + " في " + area + " على منصة أسواق سوريا للبيع والشراء.")).replace(/\s+/g," ").slice(0,300);
   const meta = desc.length > 160 ? desc.slice(0,157) + "..." : desc;
   const images = Array.isArray(ad.images) ? ad.images.filter(x => typeof x === "string" && /^https:\/\//i.test(x)).slice(0,5) : [];
   const image = images[0] || "";
