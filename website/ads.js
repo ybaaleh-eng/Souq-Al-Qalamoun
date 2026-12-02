@@ -73,7 +73,7 @@ function renderAds() {
       '<div class="live-ad-title">' + title + '</div>' +
       '<div class="live-ad-price">' + escapeHtml(priceText(ad)) + '</div>' +
       '<div class="live-ad-meta">' + category + (type ? " • " + type : "") + '<br>📍 ' + location + '</div>' +
-      '<span class="live-ad-link">مشاهدة تفاصيل الإعلان</span>' +
+      '<a class="live-ad-link" data-ad-url href="/ad/' + encodeURIComponent(ad.id) + '">صفحة الإعلان الكاملة</a>' +
       '</div></article>';
   }).join("");
 }
@@ -112,6 +112,7 @@ document.getElementById("closeAdDetail")?.addEventListener("click", closeAd);
 modal?.addEventListener("click", event => { if (event.target === modal) closeAd(); });
 document.addEventListener("keydown", event => { if (event.key === "Escape") closeAd(); });
 grid?.addEventListener("click", event => {
+  if (event.target.closest("a[data-ad-url]")) return;
   const card = event.target.closest("[data-ad-id]");
   if (!card) return;
   const ad = allAds.find(item => item.id === card.dataset.adId);
