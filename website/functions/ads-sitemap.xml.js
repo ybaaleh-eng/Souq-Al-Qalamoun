@@ -7,40 +7,33 @@ function value(v) {
   if ("timestampValue" in v) return v.timestampValue;
   if ("integerValue" in v) return Number(v.integerValue);
   if ("doubleValue" in v) return Number(v.doubleValue);
-  if ("booleanValue" in v) return v.booleanValue;
-  return "";
-}
-
-function xmlEscape(input) {
-  return String(input).replace(/[&<>"']/g, ch => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&apos;"
-  }[ch]));
 }
 
 export async function onRequestGet() {
-  const base = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/ads`;
-  const docs = [];
-  let pageToken = "";
-
-  // Use the standard listDocuments endpoint instead of runQuery. This avoids
-  // composite-index/orderBy failures and filters approved ads in this function.
-  try {
-    for (let page = 0; page < 10; page++) {
-      const url = new URL(base);
-      url.searchParams.set("pageSize", "1000");
-      if (pageToken) url.searchParams.set("pageToken", pageToken);
-      const response = await fetch(url.toString(), {headers:{Accept:"application/json"}});
-      if (!response.ok) {
-        return new Response(`Sitemap unavailable (Firestore HTTP ${response.status})`, {
-          status:503,
-          headers:{"content-type":"text/plain; charset=utf-8","X-Sitemap-Firestore-Status":String(response.status)}
-        });
-      }
-      const payload = await response.json();
-      docs.push(...(payload.documents || []));
-      pageToken = payload.nextPageToken || "";
-      if (!pageToken) break;
+  const endpoint = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents:runQuery`;
+  // Keep the approved-only filter in Firestore itself so public security rules
+  // can safely authorize the query without exposing pending/private listings.
+  const query = {
+    structuredQuery: {
+      from: [{collectionId:"ads"}],
+      where: {
+        fieldFilter: {
+          field: {fieldPath:"status"},
+          op: "EQUAL",
+          value: {stringValue:"approved"}
+        }
+      },
+      limit: 1000
     }
+  };
+
+  let response;
+  try {
+    response = await fetch(endpoint, {
+      method:"POST",
+      headers:{"content-type":"application/json",Accept:"application/json"},
+      body:JSON.stringify(query)
+    });
   } catch {
     return new Response("Sitemap unavailable (Firestore connection error)", {
       status:503,
@@ -48,8 +41,21 @@ export async function onRequestGet() {
     });
   }
 
+  if (!response.ok) {
+    return new Response(`Sitemap unavailable (Firestore HTTP ${response.status})`, {
+      status:503,
+      headers:{
+        "content-type":"text/plain; charset=utf-8",
+        "X-Sitemap-Firestore-Status":String(response.status)
+      }
+    });
+  }
+
+  const rows = await response.json();
   const urls = [];
-  for (const doc of docs) {
+  for (const row of rows) {
+    const doc = row.document;
+    if (!doc) continue;
     const f = doc.fields || {};
     if (value(f.status) !== "approved" || !String(value(f.title) || "").trim()) continue;
     const id = (doc.name || "").split("/").pop();
